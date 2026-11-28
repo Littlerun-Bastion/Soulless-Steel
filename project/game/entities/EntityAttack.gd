@@ -23,9 +23,10 @@ const PART_WEIGHTS := {"core": 4.0, "chassis": 3.0, "shoulder": 2.0, "head": 1.0
 # `from`: where the attack comes from for the shield (a splash's centre); the
 # attacker's position when null. `weapon_name`: the weapon's part id when a
 # mecha's melee weapon hits (Mecha.process_hitboxes), recorded as what hit;
-# else the attacker's name is.
+# else the attacker's name is. A hit on the hull is reported (_report) unless
+# `report` is false: melee reports its own, shield or not.
 static func hit_mecha(attacker: Node2D, mecha: Node2D, damage: int, pen: int, knockback := 0.0, from = null,
-		weapon_name := "") -> bool:
+		weapon_name := "", report := true) -> bool:
 	if not is_instance_valid(mecha) or mecha.is_dead:
 		return false
 	var to_attacker: Vector2 = (attacker.global_position - mecha.global_position).normalized()
@@ -49,6 +50,8 @@ static func hit_mecha(attacker: Node2D, mecha: Node2D, damage: int, pen: int, kn
 		mecha.last_damage_weapon = weapon_name if weapon_name != "" else attacker.mecha_name
 		if result.component_name != "":
 			mecha.damage_component(result.part_name, result.component_name, damage, dir)
+	if report:
+		_report(attacker, mecha, source, weapon_name)
 	mecha.add_decal(0, impact_point, "bullet_hole", Vector2(40, 40))
 	if knockback > 0.0:
 		mecha.knockback(knockback, dir, true)
@@ -110,6 +113,7 @@ static func hit_through(attacker: Node2D, mecha: Node2D, damage: int) -> bool:
 	_credit(attacker, mecha)
 	var dir := -_to_attacker(attacker, mecha)
 	mecha.damage_component(part_name, mecha.select_component_by_weight(part_name, eligible), damage, dir)
+	_report(attacker, mecha, attacker.global_position)
 	if mecha.has_method("on_attacked_by"):
 		mecha.on_attacked_by(attacker)
 	return true
@@ -127,9 +131,22 @@ static func _credit(attacker: Node2D, mecha: Node2D) -> void:
 	mecha.last_damage_weapon = attacker.mecha_name
 
 
+# The hit on the hull reported (Mecha.register_hit), after its damage, as a
+# round's is: took_damage fires (the HUD's damage burst, an NPC's barks, the
+# combat log). An Entity isn't a pilot, so Local doesn't note it, and an NPC
+# turns on it through on_attacked_by. Its pips' pressure is counted by
+# damage_component, so none here.
+static func _report(attacker: Node2D, mecha: Node2D, from: Vector2, weapon_name := "") -> void:
+	if mecha.has_method("register_hit"):
+		mecha.register_hit({"body": attacker, "name": attacker.mecha_name, "from": from}, 0.0,
+				weapon_name if weapon_name != "" else str(attacker.mecha_name))
+
+
 # The parts of a hit that don't depend on damage: a scuff where it landed,
-# the knockback, and telling the mecha who did it (NPCs turn on it).
+# the knockback, and telling the mecha who did it (NPCs turn on it); the hit
+# is reported (_report).
 static func struck(attacker: Node2D, mecha: Node2D, impact_point: Vector2, dir: Vector2, knockback := 0.0) -> void:
+	_report(attacker, mecha, attacker.global_position)
 	mecha.add_decal(0, impact_point, "bullet_hole", Vector2(40, 40))
 	if knockback > 0.0:
 		mecha.knockback(knockback, dir, true)

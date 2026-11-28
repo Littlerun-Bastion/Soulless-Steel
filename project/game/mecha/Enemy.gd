@@ -2520,7 +2520,10 @@ func _rough_round(slot: String) -> Array:
 
 
 # `rounds` rounds of `weapon` at `target`, `distance` away, against a range
-# of `reach` (see Distant tier). The target hears the shot whatever it hits.
+# of `reach` (see Distant tier). The target hears the shot whatever it hits;
+# a burst with a round on the hull is a hit it hears of once
+# (Mecha.register_hit, as a round's in full simulation: took_damage, Local's
+# note_attack, the turn to the shooter), after its damage.
 func _rough_hits(target, rounds: int, damage: float, pen: int, weapon, distance: float, reach: float) -> void:
 	var t := clampf(distance / maxf(reach, 1.0), 0.0, 1.0)
 	var chance := lerpf(ROUGH_HIT_NEAR, ROUGH_HIT_FAR, t) + (skill() - 0.5) * 2.0 * ROUGH_SKILL_SPREAD
@@ -2528,6 +2531,7 @@ func _rough_hits(target, rounds: int, damage: float, pen: int, weapon, distance:
 	var dir: Vector2 = (target.global_position - global_position).normalized()
 	var pips := maxi(roundi(damage), 1)
 	rough_rounds_fired += rounds
+	var on_hull := false
 	for _i in rounds:
 		if not is_instance_valid(target) or target.get("is_dead") == true:
 			return
@@ -2541,12 +2545,18 @@ func _rough_hits(target, rounds: int, damage: float, pen: int, weapon, distance:
 			continue
 		var part := _rough_part()
 		var result: Dictionary = target.armor_check(part, target.global_position - dir * 60.0, dir, pen, pips)
+		on_hull = true
 		if bool(result.get("penetrated", false)):
 			target.last_damage_source = {"body": self, "name": mecha_name}
 			target.last_damage_weapon = weapon.part_id
 			if str(result.get("component_name", "")) != "":
 				target.damage_component(str(result.part_name), str(result.component_name), pips, dir)
-	if is_instance_valid(target) and target.has_method("_on_round_hit"):
+	if not is_instance_valid(target):
+		return
+	if on_hull and target.has_method("register_hit"):
+		# Its pips' pressure is counted by damage_component, so none here.
+		target.register_hit({"body": self, "name": mecha_name, "from": global_position}, 0.0, str(weapon.part_id))
+	elif target.has_method("_on_round_hit"):
 		target._on_round_hit(self, global_position)
 
 

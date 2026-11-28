@@ -177,9 +177,11 @@ func _on_player_hit(mecha, is_status) -> void:
 
 
 # The player landing hits is a fight too (ExpeditionDirector.player_in_fight):
-# every NPC's and Entity's hits are watched for the player's. A round that
-# gets through damages a component (component_damaged); a melee hit goes
-# through register_hit (took_damage).
+# every NPC's and Entity's hits are watched for the player's. Every hit on
+# the hull, a round's or a melee one, goes through register_hit
+# (took_damage); one that gets through damages a component too
+# (component_damaged). Both only restart the director's clock, so a hit
+# heard both ways counts once.
 func _connect_mecha_signals(mecha) -> void:
 	super._connect_mecha_signals(mecha)
 	if mecha != player:

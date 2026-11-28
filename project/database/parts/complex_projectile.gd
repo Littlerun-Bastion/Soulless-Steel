@@ -413,6 +413,7 @@ func _on_Projectile_body_shape_entered(_body_id, body, body_shape_id, _local_sha
 				rotation_degrees = rad_to_deg(dir.angle()) + 90
 				original_mecha_info.body = body
 				original_mecha_info.name = body.mecha_name
+				original_mecha_info.from = global_position
 				shield_hit = true
 				return
 
@@ -496,6 +497,7 @@ func _on_Projectile_body_shape_entered(_body_id, body, body_shape_id, _local_sha
 				# Always add visual decal and impact effect
 				body.add_decal(body_shape_id, collision_point, decal_type, Vector2(40, 40))
 				emit_signal("bullet_impact", self, impact_effect, false, body)
+				_report_hit(body)
 				
 				# Apply knockback
 				if not is_overtime and impact_force > 0.0:
@@ -511,6 +513,14 @@ func _on_Projectile_body_shape_entered(_body_id, body, body_shape_id, _local_sha
 			mech_hit = false
 			hit_entity(body)
 		end_on_hit(body)
+
+
+# A direct hit or a blast that reached the hull is a hit the mecha hears of
+# (Mecha.register_hit), after its damage, as a melee hit is. Its pips'
+# pressure is counted by damage_component, so none here. A copy, so the
+# mecha's record isn't changed by what happens to the round after.
+func _report_hit(body) -> void:
+	body.register_hit(original_mecha_info.duplicate(), 0.0, str(part_id) if part_id != null else "")
 
 
 # Entities (creatures) have no armour parts: a direct hit is one hit, armour
@@ -847,6 +857,9 @@ func explosion():
 					# Damage component if penetrated and one was selected
 					if pen_result.penetrated and pen_result.component_name != "":
 						hit_mecha.damage_component(pen_result.part_name, pen_result.component_name, base_damage, ray)
+				# One hit for the blast, however many parts it reached.
+				if not armour_parts.is_empty():
+					_report_hit(hit_mecha)
 				
 				# Apply knockback
 				hit_mecha.knockback(payload_explosion_force, ray, true)

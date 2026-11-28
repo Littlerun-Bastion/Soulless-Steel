@@ -3713,7 +3713,7 @@ func process_hitboxes(dt):
 		if is_instance_valid(attacker):
 			var weapon_id: String = str(weapon_ref.part_id) if weapon_ref.get("part_id") != null else ""
 			EntityAttack.hit_mecha(attacker, self, maxi(roundi(weapon_ref.melee_damage * data.damage_mul), 1),
-					weapon_ref.melee_pen, weapon_ref.melee_knockback * data.knockback_mul, null, weapon_id)
+					weapon_ref.melee_pen, weapon_ref.melee_knockback * data.knockback_mul, null, weapon_id, false)
 			register_hit({"body": attacker, "name": attacker.mecha_name}, 0.0, weapon_id)
 		processed_hitboxes.append([data.id, data.dur])
 	lingering_hitboxes.clear()

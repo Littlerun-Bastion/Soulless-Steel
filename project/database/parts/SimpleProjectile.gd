@@ -237,6 +237,7 @@ func _parried_by(body) -> void:
 	rotation_degrees = rad_to_deg(dir.angle()) + 90
 	original_mecha_info.body = body
 	original_mecha_info.name = body.mecha_name
+	original_mecha_info.from = position
 	_skip_shooter(body)
 
 
@@ -255,9 +256,12 @@ func setup(mecha, _args, _weapon):
 	rotation_degrees = rad_to_deg(dir.angle()) + 90
 	seeker_target = args.seeker_target
 	speed = muzzle_speed
+	# "from": where it was fired from, which a shot wedge points back to
+	# (Mecha.register_hit, Mecha.note_round_from).
 	original_mecha_info = {
 		"body": mecha,
 		"name": mecha.mecha_name,
+		"from": args.pos,
 	}
 	_from_entity = mecha is Node and mecha.is_in_group("entity")
 	_ray = PhysicsRayQueryParameters2D.create(Vector2.ZERO, Vector2.ZERO,
@@ -315,6 +319,7 @@ func handle_mecha_raycast_hit(body, collision_point: Vector2):
 		handle_deflection(body, collision_point, pen_result.deflection_type, best_part)
 		body.add_decal(0, collision_point, decal_type, Vector2(40, 40))
 		emit_signal("bullet_impact", self, impact_effect, false, body)
+		_report_hit(body)
 		_deflected_off(body)
 		return
 	
@@ -330,6 +335,7 @@ func handle_mecha_raycast_hit(body, collision_point: Vector2):
 		
 		body.add_decal(0, collision_point, decal_type, Vector2(40, 40))
 		emit_signal("bullet_impact", self, impact_effect, false, body)
+		_report_hit(body)
 		
 		if not is_overtime and impact_force > 0.0:
 			body.knockback(impact_force, dir, true)
@@ -341,9 +347,18 @@ func handle_mecha_raycast_hit(body, collision_point: Vector2):
 
 	# Neither through nor off: the armour stopped the round (or the part it
 	# met has come off). It ends there.
+	_report_hit(body)
 	speed = 0
 	has_impacted = true
 	die(body)
+
+
+# Every round that lands on the hull (through, off or stopped by the armour)
+# is a hit the mecha hears of (Mecha.register_hit), after its damage, as a
+# melee hit is. Its pips' pressure is counted by damage_component, so none
+# here. A copy: a bounced round can still be parried and change hands.
+func _report_hit(body) -> void:
+	body.register_hit(original_mecha_info.duplicate(), 0.0, str(part_id) if part_id != null else "")
 
 
 # The round meets a raised shield's bubble at `point`, coming from outside it

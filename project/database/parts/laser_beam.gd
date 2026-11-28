@@ -51,7 +51,8 @@ var _hit := {}
 
 func setup(mecha, args, weapon) -> void:
 	_firer = mecha
-	original_mecha_info = {"body": mecha, "name": mecha.mecha_name}
+	# "from": the muzzle, which a shot wedge points back to (Mecha.register_hit).
+	original_mecha_info = {"body": mecha, "name": mecha.mecha_name, "from": args.pos}
 	part_id = weapon
 	_origin = args.pos
 	_dir = (args.dir as Vector2).normalized()
@@ -123,6 +124,9 @@ func _hit_body(body, at: Vector2) -> void:
 		body.last_damage_weapon = part_id
 		if pen_result.component_name != "":
 			body.damage_component(pen_result.part_name, pen_result.component_name, base_damage, _dir)
+	# A hit the mecha hears of (Mecha.register_hit), after its damage, as a
+	# melee hit is; damage_component counts its pressure.
+	body.register_hit(original_mecha_info.duplicate(), 0.0, str(part_id) if part_id != null else "")
 	body.increase_heat(heat_damage)
 
 

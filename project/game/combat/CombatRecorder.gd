@@ -26,7 +26,9 @@ extends Node
 ##
 ## A hit is anything that damages a component (rounds, beams, blasts, bites:
 ## the attacker is in Mecha.last_damage_source by then) or is reported through
-## Mecha.register_hit (took_damage, not a status's). Heat ticks
+## Mecha.register_hit (took_damage, not a status's). A round or a melee hit
+## does both, the damage first: its report right after, in the same physics
+## frame and from the same attacker, is the same hit, not another. Heat ticks
 ## (Mecha.damage_cause "heat") aren't hits. Hits from the mecha itself (its
 ## own blast) aren't written.
 
@@ -60,6 +62,9 @@ var heat_damage: Array = []
 var breach := ""
 
 var _last_hit_by := {}  # attacker key -> time of its last hit
+# The last component hit not yet matched to its register_hit report:
+# {"key", "frame" (Engine.get_physics_frames)}, or empty.
+var _unreported_hit := {}
 var _last_overheat_line := -INF
 var _overheating := false
 var _shell_broken := false  # the core shell just broke; the Flag line says so
@@ -110,15 +115,35 @@ func _on_component_damaged(part_name: String, _component: String, _hp: int, _max
 		heat_damage.append(now)
 		_forget()
 		return
-	_note_hit(part_name)
+	var key := _note_hit(part_name)
+	_unreported_hit = {} if key == "" else {"key": key, "frame": Engine.get_physics_frames()}
 
 
 func _on_took_damage(_mecha, is_status) -> void:
-	if not is_status:
-		_note_hit("")
+	if is_status:
+		return
+	# The report of a hit whose damage was just noted (see the top).
+	if not _unreported_hit.is_empty() and _unreported_hit.frame == Engine.get_physics_frames() \
+			and _unreported_hit.key == _attacker_key(mecha.last_damage_source):
+		_unreported_hit = {}
+		return
+	_note_hit("")
 
 
-func _note_hit(part_name: String) -> void:
+# Who `source` is, for telling attackers apart: its body's instance id, or
+# its name when there is no body.
+static func _attacker_key(source) -> String:
+	var body = null
+	if source is Dictionary:
+		body = source.get("body")
+	elif source is Node:
+		body = source
+	return str(body.get_instance_id()) if is_instance_valid(body) else "name:" + attacker_name(source)
+
+
+# Notes a hit from mecha.last_damage_source and returns its attacker's key
+# ("" for the mecha's own, which isn't noted).
+func _note_hit(part_name: String) -> String:
 	var source = mecha.last_damage_source
 	var body = null
 	if source is Dictionary:
@@ -126,9 +151,9 @@ func _note_hit(part_name: String) -> void:
 	elif source is Node:
 		body = source
 	if is_instance_valid(body) and body == mecha:
-		return
+		return ""
 	var name := attacker_name(source)
-	var key: String = str(body.get_instance_id()) if is_instance_valid(body) else "name:" + name
+	var key := _attacker_key(source)
 	var hit := {
 		"time": now, "key": key, "name": name,
 		"weapon": weapon_name(mecha.last_damage_weapon), "part": part_name,
@@ -141,13 +166,14 @@ func _note_hit(part_name: String) -> void:
 	var last: float = _last_hit_by.get(key, -INF)
 	_last_hit_by[key] = now
 	if now - last < NEW_ATTACKER_GAP:
-		return
+		return key
 	var text := "Hit by " + name
 	if hit.weapon != "":
 		text += " (%s)" % hit.weapon
 	if part_name != "":
 		text += " · " + PART_NAMES.get(part_name, part_name).to_lower()
 	_write(text)
+	return key
 
 
 ## Who `source` (a Mecha.last_damage_source) is, as the log names them: a

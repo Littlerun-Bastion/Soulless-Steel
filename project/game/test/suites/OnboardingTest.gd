@@ -61,7 +61,8 @@ func run_tests() -> void:
 	await _close()
 
 	await _open()
-	await case("dying in the onboarding loses nothing and starts it again", _test_death)
+	await case("self destruct leaves for the hub", _test_self_destruct)
+	await case("dying in the onboarding loses nothing and goes to the hub", _test_death)
 	await _close()
 
 	await _open()
@@ -445,12 +446,23 @@ func _test_extract() -> void:
 	check_eq(PlayerProgress.get_mech_inventory().get_stacks().size(), saved_before, "and nothing from it reaches the saved cargo")
 
 
+func _test_self_destruct() -> void:
+	TransitionManager.captured.clear()
+	_scene.PauseMenu.toggle_pause()
+	_scene.PauseMenu._on_Quit_pressed()
+	check_eq(TransitionManager.captured, [Onboarding.MENU_PATH], "straight to the hub")
+	check(not StoryDirector.get_flag(Onboarding.DONE_FLAG, false), "the onboarding still to do")
+	_scene.PauseMenu.toggle_pause()
+
+
 func _test_death() -> void:
+	TransitionManager.captured.clear()
 	var design: Dictionary = PlayerProgress.get_current_mecha().duplicate()
 	_scene.player.die({"name": "Test"}, "test")
-	var restarted := await wait_until(func(): return TransitionManager.captured.has(Onboarding.SCENE_PATH), 15.0)
+	var left := await wait_until(func(): return not TransitionManager.captured.is_empty(), 15.0)
 
-	check(restarted, "dying starts the onboarding again")
+	check(left, "dying leaves the onboarding")
+	check_eq(TransitionManager.captured, [Onboarding.MENU_PATH], "for the hub")
 	check_eq(PlayerProgress.get_current_mecha(), design, "the mecha was not lost")
 	check(not PlayerProgress.has_loss_report(), "nothing was reported lost")
 	check(not StoryDirector.has_flag(Onboarding.DONE_FLAG), "the onboarding is still to do")

@@ -126,4 +126,4 @@ func _on_player_destroyed() -> String:
 
 
 func _show_death_screen(_game_over_text: String) -> void:
-	TransitionManager.transition_to(SCENE_PATH, "Rebooting System...")
+	TransitionManager.transition_to(MENU_PATH, "Rebooting System...")

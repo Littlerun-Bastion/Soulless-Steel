@@ -8,6 +8,8 @@ func run_tests() -> void:
 	await case("a slot with an older save takes nothing from the slot before", _test_switch_to_old_save)
 	await case("boot loads the slot used last", _test_boot_last)
 	await case("each slot keeps its own mecha designs", _test_designs)
+	await case("the save from before slots becomes slot 1", _test_legacy_save)
+	await case("an old save left over doesn't replace a slot", _test_legacy_left_over)
 
 
 func before_each() -> void:
@@ -126,3 +128,40 @@ func _test_designs() -> void:
 	FileManager.use_slot(1)
 	check(FileManager.has_mecha_design("brawler"), "its own slot does")
 	check_eq(FileManager.load_mecha_design("brawler"), owner.design, "and loads it back")
+
+
+func _write_legacy(callsign: String, money: float) -> void:
+	Profile.reset()
+	PlayerProgress.set_callsign(callsign, false)
+	PlayerProgress.add_money(money, false)
+	var file := FileAccess.open(TEST_DIR + "profile.save", FileAccess.WRITE)
+	file.store_line(JSON.stringify(Profile.get_save_data()))
+	file.close()
+	Profile.reset()
+
+
+func _test_legacy_save() -> void:
+	_write_legacy("Old Hand", 4242)
+	DirAccess.make_dir_recursive_absolute(TEST_DIR + "mecha_designs")
+	var design := FileAccess.open(TEST_DIR + "mecha_designs/brawler.design", FileAccess.WRITE)
+	design.store_line(JSON.stringify(PlayerProgress.DEFAULT_MECHA))
+	design.close()
+
+	FileManager.slot = 0
+	FileManager.load_game()
+	check_eq(FileManager.slot, 1, "slot 1 in use")
+	check(not FileManager.profile_created, "the old profile, not a new one")
+	check_eq(PlayerProgress.get_callsign(), "Old Hand", "its callsign")
+	check_eq(PlayerProgress.get_money(), 4242.0, "its progress")
+	check(not FileAccess.file_exists(TEST_DIR + "profile.save"), "moved, not copied")
+	check(FileManager.has_mecha_design("brawler"), "its mecha designs came along")
+	check_eq(FileManager.last_slot(), 1, "remembered as the last one used")
+
+
+func _test_legacy_left_over() -> void:
+	FileManager.create_slot(1, "Kestrel")
+	_write_legacy("Old Hand", 4242)
+	FileManager.slot = 0
+	FileManager.load_game()
+	check_eq(PlayerProgress.get_callsign(), "Kestrel", "slot 1 kept its own save")
+	check(FileAccess.file_exists(TEST_DIR + "profile.save"), "and the old file is left alone")

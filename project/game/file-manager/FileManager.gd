@@ -32,8 +32,27 @@ func save_game():
 
 
 func load_game():
+	_move_legacy_save()
 	var last := last_slot()
 	use_slot(last if has_slot(last) else 1)
+
+
+# The single profile saved before there were slots becomes slot 1.
+func _move_legacy_save() -> void:
+	var legacy := [root_dir + "profile.save", root_dir + "profile.backup"]
+	if not legacy.any(FileAccess.file_exists):
+		return
+	for n in range(1, SLOT_COUNT + 1):
+		if has_slot(n):
+			return
+	DirAccess.make_dir_recursive_absolute(slot_dir(1))
+	for path in legacy:
+		if FileAccess.file_exists(path):
+			DirAccess.rename_absolute(path, slot_dir(1) + path.get_file())
+	if DirAccess.dir_exists_absolute(root_dir + "mecha_designs"):
+		DirAccess.rename_absolute(root_dir + "mecha_designs", slot_dir(1) + "mecha_designs")
+	_remember_slot(1)
+	print("[FileManager] Moved the profile into slot 1")
 
 
 func slot_dir(n: int) -> String:

@@ -48,6 +48,7 @@ func before_each() -> void:
 # ---- Helpers ----
 
 func _write(path: String, data: Dictionary) -> void:
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_line(JSON.stringify(data))
 	file.close()

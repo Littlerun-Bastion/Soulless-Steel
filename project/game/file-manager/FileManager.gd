@@ -12,6 +12,10 @@ var profile_path := "user://profile.save"
 var backup_path := "user://profile.backup"
 var archive_dir := "user://archived_files"
 
+const SLOT_COUNT := 3
+var root_dir := "user://"
+var slot := 0
+
 
 func _notification(what):
 	if what == MainLoop.NOTIFICATION_CRASH:
@@ -28,9 +32,79 @@ func save_game():
 
 
 func load_game():
+	var last := last_slot()
+	use_slot(last if has_slot(last) else 1)
+
+
+func slot_dir(n: int) -> String:
+	return root_dir + "profiles/slot_%d/" % n
+
+
+func has_slot(n: int) -> bool:
+	if n < 1 or n > SLOT_COUNT:
+		return false
+	return FileAccess.file_exists(slot_dir(n) + "profile.save") or FileAccess.file_exists(slot_dir(n) + "profile.backup")
+
+
+func use_slot(n: int) -> void:
+	_select_slot(n)
+	Profile.reset()
 	load_profile()
 	# A run still marked as in progress means the game closed mid-expedition.
 	PlayerProgress.resolve_abandoned_expedition()
+	_remember_slot(n)
+
+
+func create_slot(n: int, callsign: String) -> void:
+	_select_slot(n)
+	Profile.reset()
+	_start_new_profile()
+	PlayerProgress.set_callsign(callsign, false)
+	save_profile()
+	_remember_slot(n)
+
+
+func last_slot() -> int:
+	var data = _read_json(_slots_path())
+	return int(data.get("last_slot", 0)) if data is Dictionary else 0
+
+
+func _select_slot(n: int) -> void:
+	slot = n
+	DirAccess.make_dir_recursive_absolute(slot_dir(n))
+	profile_path = slot_dir(n) + "profile.save"
+	backup_path = slot_dir(n) + "profile.backup"
+
+
+func _remember_slot(n: int) -> void:
+	var file := FileAccess.open(_slots_path(), FileAccess.WRITE)
+	if not file:
+		push_error("Error trying to save the last profile slot: " + str(FileAccess.get_open_error()))
+		return
+	file.store_line(JSON.stringify({"last_slot": n}))
+	file.close()
+
+
+func _slots_path() -> String:
+	return root_dir + "profiles.json"
+
+
+func _read_json(path: String):
+	if not FileAccess.file_exists(path):
+		return null
+	var file := FileAccess.open(path, FileAccess.READ)
+	if not file:
+		return null
+	var data = JSON.parse_string(file.get_line())
+	file.close()
+	return data
+
+
+func _start_new_profile() -> void:
+	PlayerProgress.start_new_profile()
+	PilotNet.reset(false)
+	profile_loaded = true
+	profile_created = true
 
 
 func load_profile():
@@ -88,10 +162,7 @@ func load_profile():
 
 	if not FileAccess.file_exists(profile_path):
 		print("[FileManager] No profile found, starting new")
-		PlayerProgress.start_new_profile()
-		PilotNet.reset(false)
-		profile_loaded = true
-		profile_created = true
+		_start_new_profile()
 		save_profile()
 		
 	profile_file = FileAccess.open(profile_path, FileAccess.READ)
@@ -116,6 +187,7 @@ func save_profile():
 		return
 	var profile_data = Profile.get_save_data()
 	
+	DirAccess.make_dir_recursive_absolute(profile_path.get_base_dir())
 	#First save on a separate file as to avoid corruption
 	var backup_file
 	backup_file = FileAccess.open(backup_path, FileAccess.WRITE)
@@ -140,14 +212,18 @@ func save_profile():
 		push_error("Error trying to delete backup profile whilst saving:" + str(err))
 
 
+func _designs_dir() -> String:
+	return slot_dir(slot) + "mecha_designs"
+
+
 func has_mecha_design(design_name):
-	if not DirAccess.dir_exists_absolute("user://mecha_designs"):
+	if not DirAccess.dir_exists_absolute(_designs_dir()):
 		print("[FileManager] Creating designs directory")
-		var err = DirAccess.make_dir_absolute("user://mecha_designs")
+		var err = DirAccess.make_dir_recursive_absolute(_designs_dir())
 		if err != OK:
 			push_error("Error trying to create design directory: " + str(err))
 			return false
-	return FileAccess.file_exists("user://mecha_designs/"+str(design_name)+".design")
+	return FileAccess.file_exists(_designs_dir() + "/" +str(design_name)+".design")
 
 
 func save_mecha_design(mecha, design_name):
@@ -155,7 +231,7 @@ func save_mecha_design(mecha, design_name):
 		push_warning("Overwriting previous mecha design named: " + str(design_name))
 	
 	var design_file
-	design_file = FileAccess.open("user://mecha_designs/"+design_name+".design", FileAccess.WRITE)
+	design_file = FileAccess.open(_designs_dir() + "/" +design_name+".design", FileAccess.WRITE)
 	if not design_file:
 		push_error("Error trying to create design file whilst saving: " + str(FileAccess.get_open_error()))
 		return
@@ -170,7 +246,7 @@ func load_mecha_design(design_name):
 		return false
 		
 	var design_file
-	design_file = FileAccess.open("user://mecha_designs/"+design_name+".design", FileAccess.READ)
+	design_file = FileAccess.open(_designs_dir() + "/" +design_name+".design", FileAccess.READ)
 	if not design_file:
 		push_error("Error trying to load mecha design file: " + str(FileAccess.get_open_error()))
 		return false
@@ -186,15 +262,15 @@ func load_mecha_design(design_name):
 
 
 func get_all_mecha_design_names():
-	if not DirAccess.dir_exists_absolute("user://mecha_designs"):
+	if not DirAccess.dir_exists_absolute(_designs_dir()):
 		print("[FileManager] Creating designs directory")
-		var err = DirAccess.make_dir_absolute("user://mecha_designs")
+		var err = DirAccess.make_dir_recursive_absolute(_designs_dir())
 		if err != OK:
 			push_error("Error trying to create design directory: " + str(err))
 			return false
 	
 	var designs = []
-	var dir = DirAccess.open("user://mecha_designs")
+	var dir = DirAccess.open(_designs_dir())
 	if dir:
 		dir.list_dir_begin() # TODOGODOT4 fill missing arguments https://github.com/godotengine/godot/pull/40547
 		var file_name = dir.get_next()

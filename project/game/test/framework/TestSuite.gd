@@ -201,15 +201,18 @@ func _save_state() -> void:
 		"pilotnet": JSON.parse_string(JSON.stringify(PilotNet.get_save_data())),
 		"mission": MissionManager.current_mission,
 		"profile_loaded": FileManager.profile_loaded,
-		"paths": [FileManager.profile_path, FileManager.backup_path, FileManager.archive_dir],
+		"paths": [FileManager.profile_path, FileManager.backup_path, FileManager.archive_dir, FileManager.root_dir],
+		"slot": FileManager.slot,
 		"options": Profile.options.duplicate(true),
 		"controls": Profile.controls.duplicate(true),
 	}
 	FileManager.profile_loaded = false
 	# Even a test that loads or saves for real only touches files in TEST_DIR.
 	DirAccess.make_dir_recursive_absolute(TEST_DIR)
-	FileManager.profile_path = TEST_DIR + "profile.save"
-	FileManager.backup_path = TEST_DIR + "profile.backup"
+	FileManager.root_dir = TEST_DIR
+	FileManager.slot = 1
+	FileManager.profile_path = FileManager.slot_dir(1) + "profile.save"
+	FileManager.backup_path = FileManager.slot_dir(1) + "profile.backup"
 	FileManager.archive_dir = TEST_DIR + "archive"
 	Global.keep_window = true
 	PlayerProgress.autosave = false
@@ -246,6 +249,8 @@ func _restore_state() -> void:
 	FileManager.profile_path = _saved["paths"][0]
 	FileManager.backup_path = _saved["paths"][1]
 	FileManager.archive_dir = _saved["paths"][2]
+	FileManager.root_dir = _saved["paths"][3]
+	FileManager.slot = _saved["slot"]
 	Profile.options = _saved["options"]
 	Profile.controls = _saved["controls"]
 	for action in Profile.controls:

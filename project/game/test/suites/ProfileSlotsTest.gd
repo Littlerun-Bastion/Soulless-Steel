@@ -3,6 +3,11 @@ extends TestSuite
 
 func run_tests() -> void:
 	await case("a reset puts every saved system back to a new profile's", _test_reset)
+	await case("a new slot starts a new profile under its callsign", _test_create)
+	await case("switching slots loads only that slot's save", _test_switch)
+	await case("a slot with an older save takes nothing from the slot before", _test_switch_to_old_save)
+	await case("boot loads the slot used last", _test_boot_last)
+	await case("each slot keeps its own mecha designs", _test_designs)
 
 
 func before_each() -> void:
@@ -30,3 +35,94 @@ func _test_reset() -> void:
 	Profile.set_option("bgm_volume", 0.3)
 	Profile.reset()
 	check_eq(Profile.get_option("bgm_volume"), 1.0, "the defaults aren't changed by a profile's settings")
+
+
+class DesignOwner:
+	var design: Dictionary
+	func get_design_data() -> Dictionary:
+		return design
+
+
+func _test_create() -> void:
+	FileManager.create_slot(2, "Kestrel")
+	check(FileManager.has_slot(2), "the slot has a save")
+	check(not FileManager.has_slot(1), "the others don't")
+	check(FileAccess.file_exists(FileManager.slot_dir(2) + "profile.save"), "in its own folder")
+	check_eq(FileManager.slot, 2, "it's the slot in use")
+	check(FileManager.profile_loaded and FileManager.profile_created, "a new profile, loaded")
+	check_eq(PlayerProgress.get_callsign(), "Kestrel", "under its callsign")
+	check_eq(PlayerProgress.get_money(), float(PlayerProgress.STARTING_MONEY), "with the starting credits")
+	check_eq(FileManager.last_slot(), 2, "remembered as the last one used")
+
+
+func _test_switch() -> void:
+	FileManager.create_slot(1, "Kestrel")
+	PlayerProgress.add_money(500, false)
+	StoryDirector.set_flag("only_in_one", true, false)
+	Profile.set_option("bgm_volume", 0.2)
+	FileManager.save_profile()
+	FileManager.create_slot(2, "Wren")
+	check(not StoryDirector.has_flag("only_in_one"), "a new slot starts clean")
+	check_eq(Profile.get_option("bgm_volume"), 1.0, "with default settings")
+	Profile.set_option("bgm_volume", 0.7)
+	FileManager.save_profile()
+
+	FileManager.use_slot(1)
+	check_eq(FileManager.slot, 1, "slot 1 in use")
+	check_eq(PlayerProgress.get_callsign(), "Kestrel", "its callsign")
+	check_eq(PlayerProgress.get_money(), PlayerProgress.STARTING_MONEY + 500.0, "its money")
+	check(StoryDirector.has_flag("only_in_one"), "its story")
+	check_eq(Profile.get_option("bgm_volume"), 0.2, "its settings")
+	check_eq(FileManager.last_slot(), 1, "remembered")
+
+	FileManager.use_slot(2)
+	check_eq(PlayerProgress.get_callsign(), "Wren", "slot 2's callsign")
+	check_eq(PlayerProgress.get_money(), float(PlayerProgress.STARTING_MONEY), "slot 2's money")
+	check(not StoryDirector.has_flag("only_in_one"), "nothing of slot 1 carried over")
+	check_eq(Profile.get_option("bgm_volume"), 0.7, "slot 2's settings")
+
+
+func _test_switch_to_old_save() -> void:
+	FileManager.create_slot(1, "Kestrel")
+	StoryDirector.set_flag("only_in_one", true, false)
+	Profile.set_option("bgm_volume", 0.2)
+	FileManager.save_profile()
+	var old: Dictionary = JSON.parse_string(JSON.stringify(Profile.get_save_data()))
+	for key in ["story", "pilotnet", "options"]:
+		old.erase(key)
+	old["progress"]["callsign"] = "Wren"
+	DirAccess.make_dir_recursive_absolute(FileManager.slot_dir(2))
+	var file := FileAccess.open(FileManager.slot_dir(2) + "profile.save", FileAccess.WRITE)
+	file.store_line(JSON.stringify(old))
+	file.close()
+
+	FileManager.use_slot(2)
+	check_eq(PlayerProgress.get_callsign(), "Wren", "(slot 2's save loaded)")
+	check(not StoryDirector.has_flag("only_in_one"), "no story from slot 1")
+	check_eq(Profile.get_option("bgm_volume"), 1.0, "no settings from slot 1")
+
+
+func _test_boot_last() -> void:
+	FileManager.create_slot(1, "Kestrel")
+	FileManager.create_slot(3, "Wren")
+	FileManager.use_slot(1)
+	Profile.reset()
+	FileManager.profile_loaded = false
+	FileManager.slot = 0
+	FileManager.load_game()
+	check_eq(FileManager.slot, 1, "the last slot used")
+	check(FileManager.profile_loaded and not FileManager.profile_created, "loaded, not created")
+	check_eq(PlayerProgress.get_callsign(), "Kestrel", "its save")
+
+
+func _test_designs() -> void:
+	var owner := DesignOwner.new()
+	owner.design = PlayerProgress.DEFAULT_MECHA.duplicate()
+	FileManager.create_slot(1, "Kestrel")
+	FileManager.save_mecha_design(owner, "brawler")
+	FileManager.create_slot(2, "Wren")
+	check(not FileManager.has_mecha_design("brawler"), "another slot doesn't see it")
+	check_eq(FileManager.get_all_mecha_design_names(), [], "or list it")
+	FileManager.use_slot(1)
+	check(FileManager.has_mecha_design("brawler"), "its own slot does")
+	check_eq(FileManager.load_mecha_design("brawler"), owner.design, "and loads it back")

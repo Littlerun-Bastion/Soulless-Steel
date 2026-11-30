@@ -213,7 +213,7 @@ func exit():
 	if is_build_valid():
 		AudioManager.play_sfx("confirm")
 		PlayerProgress.set_current_mecha(DisplayMecha.get_design_data())
-		TransitionManager.transition_to("res://game/start_menu/StartMenu.tscn", "Rebooting System...")
+		Home.go("Rebooting System...")
 	else:
 		AudioManager.play_sfx("deny")
 		print("Build invalid")

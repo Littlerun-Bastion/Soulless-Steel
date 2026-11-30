@@ -35,7 +35,7 @@ const EVENTS := [
 	["DRONE", "drone"],
 	["SWEEP", "sweep"],
 ]
-const MENU_SCENE := "res://game/start_menu/StartMenu.tscn"
+const MENU_SCENE := Home.SCENE_PATH
 
 var arena = null
 var npc_type_index := TYPES.find("professional")

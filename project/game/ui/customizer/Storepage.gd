@@ -183,7 +183,7 @@ func reset_category_name(button):
 # and Hangar, so leaving doesn't change the current mecha.
 func exit():
 	AudioManager.play_sfx("back")
-	TransitionManager.transition_to("res://game/start_menu/StartMenu.tscn", "Rebooting System...")
+	Home.go("Rebooting System...")
 
 
 func confirm_basket():

@@ -165,7 +165,7 @@ func _applies_reputation() -> bool:
 func _on_player_mech_extracted(_player_mech):
 	MissionManager.report_extraction()
 	if is_tutorial:
-		TransitionManager.transition_to("res://game/start_menu/StartMenu.tscn", "Rebooting System...")
+		Home.go("Rebooting System...")
 	else:
 		var right_arm_ammo_cost = 0.0
 		if player.get_max_ammo("arm_weapon_right") and player.get_ammo_cost("arm_weapon_right"):
@@ -231,7 +231,7 @@ func _on_player_mech_extracted(_player_mech):
 			# Tutorial mode on a non-tutorial map, or no mode set (e.g. the
 			# debug go_to_mode start): no payout, just go back to the menu so
 			# extraction never leaves the player stuck in the arena.
-			TransitionManager.transition_to("res://game/start_menu/StartMenu.tscn", "Downloading Data...")
+			Home.go("Downloading Data...")
 
 
 #---TRIGGERS---

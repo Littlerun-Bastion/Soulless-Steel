@@ -238,7 +238,7 @@ func _show_death_screen(game_over_text: String) -> void:
 
 func _on_player_extracted(_mecha) -> void:
 	_remove_extracted_player()
-	TransitionManager.transition_to("res://game/start_menu/StartMenu.tscn", "Rebooting System...")
+	Home.go("Rebooting System...")
 
 
 func _setup_mission() -> void:

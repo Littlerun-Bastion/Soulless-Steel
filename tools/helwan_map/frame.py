@@ -30,7 +30,14 @@ import os
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CONFIG = json.load(open(os.path.join(HERE, "inputs", "map.json"), encoding="utf-8"))
+# The folder with this map's map.json, reference image and osm.geojson:
+# inputs/ next to this script, or the folder named by MAP_INPUTS (relative
+# to this script) for another map.
+INPUTS = os.path.join(HERE, os.environ.get("MAP_INPUTS") or "inputs")
+CONFIG = json.load(open(os.path.join(INPUTS, "map.json"), encoding="utf-8"))
+# The map's name: its scenes are <name>_generated.tscn and <name>_master.tscn,
+# its files are in assets/maps/<name>/ and assets/images/map/<name>/.
+NAME = str(CONFIG.get("name", "helwan"))
 
 PX_PER_M = 20.0
 MAP_M = float(CONFIG["map_m"])
@@ -68,4 +75,4 @@ def in_play_area(x, y, margin=0.0):
 
 
 def image_path():
-    return os.path.join(HERE, "inputs", CONFIG["image"])
+    return os.path.join(INPUTS, CONFIG["image"])

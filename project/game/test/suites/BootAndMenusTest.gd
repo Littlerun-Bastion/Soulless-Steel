@@ -1,7 +1,9 @@
 extends TestSuite
 
-# BootAndMenusTest: starting the game and the main menu, on the real scenes.
-#   - the Intro loads the profile from disk and moves on to the main menu
+# BootAndMenusTest: starting the game, and the main menu screen, on the real
+# scenes. The game boots into the hub (HubTest); nothing leads to the menu
+# screen, which is checked here as long as it is in the project.
+#   - the Intro loads the profile from disk and moves on to the hub
 #   - each main-menu button goes where it should (Store: the Hangar, with NET
 #     to open at amazing.com; NetStoreTest follows it into the Hangar)
 #   - an incomplete mecha can't be taken into a fight
@@ -15,7 +17,7 @@ const START_MENU := preload("res://game/start_menu/StartMenu.tscn")
 
 
 func run_tests() -> void:
-	await case("boot loads the profile and opens the main menu", _test_boot)
+	await case("boot loads the profile and opens the hub", _test_boot)
 	await case("a brand new profile boots into the onboarding", _test_new_profile_onboards)
 	await case("a profile that never finished the onboarding goes back to it", _test_unfinished_onboarding)
 	await case("the menu has a button for the onboarding", _test_onboarding_button)
@@ -57,7 +59,7 @@ func _test_boot() -> void:
 	add_child(intro)
 	var moved_on := await wait_until(func(): return not TransitionManager.captured.is_empty(), 10.0)
 	check(moved_on, "the intro moves on")
-	check_eq(TransitionManager.captured, ["res://game/start_menu/StartMenu.tscn"], "to the main menu")
+	check_eq(TransitionManager.captured, [Home.SCENE_PATH], "to the hub")
 	check(FileManager.profile_loaded, "the profile was loaded")
 	check_eq(PlayerProgress.get_money(), 777.0, "with the saved progress")
 	intro.queue_free()

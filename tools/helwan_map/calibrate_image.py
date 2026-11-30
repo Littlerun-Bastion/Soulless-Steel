@@ -63,7 +63,7 @@ def main(ref_path, span, cx, cy, rot):
     grey_map = _quantile_map(new_grey.ravel()[inside], ref_grey_s)
     new_tex = features.texture(features.apply_map(new_grey, grey_map))
     texture_map = _quantile_map(new_tex.ravel()[inside], ref_tex_s)
-    cfg_path = os.path.join(frame.HERE, "inputs", "map.json")
+    cfg_path = os.path.join(frame.INPUTS, "map.json")
     cfg = json.load(open(cfg_path, encoding="utf-8"))
     cfg["grey_map"] = grey_map
     cfg["texture_map"] = texture_map

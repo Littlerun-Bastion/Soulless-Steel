@@ -16,6 +16,11 @@ extends Node
 ##     Alt shows them again where they were.
 ## Pause and game over change nothing here (spec: sidebar "unchanged").
 ##
+## The hub is a field too, with two differences (MechOS.home_field,
+## desk_open): no app is taken off the sidebar there, and while a window is
+## open there (the pilot is at the desk) the sidebar and the windows stay up
+## without Alt.
+##
 ## Off duty (no live player registered with MechOS.set_player: intro, title,
 ## ladder, and after the player's mecha is gone) the sidebar and windows are
 ## hidden at once, with no slide. CombatScene and the Hangar register a player.
@@ -54,7 +59,7 @@ func _process(_delta: float) -> void:
 	var duty: bool = is_instance_valid(_os.player_ref)
 	var instant := duty != on_duty
 	on_duty = duty
-	var os_shown: bool = on_duty and (not field or MouseManager.free_cursor_held)
+	var os_shown: bool = on_duty and (not field or MouseManager.free_cursor_held or _os.desk_open)
 	_slide_sidebar(os_shown, instant)
 	_update_windows(os_shown)
 	var bar: Control = _os.taskbar
@@ -65,13 +70,28 @@ func _set_field(on: bool) -> void:
 	in_field = on
 	if on:
 		_restore.clear()
+		if _os.home_field:
+			return
 		for app_id in FIELD_HIDDEN_APPS:
 			_restore[app_id] = _os.is_app_available(app_id)
 			_os.set_app_available(app_id, false)
 	else:
+		# Only what the field took off goes back on: a screen entered straight
+		# from the field (the Hangar) has set its own apps by now.
 		for app_id in _restore:
-			_os.set_app_available(app_id, _restore[app_id])
+			if _restore[app_id]:
+				_os.set_app_available(app_id, true)
 		_restore.clear()
+
+
+# MechOS.home_field changed. Arriving home there is nothing to put back
+# later; leaving it while still in a field (the next scene may be one too),
+# the field's apps go as on any entry to the field.
+func home_changed() -> void:
+	if _os.home_field:
+		_restore.clear()
+	elif in_field:
+		_set_field(true)
 
 
 # instant: going on or off duty snaps the sidebar instead of sliding it.

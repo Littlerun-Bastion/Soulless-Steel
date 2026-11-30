@@ -327,9 +327,11 @@ func _input(event):
 		shield_up()
 	elif event.is_action_released("shield"):
 		shield_down()
-	elif event.is_action_pressed("throttle_up"):
+	# The throttle is on the mouse wheel: only while the mouse is the mech's
+	# (aiming). With the pointer free the wheel scrolls Mech OS windows.
+	elif event.is_action_pressed("throttle_up") and MouseManager.is_aiming():
 		increase_throttle(false, THROTTLE_STEP)
-	elif event.is_action_pressed("throttle_down"):
+	elif event.is_action_pressed("throttle_down") and MouseManager.is_aiming():
 		decrease_throttle(false, THROTTLE_STEP)
 	elif event.is_action_pressed("debug_6"):
 		MechOS.toggle_app("equipment")
@@ -367,14 +369,23 @@ func get_camera_3d():
 	return Cam
 
 
+## A zoom and a pan (Camera.pan_offset, world px) the camera eases to and
+## holds in place of the pilot's own, for a scene that shows the mecha off
+## (the hub's Hangar). null gives each back to the pilot.
+var held_zoom = null
+var held_pan = null
+
+
 func update_camera_zoom(dt):
 	var target
-	if Debug.get_setting("player_zoom"):
+	if held_zoom != null:
+		target = held_zoom
+	elif Debug.get_setting("player_zoom"):
 		var zoom = Debug.get_setting("player_zoom")
 		target = Vector2(zoom, zoom)
 	else:
 		target = DEFAULT_CAM_ZOOM 
-	if is_inside_building:
+	if is_inside_building and held_zoom == null:
 		target *= INSIDE_BUILDING_ZOOM_MUL
 	
 	Cam.zoom = lerp(Cam.zoom, target, clamp(dt*ZOOM_SPEED, 0.0, 1.0))
@@ -384,7 +395,10 @@ func update_camera_zoom(dt):
 # pan_velocity), out to the sight circle (Mecha.sight_radius) and no further.
 # With no head the camera doesn't pan.
 func update_camera_offset(dt):
-	var limit := sight_radius() if build.head and not is_part_lost("head") else 0.0
+	if held_pan != null:
+		Cam.pan_offset = Cam.pan_offset.lerp(held_pan, clampf(dt * ZOOM_SPEED, 0.0, 1.0))
+		return
+	var limit :=sight_radius() if build.head and not is_part_lost("head") else 0.0
 	if limit <= 0.0:
 		Cam.pan_offset = Vector2.ZERO
 		return
@@ -562,7 +576,7 @@ func exited_building():
 	emit_signal("update_building_status", false)
 
 func shoot(type, is_auto_fire = false):
-	if not MouseManager.is_aiming():
+	if not MouseManager.is_aiming() or is_withheld(ABILITY_FIRE):
 		return
 	super.shoot(type, is_auto_fire)
 
@@ -570,6 +584,8 @@ func shoot(type, is_auto_fire = false):
 # SHOULDER WEAPONS (see Mecha.fire_at_point)
 
 func begin_designating(slot: String) -> void:
+	if is_withheld(ABILITY_FIRE):
+		return
 	_designating[slot] = 0.0
 	_pending_fire.erase(slot)
 
@@ -1188,6 +1204,7 @@ func _exit_tree() -> void:
 const ABILITY_MOVE := "move"
 const ABILITY_DASH := "dash"
 const ABILITY_SHIELD := "shield"
+const ABILITY_FIRE := "fire"
 
 var _withheld := {}
 

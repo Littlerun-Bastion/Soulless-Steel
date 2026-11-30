@@ -34,11 +34,14 @@ const CANCELLED := "EXTRACTION CANCELLED"
 const BAR_WIDTH := 320.0
 
 var player = null
+## The words for leaving through an exit and for stepping out of it again.
+var extract_word := "EXTRACTING"
+var cancelled_text := CANCELLED
 var extracting := false:
 	set(value):
 		if extracting and not value and is_instance_valid(player):
-			show_notice(CANCELLED)
-		elif value and _notice == CANCELLED:
+			show_notice(cancelled_text)
+		elif value and _notice == cancelled_text:
 			_notice_time = 0.0
 		extracting = value
 var _notice := ""
@@ -176,7 +179,7 @@ func _pick() -> Dictionary:
 		return {"text": _notice, "critical": false}
 	if extracting:
 		var left: float = player.get_extract_time_left() if is_instance_valid(player) else 0.0
-		return {"text": "EXTRACTING  %.1fs" % left, "critical": false}
+		return {"text": "%s  %.1fs" % [extract_word, left], "critical": false}
 	if _place_time > 0.0:
 		return {"text": _place, "critical": false, "place": true}
 	return {}

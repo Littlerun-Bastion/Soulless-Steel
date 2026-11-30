@@ -11,6 +11,8 @@ signal pause_toggle
 # second press quits. Empty = quit straight away (Arena).
 var quit_warning := ""
 var _quit_armed := false
+## On (the hub), Quit saves and closes the game; off, it leaves for the hub.
+var quits_game := false
 
 
 func _ready():
@@ -63,7 +65,10 @@ func _on_Quit_pressed():
 		AudioManager.play_sfx("select")
 		return
 	AudioManager.play_sfx("back")
-	TransitionManager.transition_to("res://game/start_menu/StartMenu.tscn", "Rebooting System...")
+	if quits_game:
+		FileManager.save_and_quit()
+	else:
+		Home.go("Rebooting System...")
 
 
 func _on_Resume_pressed():

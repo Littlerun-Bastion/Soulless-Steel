@@ -83,8 +83,16 @@ building in the master scene.
 
 The generator picks the first positions of the exits, starts, spawn zones
 and cyst sites. After that, move them by hand. The generator does not
-change them again. All of them are inside the play area, at least 150 m
-from its edge. The exits are on the main roads nearest each edge.
+change them again. The starts, spawn zones and cyst sites are inside the
+play area, at least 150 m from its edge.
+
+An exit (`ExitPoint`) is an area with nothing to see in the world. The HUD
+shows it as a white bracket box. Each exit lies across a main road where
+that road meets an edge of the play area, with its outer side on the edge.
+Its `size` covers the width of the road there, plus 8 m on each side, and
+is 22 m deep. For each edge, the generator takes the widest main road that
+crosses it. If no main road crosses an edge, the exit is a 20 m square at
+the main-road point nearest that edge.
 
 ## 2. How to run the generator
 
@@ -1656,7 +1664,129 @@ districts), `districts.bin`, `obstacles.bin`, `props.json`, `salvage.json`,
 `landmarks.json` (named places, section 6.5), `stats.json`,
 `city_cache.pkl`.
 
-## 13. Repository size
+## 13. A second map (the hub)
+
+The generator can make more than one map. Each map has its own inputs
+folder. The folder name is in the `MAP_INPUTS` environment variable
+(relative to `tools/helwan_map/`); without it, the generator reads
+`inputs/` (Helwan).
+
+The map's `name` in its `map.json` names everything the generator writes:
+`<name>_generated.tscn`, `<name>_master.tscn`, `assets/maps/<name>/` and
+`assets/images/map/<name>/`.
+
+The hub of the Continental African Republic (`game/hub/Hub.tscn`) is the
+map `car_hub`, from `inputs_hub/`. It is a 2.0 km square (a 1.6 km play
+area) round the strip of buildings west of the roundabout.
+
+To make it again:
+
+```
+set MAP_INPUTS=inputs_hub
+python run_all.py <repo>/project <work dir>
+```
+
+Then, from `project/` (delete the `.res` files in
+`project/assets/maps/car_hub/` first):
+
+```
+godot --headless -s <repo>/tools/helwan_map/build_meshes.gd -- <work dir> car_hub
+```
+
+### 13.1 Inputs of the hub
+
+| File | Contents |
+|---|---|
+| `map.json` | The map settings, with the settings of section 13.2 |
+| `osm.geojson` | The OSM data, made from an openstreetmap.org `.osm` export with `python osm_to_geojson.py <map.osm> inputs_hub/osm.geojson` |
+| `satellite.jpg` | The reference image: the map's 2.0 km square cut from `reference_wide.jpg` |
+| `reference_wide.jpg` | The wide satellite image. It sits on the OSM data with its centre at -296, 189 m (east, south of `geo_centre`), a span of 5195 m and no rotation |
+| `reference_strip.jpg` | The close image of the strip. `trace_strip.py` has its fit |
+| `trace_strip.py` | The outlines of the strip's buildings and lot walls, traced by hand in pixels of `reference_strip.jpg`, and the larger sheds of the rest of the map, traced on `satellite.jpg`. It writes `layout.json` |
+| `layout.json` | The hand-laid content (section 13.3). Do not edit it; change `trace_strip.py` and run it |
+
+`fit_image.py` could not fit these images (the area has few OSM streets),
+so the fits were found by hand.
+
+### 13.2 Settings for a small map (map.json)
+
+| Setting | Meaning | Hub |
+|---|---|---|
+| `highway_as` | Reads one OSM highway class as another, for classes the generator has no width for | motorway as trunk, primary and unclassified as secondary |
+| `modules` | The district and site modules that run (all of them if the setting is not there) | `infra` only |
+| `district` | Makes the whole map one district | industrial |
+| `ruins` | `false` keeps every building intact | false |
+| `salvage` | `false` writes no salvage sources | false |
+
+The hub uses Helwan's `grey_map` and `texture_map`, so that its sand has
+the tones of Helwan's desert. Its `zones` settings turn the housing and
+roof rules off: its buildings come from `layout.json` and OSM.
+
+### 13.3 Hand-laid content (layout.py, layout.json)
+
+`layout.py` runs when the inputs folder has a `layout.json`. Coordinates in
+the file are real-world metres (east, south of `geo_centre`).
+
+- `buildings`: one intact building for each outline. An entry with
+  `landmark` true is also a named place (section 6.5).
+- `walls`: compound walls, drawn only (no collision), cut where they cross a
+  road, with a gap and two piers at each `gates` point.
+- `osm_walls`: draws each OSM `barrier=wall` way in the same way.
+- `detect_roofs`: finds the other roofs in the reference image. A roof is a
+  pale patch with little colour (sheet and concrete roofs on sand) that is
+  almost a rectangle. The settings are in `DETECT_DEFAULTS`. `skip` lists
+  boxes where it finds nothing. The hub does not use this: on its image the
+  rule also takes pale ground for roofs, so the larger sheds are traced by
+  hand (`SHEDS` in `trace_strip.py`).
+
+- `yards`: working yards that `yards.py` fills (section 13.5).
+- `keep_clear`: circles (x, y, radius) that the yards leave empty: a door,
+  a place where a mecha arrives.
+
+A building from `layout.py` replaces the generated buildings that it
+overlaps.
+
+### 13.4 The hub's master scene
+
+`car_hub_master.tscn` is hand-made, like Helwan's. In addition to the usual
+nodes it has:
+
+- `Exits/Exit_N`: the one exit, across the north road at the edge of the
+  play area. The pilot deploys from there (`Hub.gd`).
+- `StartPositions`: `Pos1` (the default), `Hangar` and `Road`, the places
+  that `Home.go` can name.
+- `Facilities`: one `HubFacility` for each home function, at a building's
+  door. If you move a building in `trace_strip.py`, move its facility too.
+- `PropSpawner.kept_share`: thins the traffic and takes out almost all
+  trees (the area is desert).
+
+### 13.5 Working yards (yards.py)
+
+A yard is an outline, a kind and a seed. `yards.py` puts things on the
+yard's free ground: the outline less its buildings and roads (grown by 3 m)
+and less the `keep_clear` circles. The same seed gives the same yard on
+every run.
+
+| Kind | Contents |
+|---|---|
+| `works` | A tower crane, a mobile crane, parked trucks and loose containers, yard equipment (generators, transformers, cable drums, oil drums, cabinets, pumps), clutter along the edges, floodlight masts at the corners |
+| `containers` | Rows of container stacks (1 to 3 high), two by two with 13 m lanes between the pairs, a gantry crane astride one pair, container trucks in the lanes, floodlights |
+| `tanks` | A walled bund with storage tanks, a pump, valves and a cabinet at its side, a pipe out to the yard's edge, floodlights |
+
+- Container stacks, tanks and crane bases are ground obstacles
+  (`ObstacleField`, section 9.1): a mecha goes round them; shots and sight
+  pass over them.
+- Cranes, stacks, tanks and floodlight masts are drawn in the talls
+  (section 6.4), so they lean as the camera moves.
+- The trucks, containers and clutter are set-piece props:
+  `PropSpawner.kept_share` does not thin them.
+
+The hub has three yards round the Hangar (`YARDS` in `trace_strip.py`): a
+works yard north of the Hangar's shed, a container yard in the walled lot
+south of it, and a tank farm on the open ground south of that. The run's
+counts are in `stats.json` under `districts.layout.yards`.
+
+## 14. Repository size
 
 The files in `project/assets/maps/helwan/` are approximately 304 MB
 (631 files). Each run changes all of them. We recommend that you store

@@ -216,12 +216,12 @@ func _note_hit_by_player(source_info) -> void:
 		ExpeditionDirector.notify_player_landed_hit()
 
 
-# take_loss_report so the main menu doesn't repeat it.
+# take_loss_report so the hub doesn't repeat it.
 func _on_player_destroyed() -> String:
 	# How the frame was lost, and one lesson, to the combat log (LOG › COMBAT).
 	FrameLossReport.write(player, CombatRecorder.of(player))
 	var report := PlayerProgress.lose_expedition(PlayerProgress.LOSS_DESTROYED)
-	PlayerProgress.take_loss_report()  # shown on the debrief, not again in the menu
+	PlayerProgress.take_loss_report()  # shown on the debrief, not again in the hub
 	_death_debrief = {"report": report, "kills": player_kills.size(), "details": _run_details(player.global_position)}
 	return ""
 
@@ -230,7 +230,7 @@ func _show_death_screen(_game_over_text: String) -> void:
 	add_child(summary)
 	summary.show_written_off(_death_debrief.get("report", {}), _death_debrief.get("kills", 0), MissionManager.current_mission, _death_debrief.get("details", {}))
 	await summary.continued
-	TransitionManager.transition_to("res://game/start_menu/StartMenu.tscn", "Rebooting System...")
+	Home.go("Rebooting System...")
 
    # Exit (the one nearest pos, by grid square) and run time, for the debrief.
 func _run_details(pos: Vector2) -> Dictionary:
@@ -376,7 +376,7 @@ func _begin_stakes() -> void:
 
 
 # Leaving without extracting or dying (quit from pause, any other scene
-# change) abandons the run; the main menu then shows what was lost. Closing
+# change) abandons the run; the hub then shows what was lost. Closing
 # the game is caught on the next boot instead (FileManager.load_game).
 func _exit_tree() -> void:
 	if PlayerProgress.is_in_expedition():
@@ -811,7 +811,7 @@ func _random_spawn_position() -> Vector2:
 # ---- Extraction and mission ----
 
 # Ends the run (saving the cargo), takes the mecha off the map, shows the
-# extraction summary, then returns to the main menu on Continue. (No Arena
+# extraction summary, then returns to the hub (on the road in) on Continue. (No Arena
 # payout/ladder flow here on purpose.)
 func _on_player_extracted(_mecha) -> void:
 	# Ends the run first, so nothing after this point can cost the cargo.
@@ -834,10 +834,7 @@ func _on_player_extracted(_mecha) -> void:
 	add_child(summary)
 	summary.show_summary(PlayerProgress.describe_cargo(), kills, MissionManager.current_mission, details)
 	await summary.continued
-	TransitionManager.transition_to(
-		"res://game/start_menu/StartMenu.tscn",
-		"Rebooting System..."
-	)
+	Home.go("Rebooting System...", Home.ARRIVE_ROAD)
 
 
 # The extracted mecha has left: off the map, so NPCs can't shoot it while the

@@ -10,7 +10,7 @@ reference image over it at a range of spans and rotations, scoring how well
 the image's thin light or dark lines match the streets and its darkest areas
 match the water. A coarse search (12 m per pixel, spans from 0.8 to 1.2 times
 the guess) is refined at 4 m per pixel. Check the result by eye: it writes
-fit_overlay.png (the streets drawn over the image) next to this script.
+fit_overlay.png (the streets drawn over the image) in the inputs folder.
 
 Water carries most of the score where a river runs along one edge, and fixes
 only one direction well; the streets fix the rest, so give the image some
@@ -99,7 +99,7 @@ def main():
     ap.add_argument("--span-guess", type=float, default=float(frame.CONFIG.get("image_span_m", 5000)))
     ap.add_argument("--write", action="store_true")
     args = ap.parse_args()
-    feats = geo.load(os.path.join(frame.HERE, "inputs", "osm.geojson"))
+    feats = geo.load(os.path.join(frame.INPUTS, "osm.geojson"))
     img = cv2.imread(frame.image_path())
     grey = img.astype(np.float32).mean(2) / 255
     g = args.span_guess
@@ -108,9 +108,9 @@ def main():
     print("fine search")
     score, span, rot, cx, cy = _search(feats, grey, 4.0, np.arange(span - 150, span + 151, 50), np.arange(rot - 1.5, rot + 1.6, 0.5))
     print("fit: image_span_m %.0f, image_rot_deg %.1f, image_centre_m [%.0f, %.0f] (score %.3f)" % (span, rot, cx, cy, score))
-    _overlay(feats, img, span, rot, cx, cy, os.path.join(frame.HERE, "fit_overlay.png"))
+    _overlay(feats, img, span, rot, cx, cy, os.path.join(frame.INPUTS, "fit_overlay.png"))
     if args.write:
-        path = os.path.join(frame.HERE, "inputs", "map.json")
+        path = os.path.join(frame.INPUTS, "map.json")
         cfg = json.load(open(path, encoding="utf-8"))
         cfg.update(image_span_m=round(span), image_rot_deg=round(rot, 1), image_centre_m=[round(cx), round(cy)])
         with open(path, "w", encoding="utf-8") as fh:

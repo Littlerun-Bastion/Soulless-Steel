@@ -135,7 +135,7 @@ func _on_Dismiss_pressed():
 
 func _on_main_menu_pressed():
 	AudioManager.play_sfx("confirm")
-	TransitionManager.transition_to("res://game/start_menu/StartMenu.tscn", "Unloading...")
+	Home.go("Unloading...")
 
 
 func _on_hangar_pressed():

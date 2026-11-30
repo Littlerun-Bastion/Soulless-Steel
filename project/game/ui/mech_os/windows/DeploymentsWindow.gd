@@ -4,8 +4,11 @@ class_name DeploymentsWindow
 ## DEP: pick a site and deploy.
 ## Sites on the left (only Helwan has signal), the survey in the middle,
 ## the brief on the right: active contract, loadout check and DEPLOY.
-## DEPLOY does what the main menu's Expedition button does, and is
-## disabled while a required part is missing or a run is already under way.
+## DEPLOY launches the site's expedition, and is disabled while a required
+## part is missing or a run is already under way. In the hub (MechOS has a
+## deploy_handler) it clears the pilot to deploy instead: the expedition
+## starts when the mecha leaves the hub by the road, and the button stands
+## the deployment down again.
 ## LOCAL sets whether the next deployment is Anonymous (off the Local roster,
 ## "Unknown" when speaking, fixed for the run).
 ##
@@ -18,6 +21,7 @@ const SITES := [
 	{"name": "[SITE 3]", "note": ""},
 ]
 const STAKES := "The mecha and its cargo are lost if it goes down. Extract to keep them."
+const CLEARED := "Cleared for %s. Take the north road out of the hub to deploy."
 
 var _site: Dictionary = SITES[0]
 var _site_group := ButtonGroup.new()
@@ -28,6 +32,7 @@ var _weight_value: Label
 var _cargo_value: Label
 var _blocked_box: PanelContainer
 var _blocked_label: Label
+var _cleared_label: Label
 var _callsign_value: Label
 var anonymous_button: Button
 var deploy_button: Button
@@ -40,6 +45,7 @@ func _ready() -> void:
 	PlayerProgress.mecha_changed.connect(_refresh.unbind(1))
 	PlayerProgress.local_profile_changed.connect(_refresh)
 	MissionManager.mission_started.connect(_refresh.unbind(1))
+	MechOS.deployment_changed.connect(_refresh)
 	_refresh()
 
 
@@ -129,7 +135,9 @@ func _build() -> void:
 	deploy_button = MechUI.button("DEPLOY", &"ButtonPrimary")
 	deploy_button.custom_minimum_size.y = 40
 	deploy_button.pressed.connect(_on_deploy_pressed)
+	_cleared_label = MechUI.label(&"LabelMetaBright", "", true)
 	footer.add_child(_blocked_box)
+	footer.add_child(_cleared_label)
 	footer.add_child(deploy_button)
 	brief.add_child(MechUI.pane(&"PaneFooter", footer))
 
@@ -213,6 +221,15 @@ func _refresh() -> void:
 	_blocked_label.text = reason
 	_blocked_box.visible = reason != ""
 	deploy_button.disabled = reason != "" or not _site.has("scene")
+	var cleared := is_cleared()
+	deploy_button.text = "STAND DOWN" if cleared else "DEPLOY"
+	_cleared_label.text = CLEARED % _site.name if cleared else ""
+	_cleared_label.visible = cleared
+
+
+## Whether the pilot is cleared to deploy to the selected site (the hub).
+func is_cleared() -> bool:
+	return not MechOS.cleared_site.is_empty() and MechOS.cleared_site.get("name") == _site.get("name")
 
 
 # Design (slot -> part id) to build (slot -> part), the shape StatsPanel reads.
@@ -236,6 +253,10 @@ func _select_site(site: Dictionary) -> void:
 
 func _on_deploy_pressed() -> void:
 	if get_block_reason() != "" or not _site.has("scene"):
+		return
+	if MechOS.deploy_handler.is_valid():
+		AudioManager.play_sfx("confirm")
+		MechOS.deploy_handler.call({} if is_cleared() else _site)
 		return
 	MechLog.write("DEP", "Deploying to %s" % _site.name.capitalize())
 	AudioManager.play_sfx("confirm")

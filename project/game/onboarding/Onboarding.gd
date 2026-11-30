@@ -2,7 +2,7 @@ class_name Onboarding
 extends "res://game/expedition/Expedition.gd"
 
 const SCENE_PATH := "res://game/onboarding/Onboarding.tscn"
-const MENU_PATH := "res://game/start_menu/StartMenu.tscn"
+const MENU_PATH := Home.SCENE_PATH
 const STAGE := "onboarding"
 const DONE_FLAG := "onboarding_done"
 const TROBAIRITZ := "Trobairitz"

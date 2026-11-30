@@ -59,6 +59,7 @@ import gen_scene as gs
 import industrial
 import infra
 import landmarks
+import layout
 import market
 import markers
 import master_io
@@ -70,6 +71,7 @@ import salvage
 import sites
 import style
 from features import compute
+from frame import CONFIG, INPUTS, NAME
 from geo import load
 from site_ctx import Site
 from zones import classify
@@ -134,9 +136,9 @@ def overlap_counts(buildings):
 def main(project, work, window=None, reuse=False, city=None):
     clock = Clock()
     os.makedirs(work, exist_ok=True)
-    osm = os.path.join(HERE, "inputs", "osm.geojson")
+    osm = os.path.join(INPUTS, "osm.geojson")
     maps_dir = os.path.join(project, "database", "maps")
-    master_path = os.path.join(maps_dir, "helwan_master.tscn")
+    master_path = os.path.join(maps_dir, NAME + "_master.tscn")
     preview = window is not None
     if not preview:
         os.makedirs(maps_dir, exist_ok=True)
@@ -162,6 +164,9 @@ def main(project, work, window=None, reuse=False, city=None):
 
     tidy = style.tidy_big_roofs(big)
     D = districts.build(feats, f, zone, roads, [g for g, _ in tidy] + [l for l, _, _ in lots], painted)
+    # map.json's "district" makes the whole map one district.
+    if CONFIG.get("district") in districts.NAMES:
+        D.codes[:] = districts.NAMES.index(CONFIG["district"])
     clock.lap("districts")
     full_layout = {"roads": roads, "blocks": blocks, "big": [g for g, _ in tidy], "lots": [l for l, _, _ in lots]}
     if preview and city:
@@ -193,24 +198,27 @@ def main(project, work, window=None, reuse=False, city=None):
         for b in site.buildings:
             b.opts.setdefault("stage", stage)
 
-    industrial.build(site)
-    tag("industrial")
-    clock.lap("industrial")
-    market.build(site)
-    tag("market")
-    clock.lap("market")
-    farmland.build(site)
-    tag("farmland")
-    clock.lap("farmland")
-    military.build(site)
-    tag("military")
-    clock.lap("military")
+    # map.json's "modules" lists the district and site modules a map runs
+    # (all of them when left out).
+    enabled = CONFIG.get("modules")
+    for name, module in (("industrial", industrial), ("market", market), ("farmland", farmland),
+                         ("military", military)):
+        if enabled is None or name in enabled:
+            module.build(site)
+            tag(name)
+            clock.lap(name)
+    if layout.exists():
+        site.stats["layout"] = layout.build(site)
+        tag("layout")
+        clock.lap("layout")
     # The site modules run after the district modules and claim their land
     # (Site.claim); each one builds only on land still free, so the order is
     # their priority. Their props are set pieces (props.SetPiece).
     site.props.set_piece = True
     for name, module in (("landmarks", landmarks), ("infra", infra), ("civic", civic), ("fabric", fabric),
                          ("sites", sites)):
+        if enabled is not None and name not in enabled:
+            continue
         site.stats[name] = module.build(site)
         tag(name)
         clock.lap(name)
@@ -220,7 +228,9 @@ def main(project, work, window=None, reuse=False, city=None):
     site.stats["overlaps"] = {"before": overlap_counts(site.buildings)}
     site.buildings, trimmed, dropped = bl.resolve_overlaps(site.buildings)
     site.stats["overlaps"].update({"trimmed": trimmed, "dropped": dropped, "after": overlap_counts(site.buildings)})
-    ruins.assign_states(site.buildings)
+    # A map with "ruins": false in map.json keeps every building intact.
+    if CONFIG.get("ruins", True):
+        ruins.assign_states(site.buildings)
 
     layers = bl.build_layers(water, roads, site.buildings, site.drawers, site.salvage)
     manifest, tris = layers.write(work)
@@ -233,7 +243,7 @@ def main(project, work, window=None, reuse=False, city=None):
     collect_garbage()
 
     if not preview:
-        img = os.path.join(project, "assets", "images", "map", "helwan")
+        img = os.path.join(project, "assets", "images", "map", NAME)
         os.makedirs(img, exist_ok=True)
         Image.fromarray((gg.macro_tone(f, gc.HALF_M) * 255).astype(np.uint8)).save(os.path.join(img, "macro_tone.png"))
         drawn = [(b.poly, 0, 0) for b in site.buildings if b.state != ruins.COLLAPSED]
@@ -247,13 +257,14 @@ def main(project, work, window=None, reuse=False, city=None):
             for line in getattr(merged, "geoms", [merged]):
                 if line.length > 20:
                     overheads.append([(x * gc.PX_PER_M, y * gc.PX_PER_M) for x, y in line.simplify(0.5).coords])
-        gs.write_generated(os.path.join(maps_dir, "helwan_generated.tscn"), manifest, props.CATALOGUE, overheads)
+        gs.write_generated(os.path.join(maps_dir, NAME + "_generated.tscn"), manifest, props.CATALOGUE, overheads)
 
         if not os.path.exists(master_path):
             footprints_m = [b.poly for b in site.buildings]
             exits, starts, spawns, cysts = markers.pick(roads, footprints_m, water)
             px = lambda pts: [(x * gc.PX_PER_M, y * gc.PX_PER_M) for x, y in pts]
-            gs.write_master(master_path, px(exits), px(starts), px(spawns), px(cysts))
+            exit_areas = [tuple(v * gc.PX_PER_M for v in e) for e in exits]
+            gs.write_master(master_path, exit_areas, px(starts), px(spawns), px(cysts))
             print("wrote", master_path)
         else:
             print("kept", master_path)
@@ -270,6 +281,10 @@ def main(project, work, window=None, reuse=False, city=None):
                               "radius": lm["radius"] * gc.PX_PER_M,
                               "outline": [[x * gc.PX_PER_M, y * gc.PX_PER_M] for x, y in lm["outline"]]}
                              for lm in site.landmarks]}, fh, indent=1, ensure_ascii=False)
+    # A map with "salvage": false in map.json has no salvage sources (a hub,
+    # where nothing is at stake).
+    if not CONFIG.get("salvage", True):
+        site.salvage.items = []
     site.salvage.write(os.path.join(work, "salvage.json"))
     site.obstacles.write(os.path.join(work, "obstacles.bin"))
     D.write(os.path.join(work, "districts.bin"))

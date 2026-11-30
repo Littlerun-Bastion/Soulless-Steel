@@ -1,10 +1,12 @@
 extends SceneTree
 
 # Turns the generator's work files into the Godot resources that
-# helwan_generated.tscn uses, in res://assets/maps/helwan/.
+# <map>_generated.tscn uses, in res://assets/maps/<map>/.
 #
 # Run from the Godot project folder:
-#   godot --headless -s path/to/build_meshes.gd -- path/to/work_dir
+#   godot --headless -s path/to/build_meshes.gd -- path/to/work_dir [map]
+#
+# map is the map's name in its map.json (helwan when left out).
 #
 # work_dir/manifest.json lists the mesh names. Each name.bin (style.py's
 # format, read by game/map/MapMeshFile.gd) becomes name.res (ArrayMesh):
@@ -30,7 +32,8 @@ extends SceneTree
 # landmarks.json -> landmarks.res (MapLandmarks): {"items": [{name, kind, x,
 # y, radius, outline}]} in world px; an empty set when the file is missing.
 
-const OUT_DIR := "res://assets/maps/helwan"
+const MAPS_DIR := "res://assets/maps/"
+var OUT_DIR := MAPS_DIR + "helwan"
 const FOOTPRINTS_SCRIPT := "res://game/map/BuildingFootprints.gd"
 const DISTRICTS_SCRIPT := "res://game/map/MapDistricts.gd"
 const OBSTACLES_SCRIPT := "res://game/map/MapObstacles.gd"
@@ -47,6 +50,8 @@ func _init() -> void:
 		quit(1)
 		return
 	var src: String = args[0]
+	if args.size() > 1:
+		OUT_DIR = MAPS_DIR + args[1]
 	var manifest = JSON.parse_string(FileAccess.get_file_as_string(src + "/manifest.json"))
 	if manifest == null:
 		push_error("Could not read manifest.json in " + src)

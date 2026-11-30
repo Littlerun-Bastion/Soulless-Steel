@@ -69,21 +69,27 @@ z_index = 3
 
 [node name="Triggers" type="Node2D" parent="."]
 
-; Extraction points, on roads near the four edges of the play area. Found
-; at runtime via the "exit_point" group.
+; Extraction areas (ExitPoint): nothing to see in the world, a white
+; bracket box on the HUD. Each lies across a main road where it meets the
+; edge of the play area (+-50000), its outer side on that edge; `size`
+; covers the road's width there. Found at runtime via the "exit_point" group.
 [node name="Exits" type="Node2D" parent="."]
 
 [node name="Exit_N" parent="Exits" instance=ExtResource("exit")]
-position = Vector2(6902, -47000)
+position = Vector2(7488, -49780)
+size = Vector2(800, 440)
 
 [node name="Exit_E" parent="Exits" instance=ExtResource("exit")]
-position = Vector2(46915, -42248)
+position = Vector2(49780, -43952)
+size = Vector2(440, 600)
 
 [node name="Exit_S" parent="Exits" instance=ExtResource("exit")]
-position = Vector2(-39509, 46984)
+position = Vector2(-39428, 49780)
+size = Vector2(900, 440)
 
 [node name="Exit_W" parent="Exits" instance=ExtResource("exit")]
-position = Vector2(-46984, -21347)
+position = Vector2(-49780, -30075)
+size = Vector2(440, 1700)
 
 ; The first start position is the player spawn; ExpeditionDirector uses the
 ; rest for NPCs. All on roads, spread over the map.

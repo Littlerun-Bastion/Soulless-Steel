@@ -1,0 +1,761 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/map/GroundLayer.gd" id="ground"]
+[ext_resource type="Shader" path="res://assets/shaders/GroundSplatMacro.gdshader" id="splat"]
+[ext_resource type="Texture2D" path="res://assets/images/map/car_hub/ground_mask.png" id="mask"]
+[ext_resource type="Texture2D" path="res://assets/images/map/car_hub/macro_tone.png" id="macro"]
+[ext_resource type="Texture2D" path="res://assets/images/map/ground/snow.png" id="snow"]
+[ext_resource type="Texture2D" path="res://assets/images/map/ground/sand.png" id="sand"]
+[ext_resource type="Texture2D" path="res://assets/images/map/ground/dirt.png" id="dirt"]
+[ext_resource type="Texture2D" path="res://assets/images/map/ground/cracked.png" id="cracked"]
+[ext_resource type="Shader" path="res://assets/shaders/CityGrain.gdshader" id="grain"]
+[ext_resource type="Script" path="res://game/map/BuildingField.gd" id="field"]
+[ext_resource type="Resource" path="res://assets/maps/car_hub/footprints.res" id="footprints"]
+[ext_resource type="Script" path="res://game/map/OverheadPath.gd" id="overhead"]
+[ext_resource type="Script" path="res://game/map/props/PropSpriteLayer.gd" id="sprite_layer"]
+[ext_resource type="Script" path="res://game/map/props/VehicleField.gd" id="vehicle_field"]
+[ext_resource type="Script" path="res://game/map/MapStreamer.gd" id="map_streamer"]
+[ext_resource type="Script" path="res://game/map/ChunkMesh.gd" id="chunk_mesh"]
+[ext_resource type="Script" path="res://game/map/MapBounds.gd" id="bounds"]
+[ext_resource type="Script" path="res://game/map/ObstacleField.gd" id="obstacle_field"]
+[ext_resource type="Script" path="res://game/map/salvage/SalvageField.gd" id="salvage_field"]
+[ext_resource type="Script" path="res://game/map/props/StallField.gd" id="stall_field"]
+[ext_resource type="Script" path="res://game/map/OverheadMeshFade.gd" id="overhead_fade"]
+[ext_resource type="Shader" path="res://assets/shaders/OverheadGrain.gdshader" id="overhead_grain"]
+[ext_resource type="Resource" path="res://assets/maps/car_hub/districts.res" id="districts"]
+[ext_resource type="Resource" path="res://assets/maps/car_hub/obstacles.res" id="obstacles"]
+[ext_resource type="Resource" path="res://assets/maps/car_hub/salvage.res" id="salvage"]
+[ext_resource type="Shader" path="res://assets/shaders/TallsLean.gdshader" id="talls_lean"]
+[ext_resource type="Script" path="res://game/map/TallsLean.gd" id="talls_script"]
+[ext_resource type="Script" path="res://game/map/Landmarks.gd" id="landmarks_script"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/bush_1.png" id="spr_bush_1"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/bush_2.png" id="spr_bush_2"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/bush_3.png" id="spr_bush_3"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/bush_4.png" id="spr_bush_4"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/bush_5.png" id="spr_bush_5"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/bush_6.png" id="spr_bush_6"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/clutter_drums.png" id="spr_clutter_drums"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/clutter_pallets.png" id="spr_clutter_pallets"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/clutter_reel.png" id="spr_clutter_reel"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/clutter_cylinders.png" id="spr_clutter_cylinders"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/clutter_cabinet.png" id="spr_clutter_cabinet"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/clutter_hydrant.png" id="spr_clutter_hydrant"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/clutter_sleepers.png" id="spr_clutter_sleepers"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/clutter_skid.png" id="spr_clutter_skid"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/clutter_rubbish.png" id="spr_clutter_rubbish"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/clutter_tyres.png" id="spr_clutter_tyres"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/clutter_crates.png" id="spr_clutter_crates"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/clutter_sacks.png" id="spr_clutter_sacks"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/clutter_tarp.png" id="spr_clutter_tarp"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/clutter_washing.png" id="spr_clutter_washing"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/clutter_genset.png" id="spr_clutter_genset"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/clutter_haystack.png" id="spr_clutter_haystack"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/clutter_cart.png" id="spr_clutter_cart"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/clutter_jerrycans.png" id="spr_clutter_jerrycans"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/clutter_sandbags.png" id="spr_clutter_sandbags"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/clutter_fuel_pump.png" id="spr_clutter_fuel_pump"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/clutter_air_post.png" id="spr_clutter_air_post"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/clutter_tyre_stack.png" id="spr_clutter_tyre_stack"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/clutter_engine.png" id="spr_clutter_engine"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/hut_guard.png" id="spr_hut_guard"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/hut_cabin.png" id="spr_hut_cabin"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/hut_shed.png" id="spr_hut_shed"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/hut_shelter.png" id="spr_hut_shelter"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/hut_kiosk.png" id="spr_hut_kiosk"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/hut_tent.png" id="spr_hut_tent"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/hut_guard_broken.png" id="spr_hut_guard_broken"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/hut_cabin_broken.png" id="spr_hut_cabin_broken"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/hut_shed_broken.png" id="spr_hut_shed_broken"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/hut_shelter_broken.png" id="spr_hut_shelter_broken"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/hut_kiosk_broken.png" id="spr_hut_kiosk_broken"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/hut_tent_broken.png" id="spr_hut_tent_broken"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/stall_lean_to.png" id="spr_stall_lean_to"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/stall_canopy.png" id="spr_stall_canopy"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/stall_table.png" id="spr_stall_table"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/stall_hand_cart.png" id="spr_stall_hand_cart"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/tree_1.png" id="spr_tree_1"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/tree_2.png" id="spr_tree_2"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/tree_3.png" id="spr_tree_3"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/tree_4.png" id="spr_tree_4"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/vehicle_ambulance.png" id="spr_vehicle_ambulance"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/vehicle_estate.png" id="spr_vehicle_estate"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/vehicle_hatchback.png" id="spr_vehicle_hatchback"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/vehicle_pickup.png" id="spr_vehicle_pickup"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/vehicle_sports.png" id="spr_vehicle_sports"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/vehicle_suv.png" id="spr_vehicle_suv"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/vehicle_apc.png" id="spr_vehicle_apc"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/vehicle_military_truck.png" id="spr_vehicle_military_truck"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/vehicle_tank_east.png" id="spr_vehicle_tank_east"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/vehicle_tank_west.png" id="spr_vehicle_tank_west"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/vehicle_boxcar.png" id="spr_vehicle_boxcar"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/vehicle_flatcar.png" id="spr_vehicle_flatcar"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/vehicle_flatcar_container.png" id="spr_vehicle_flatcar_container"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/vehicle_hopper.png" id="spr_vehicle_hopper"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/vehicle_metro_cab.png" id="spr_vehicle_metro_cab"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/vehicle_metro_car.png" id="spr_vehicle_metro_car"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/vehicle_bus_city.png" id="spr_vehicle_bus_city"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/vehicle_bus_coach.png" id="spr_vehicle_bus_coach"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/vehicle_container_20ft_a.png" id="spr_vehicle_container_20ft_a"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/vehicle_container_20ft_b.png" id="spr_vehicle_container_20ft_b"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/vehicle_container_40ft.png" id="spr_vehicle_container_40ft"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/vehicle_container_truck.png" id="spr_vehicle_container_truck"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/vehicle_dump_truck.png" id="spr_vehicle_dump_truck"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/vehicle_fire_engine.png" id="spr_vehicle_fire_engine"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/vehicle_minibus.png" id="spr_vehicle_minibus"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/vehicle_tanker.png" id="spr_vehicle_tanker"]
+
+[sub_resource type="FastNoiseLite" id="Noise_tone"]
+frequency = 0.012
+
+[sub_resource type="NoiseTexture2D" id="NoiseTex_tone"]
+width = 256
+height = 256
+seamless = true
+noise = SubResource("Noise_tone")
+
+[sub_resource type="ShaderMaterial" id="Mat_ground"]
+shader = ExtResource("splat")
+shader_parameter/ground_mask = ExtResource("mask")
+shader_parameter/macro_tone = ExtResource("macro")
+shader_parameter/tex_snow = ExtResource("snow")
+shader_parameter/tex_sand = ExtResource("sand")
+shader_parameter/tex_dirt = ExtResource("dirt")
+shader_parameter/tex_cracked = ExtResource("cracked")
+shader_parameter/tone_noise = SubResource("NoiseTex_tone")
+shader_parameter/map_size = Vector2(40000, 40000)
+shader_parameter/tile_size = 4096.0
+shader_parameter/macro_strength = 1.0
+shader_parameter/tone_scale = 930.0
+shader_parameter/tone_strength = 0.15
+
+[sub_resource type="FastNoiseLite" id="Noise_grain"]
+noise_type = 1
+frequency = 0.04
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="NoiseTex_grain"]
+width = 512
+height = 512
+seamless = true
+generate_mipmaps = true
+noise = SubResource("Noise_grain")
+
+[sub_resource type="ShaderMaterial" id="Mat_concrete"]
+shader = ExtResource("grain")
+shader_parameter/grain = SubResource("NoiseTex_grain")
+shader_parameter/grain_scale = 900.0
+shader_parameter/grain_strength = 0.2
+shader_parameter/speckle_scale = 40.0
+shader_parameter/speckle_strength = 0.45
+
+[sub_resource type="ShaderMaterial" id="Mat_lines"]
+shader = ExtResource("grain")
+shader_parameter/grain = SubResource("NoiseTex_grain")
+shader_parameter/grain_scale = 900.0
+shader_parameter/grain_strength = 0.2
+shader_parameter/speckle_strength = 0.0
+
+[sub_resource type="ShaderMaterial" id="Mat_interiors"]
+shader = ExtResource("grain")
+shader_parameter/grain = SubResource("NoiseTex_grain")
+shader_parameter/grain_scale = 500.0
+shader_parameter/grain_strength = 0.35
+shader_parameter/speckle_strength = 0.0
+
+[sub_resource type="ShaderMaterial" id="Mat_roofs"]
+shader = ExtResource("grain")
+shader_parameter/grain = SubResource("NoiseTex_grain")
+shader_parameter/grain_scale = 700.0
+shader_parameter/grain_strength = 0.3
+shader_parameter/speckle_strength = 0.0
+
+[sub_resource type="ShaderMaterial" id="Mat_overheads"]
+shader = ExtResource("overhead_grain")
+shader_parameter/grain = SubResource("NoiseTex_grain")
+
+[sub_resource type="ShaderMaterial" id="Mat_talls"]
+shader = ExtResource("talls_lean")
+shader_parameter/grain = SubResource("NoiseTex_grain")
+
+; GENERATED by tools/helwan_map. Do not edit: the next run replaces this
+; file. Hand-made content goes in car_hub_master.tscn.
+;
+; 40000 px square centred on the origin, in 4 x 4 chunks.
+[node name="Car_hubGenerated" type="Node2D"]
+
+; The ground polygon runs from (0, 0) to map_size, so it sits at the map's
+; top-left corner.
+[node name="Ground" type="Polygon2D" parent="."]
+material = SubResource("Mat_ground")
+position = Vector2(-20000, -20000)
+polygon = PackedVector2Array(0, 0, 40000, 0, 40000, 40000, 0, 40000)
+script = ExtResource("ground")
+map_size = Vector2(40000, 40000)
+
+; Seven sublayers, each one mesh per chunk; every chunk of a sublayer draws
+; before the next sublayer, so neighbouring chunks never cover each other's
+; detail. Roofs sit at z 1, above mechas, as Building.tscn's roofs do.
+; Overheads (pipe bridges, strut frames, canopies) sit at z 3 and fade over
+; the player and over the other mechas the player can see.
+[node name="City" type="Node2D" parent="."]
+
+[node name="Ground" type="Node2D" parent="City"]
+material = SubResource("Mat_concrete")
+
+[node name="GroundLines" type="Node2D" parent="City"]
+material = SubResource("Mat_lines")
+
+[node name="Halos" type="Node2D" parent="City"]
+
+[node name="Interiors" type="Node2D" parent="City"]
+material = SubResource("Mat_interiors")
+
+[node name="Roofs" type="Node2D" parent="City"]
+z_index = 1
+material = SubResource("Mat_roofs")
+
+[node name="Overheads" type="Node2D" parent="City"]
+z_index = 3
+material = SubResource("Mat_overheads")
+script = ExtResource("overhead_fade")
+
+; Tall things (crane masts and jibs, pylons, minarets, frame floors) sit at
+; z 4. Every vertex carries its height; TallsLean leans it away from the
+; screen's centre by that height and fades the talls over the player and
+; over the other mechas the player can see.
+[node name="Talls" type="Node2D" parent="City"]
+z_index = 4
+material = SubResource("Mat_talls")
+script = ExtResource("talls_script")
+
+; The map's edges: the camera never shows past map_rect, and the outer
+; `border` px of it is a band no mecha, NPC or Entity can enter.
+[node name="MapBounds" type="Node2D" parent="."]
+script = ExtResource("bounds")
+map_rect = Rect2(-20000, -20000, 40000, 40000)
+border = 4000.0
+
+[node name="ground_0_0" type="MeshInstance2D" parent="City/Ground"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/ground_0_0.res"
+bounds = Rect2(-20000, -18718, 10000, 947)
+
+[node name="ground_0_1" type="MeshInstance2D" parent="City/Ground"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/ground_0_1.res"
+bounds = Rect2(-10000, -18011, 10000, 4445)
+
+[node name="ground_0_2" type="MeshInstance2D" parent="City/Ground"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/ground_0_2.res"
+bounds = Rect2(0, -20000, 10000, 10000)
+
+[node name="ground_0_3" type="MeshInstance2D" parent="City/Ground"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/ground_0_3.res"
+bounds = Rect2(10000, -17890, 10000, 1295)
+
+[node name="ground_1_1" type="MeshInstance2D" parent="City/Ground"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/ground_1_1.res"
+bounds = Rect2(-623, -2360, 623, 1464)
+
+[node name="ground_1_2" type="MeshInstance2D" parent="City/Ground"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/ground_1_2.res"
+bounds = Rect2(0, -10000, 10000, 10000)
+
+[node name="ground_1_3" type="MeshInstance2D" parent="City/Ground"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/ground_1_3.res"
+bounds = Rect2(10000, -9027, 3180, 9027)
+
+[node name="ground_2_0" type="MeshInstance2D" parent="City/Ground"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/ground_2_0.res"
+bounds = Rect2(-20000, 1208, 10000, 8792)
+
+[node name="ground_2_1" type="MeshInstance2D" parent="City/Ground"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/ground_2_1.res"
+bounds = Rect2(-10000, 1273, 10000, 4641)
+
+[node name="ground_2_2" type="MeshInstance2D" parent="City/Ground"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/ground_2_2.res"
+bounds = Rect2(0, 0, 10000, 10000)
+
+[node name="ground_2_3" type="MeshInstance2D" parent="City/Ground"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/ground_2_3.res"
+bounds = Rect2(10000, 0, 6628, 10000)
+
+[node name="ground_3_0" type="MeshInstance2D" parent="City/Ground"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/ground_3_0.res"
+bounds = Rect2(-16731, 10000, 6731, 10000)
+
+[node name="ground_3_1" type="MeshInstance2D" parent="City/Ground"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/ground_3_1.res"
+bounds = Rect2(-10000, 13664, 10000, 4541)
+
+[node name="ground_3_2" type="MeshInstance2D" parent="City/Ground"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/ground_3_2.res"
+bounds = Rect2(0, 10000, 3665, 10000)
+
+[node name="ground_3_3" type="MeshInstance2D" parent="City/Ground"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/ground_3_3.res"
+bounds = Rect2(10969, 10000, 6994, 10000)
+
+[node name="groundlines_0_0" type="MeshInstance2D" parent="City/GroundLines"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/groundlines_0_0.res"
+bounds = Rect2(-20002, -18721, 10120, 953)
+
+[node name="groundlines_0_1" type="MeshInstance2D" parent="City/GroundLines"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/groundlines_0_1.res"
+bounds = Rect2(-9934, -18012, 9943, 4415)
+
+[node name="groundlines_0_2" type="MeshInstance2D" parent="City/GroundLines"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/groundlines_0_2.res"
+bounds = Rect2(-19, -20002, 11604, 12403)
+
+[node name="groundlines_0_3" type="MeshInstance2D" parent="City/GroundLines"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/groundlines_0_3.res"
+bounds = Rect2(10042, -17892, 9959, 1299)
+
+[node name="groundlines_1_1" type="MeshInstance2D" parent="City/GroundLines"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/groundlines_1_1.res"
+bounds = Rect2(-2683, -8777, 3908, 7882)
+
+[node name="groundlines_1_2" type="MeshInstance2D" parent="City/GroundLines"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/groundlines_1_2.res"
+bounds = Rect2(-623, -11883, 12114, 13246)
+
+[node name="groundlines_1_3" type="MeshInstance2D" parent="City/GroundLines"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/groundlines_1_3.res"
+bounds = Rect2(7414, -11252, 5768, 13729)
+
+[node name="groundlines_2_0" type="MeshInstance2D" parent="City/GroundLines"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/groundlines_2_0.res"
+bounds = Rect2(-20010, 1206, 9954, 8957)
+
+[node name="groundlines_2_1" type="MeshInstance2D" parent="City/GroundLines"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/groundlines_2_1.res"
+bounds = Rect2(-13339, 1243, 15699, 4710)
+
+[node name="groundlines_2_2" type="MeshInstance2D" parent="City/GroundLines"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/groundlines_2_2.res"
+bounds = Rect2(-36, -2269, 10046, 16881)
+
+[node name="groundlines_2_3" type="MeshInstance2D" parent="City/GroundLines"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/groundlines_2_3.res"
+bounds = Rect2(9077, -4461, 7649, 16401)
+
+[node name="groundlines_3_0" type="MeshInstance2D" parent="City/GroundLines"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/groundlines_3_0.res"
+bounds = Rect2(-16733, 10014, 8220, 9988)
+
+[node name="groundlines_3_1" type="MeshInstance2D" parent="City/GroundLines"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/groundlines_3_1.res"
+bounds = Rect2(-11180, 13575, 14531, 4632)
+
+[node name="groundlines_3_2" type="MeshInstance2D" parent="City/GroundLines"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/groundlines_3_2.res"
+bounds = Rect2(-658, 5905, 4325, 14097)
+
+[node name="groundlines_3_3" type="MeshInstance2D" parent="City/GroundLines"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/groundlines_3_3.res"
+bounds = Rect2(9368, 7398, 8596, 12604)
+
+[node name="halos_0_0" type="MeshInstance2D" parent="City/Halos"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/halos_0_0.res"
+bounds = Rect2(-15800, -20100, 4740, 4600)
+
+[node name="halos_0_1" type="MeshInstance2D" parent="City/Halos"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/halos_0_1.res"
+bounds = Rect2(-9100, -16960, 9396, 6218)
+
+[node name="halos_0_2" type="MeshInstance2D" parent="City/Halos"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/halos_0_2.res"
+bounds = Rect2(-258, -13630, 810, 3011)
+
+[node name="halos_1_1" type="MeshInstance2D" parent="City/Halos"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/halos_1_1.res"
+bounds = Rect2(-3055, -2825, 3357, 2116)
+
+[node name="halos_1_2" type="MeshInstance2D" parent="City/Halos"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/halos_1_2.res"
+bounds = Rect2(-215, -10052, 4884, 8839)
+
+[node name="halos_2_0" type="MeshInstance2D" parent="City/Halos"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/halos_2_0.res"
+bounds = Rect2(-19800, 5900, 3800, 5000)
+
+[node name="halos_2_1" type="MeshInstance2D" parent="City/Halos"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/halos_2_1.res"
+bounds = Rect2(-10000, 2400, 11400, 5300)
+
+[node name="halos_2_2" type="MeshInstance2D" parent="City/Halos"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/halos_2_2.res"
+bounds = Rect2(-800, 3560, 3000, 7040)
+
+[node name="halos_3_0" type="MeshInstance2D" parent="City/Halos"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/halos_3_0.res"
+bounds = Rect2(-19900, 9000, 9400, 9040)
+
+[node name="halos_3_1" type="MeshInstance2D" parent="City/Halos"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/halos_3_1.res"
+bounds = Rect2(-1400, 14700, 900, 1100)
+
+[node name="halos_3_2" type="MeshInstance2D" parent="City/Halos"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/halos_3_2.res"
+bounds = Rect2(-600, 9600, 3000, 8400)
+
+[node name="interiors_0_0" type="MeshInstance2D" parent="City/Interiors"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/interiors_0_0.res"
+bounds = Rect2(-20000, -20000, 9931, 4400)
+
+[node name="interiors_0_1" type="MeshInstance2D" parent="City/Interiors"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/interiors_0_1.res"
+bounds = Rect2(-10070, -16918, 10469, 18081)
+
+[node name="interiors_0_2" type="MeshInstance2D" parent="City/Interiors"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/interiors_0_2.res"
+bounds = Rect2(-134, -12552, 577, 1810)
+
+[node name="interiors_1_1" type="MeshInstance2D" parent="City/Interiors"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/interiors_1_1.res"
+bounds = Rect2(-3466, -16861, 4792, 18024)
+
+[node name="interiors_1_2" type="MeshInstance2D" parent="City/Interiors"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/interiors_1_2.res"
+bounds = Rect2(-113, -9946, 4681, 11058)
+
+[node name="interiors_2_0" type="MeshInstance2D" parent="City/Interiors"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/interiors_2_0.res"
+bounds = Rect2(-20000, 1088, 17475, 9712)
+
+[node name="interiors_2_1" type="MeshInstance2D" parent="City/Interiors"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/interiors_2_1.res"
+bounds = Rect2(-20000, 1082, 21422, 6518)
+
+[node name="interiors_2_2" type="MeshInstance2D" parent="City/Interiors"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/interiors_2_2.res"
+bounds = Rect2(-700, 3660, 2300, 4040)
+
+[node name="interiors_3_0" type="MeshInstance2D" parent="City/Interiors"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/interiors_3_0.res"
+bounds = Rect2(-19800, 10374, 9200, 7566)
+
+[node name="interiors_3_1" type="MeshInstance2D" parent="City/Interiors"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/interiors_3_1.res"
+bounds = Rect2(-1874, 14800, 4627, 3576)
+
+[node name="interiors_3_2" type="MeshInstance2D" parent="City/Interiors"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/interiors_3_2.res"
+bounds = Rect2(-1874, 9700, 4646, 10303)
+
+[node name="roofs_0_0" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/roofs_0_0.res"
+bounds = Rect2(-15704, -20004, 4548, 4408)
+
+[node name="roofs_0_1" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/roofs_0_1.res"
+bounds = Rect2(-9003, -16863, 9023, 4368)
+
+[node name="roofs_0_2" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/roofs_0_2.res"
+bounds = Rect2(-139, -12557, 587, 1820)
+
+[node name="roofs_1_1" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/roofs_1_1.res"
+bounds = Rect2(-2958, -2757, 3625, 1951)
+
+[node name="roofs_1_2" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/roofs_1_2.res"
+bounds = Rect2(-116, -9951, 4689, 8640)
+
+[node name="roofs_2_0" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/roofs_2_0.res"
+bounds = Rect2(-19704, 5996, 3609, 4809)
+
+[node name="roofs_2_1" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/roofs_2_1.res"
+bounds = Rect2(-9904, 2496, 10309, 5109)
+
+[node name="roofs_2_2" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/roofs_2_2.res"
+bounds = Rect2(-704, 3657, 2308, 4047)
+
+[node name="roofs_3_0" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/roofs_3_0.res"
+bounds = Rect2(-19804, 12496, 9209, 5449)
+
+[node name="roofs_3_1" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/roofs_3_1.res"
+bounds = Rect2(-1304, 14796, 449, 909)
+
+[node name="roofs_3_2" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/roofs_3_2.res"
+bounds = Rect2(-504, 9696, 2808, 8208)
+
+[node name="talls_0_1" type="MeshInstance2D" parent="City/Talls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/talls_0_1.res"
+bounds = Rect2(-2774, -15482, 2829, 5127)
+
+[node name="talls_0_2" type="MeshInstance2D" parent="City/Talls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/talls_0_2.res"
+bounds = Rect2(-54, -11263, 171, 435)
+
+[node name="talls_1_1" type="MeshInstance2D" parent="City/Talls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/car_hub/talls_1_1.res"
+bounds = Rect2(-2662, -9356, 2148, 1686)
+
+; The prop sprite layers draw the spawn points of the PropSpawner in
+; the master scene (three levels up once this scene is instanced there).
+; Parked and abandoned vehicles, at ground level (below mechas and roofs).
+; Wrecks use the car sprites, drawn darker.
+[node name="Vehicles" type="Node2D" parent="."]
+script = ExtResource("sprite_layer")
+spawner_path = NodePath("../../../PropSpawner")
+kinds = PackedStringArray("vehicle_wreck", "vehicle", "truck", "bus", "military", "container", "railcar")
+textures = {"vehicle_wreck": [ExtResource("spr_vehicle_ambulance"), ExtResource("spr_vehicle_estate"), ExtResource("spr_vehicle_hatchback"), ExtResource("spr_vehicle_pickup"), ExtResource("spr_vehicle_sports"), ExtResource("spr_vehicle_suv")], "vehicle": [ExtResource("spr_vehicle_ambulance"), ExtResource("spr_vehicle_estate"), ExtResource("spr_vehicle_hatchback"), ExtResource("spr_vehicle_pickup"), ExtResource("spr_vehicle_sports"), ExtResource("spr_vehicle_suv")], "truck": [ExtResource("spr_vehicle_container_truck"), ExtResource("spr_vehicle_dump_truck"), ExtResource("spr_vehicle_fire_engine"), ExtResource("spr_vehicle_minibus"), ExtResource("spr_vehicle_tanker")], "bus": [ExtResource("spr_vehicle_bus_city"), ExtResource("spr_vehicle_bus_coach")], "military": [ExtResource("spr_vehicle_apc"), ExtResource("spr_vehicle_military_truck"), ExtResource("spr_vehicle_tank_east"), ExtResource("spr_vehicle_tank_west")], "container": [ExtResource("spr_vehicle_container_20ft_a"), ExtResource("spr_vehicle_container_20ft_b"), ExtResource("spr_vehicle_container_40ft")], "railcar": [ExtResource("spr_vehicle_boxcar"), ExtResource("spr_vehicle_flatcar"), ExtResource("spr_vehicle_flatcar_container"), ExtResource("spr_vehicle_hopper"), ExtResource("spr_vehicle_metro_cab"), ExtResource("spr_vehicle_metro_car")]}
+spans = {"vehicle_wreck": PackedFloat32Array(1.0, 0.99, 1.0, 1.0, 1.0, 1.0), "vehicle": PackedFloat32Array(1.0, 0.99, 1.0, 1.0, 1.0, 1.0), "truck": PackedFloat32Array(0.957, 0.914, 1.0, 1.0, 0.921), "bus": PackedFloat32Array(0.941, 0.942), "military": PackedFloat32Array(0.899, 0.915, 0.927, 0.929), "container": PackedFloat32Array(0.953, 0.953, 0.968), "railcar": PackedFloat32Array(0.97, 0.97, 0.97, 0.966, 0.979, 0.979)}
+shadow_heights = {"vehicle_wreck": PackedFloat32Array(2.6, 1.5, 1.45, 1.8, 1.25, 1.75), "vehicle": PackedFloat32Array(2.6, 1.5, 1.45, 1.8, 1.25, 1.75), "truck": PackedFloat32Array(4.0, 3.2, 3.0, 2.4, 3.5), "bus": PackedFloat32Array(3.0, 3.5), "military": PackedFloat32Array(2.4, 3.0, 2.3, 2.4), "container": PackedFloat32Array(2.6, 2.6, 2.6), "railcar": PackedFloat32Array(4.0, 1.3, 3.9, 3.8, 3.6, 3.6)}
+tones = {"vehicle_wreck": 0.55}
+tone_jitter = 0.15
+
+; Gives the vehicles bodies: mechas push them, and they stop shots by chance
+; (see VehicleField and MapSenses). Mass and shot_block come per sprite from
+; sprite_catalogue.json.
+[node name="VehicleField" type="Node2D" parent="."]
+script = ExtResource("vehicle_field")
+spawner_path = NodePath("../../../PropSpawner")
+layer_path = NodePath("../Vehicles")
+kinds = PackedStringArray("vehicle_wreck", "vehicle", "truck", "bus", "military", "container", "railcar")
+masses = {"vehicle_wreck": PackedFloat32Array(3500.0, 1500.0, 950.0, 2000.0, 1300.0, 2200.0), "vehicle": PackedFloat32Array(3500.0, 1500.0, 950.0, 2000.0, 1300.0, 2200.0), "truck": PackedFloat32Array(15000.0, 20000.0, 14000.0, 4200.0, 22000.0), "bus": PackedFloat32Array(12000.0, 13000.0), "military": PackedFloat32Array(14000.0, 9000.0, 45000.0, 60000.0), "container": PackedFloat32Array(25000.0, 25000.0, 30000.0), "railcar": PackedFloat32Array(28000.0, 25000.0, 52000.0, 60000.0, 40000.0, 38000.0)}
+shot_blocks = {"vehicle_wreck": PackedFloat32Array(0.65, 0.5, 0.5, 0.55, 0.5, 0.55), "vehicle": PackedFloat32Array(0.65, 0.5, 0.5, 0.55, 0.5, 0.55), "truck": PackedFloat32Array(0.85, 0.85, 0.85, 0.7, 0.85), "bus": PackedFloat32Array(0.8, 0.8), "military": PackedFloat32Array(0.9, 0.75, 0.95, 0.95), "container": PackedFloat32Array(0.95, 0.95, 0.95), "railcar": PackedFloat32Array(0.95, 0.5, 0.95, 0.95, 0.95, 0.95)}
+
+; Market stalls, at ground level. They have no bodies: StallField breaks a
+; stall when a mecha walks through it or a shot passes it, and draws its
+; broken sprite (stall_<name>_broken.png next to the intact one).
+[node name="Stalls" type="Node2D" parent="."]
+script = ExtResource("sprite_layer")
+spawner_path = NodePath("../../../PropSpawner")
+kinds = PackedStringArray("stall")
+textures = {"stall": [ExtResource("spr_stall_lean_to"), ExtResource("spr_stall_canopy"), ExtResource("spr_stall_table"), ExtResource("spr_stall_hand_cart")]}
+spans = {"stall": PackedFloat32Array(0.65, 0.612, 0.506, 0.544)}
+shadow_heights = {"stall": PackedFloat32Array(2.2, 2.5, 1.0, 1.2)}
+tone_jitter = 0.12
+
+[node name="StallField" type="Node2D" parent="."]
+script = ExtResource("stall_field")
+spawner_path = NodePath("../../../PropSpawner")
+layer_path = NodePath("../Stalls")
+
+; Small yard items of the industrial lots (drums, pallets, cable reels ...),
+; at ground level. Sprites only: they have no body and never break.
+[node name="Clutter" type="Node2D" parent="."]
+script = ExtResource("sprite_layer")
+spawner_path = NodePath("../../../PropSpawner")
+kinds = PackedStringArray("clutter")
+textures = {"clutter": [ExtResource("spr_clutter_drums"), ExtResource("spr_clutter_pallets"), ExtResource("spr_clutter_reel"), ExtResource("spr_clutter_cylinders"), ExtResource("spr_clutter_cabinet"), ExtResource("spr_clutter_hydrant"), ExtResource("spr_clutter_sleepers"), ExtResource("spr_clutter_skid"), ExtResource("spr_clutter_rubbish"), ExtResource("spr_clutter_tyres"), ExtResource("spr_clutter_crates"), ExtResource("spr_clutter_sacks"), ExtResource("spr_clutter_tarp"), ExtResource("spr_clutter_washing"), ExtResource("spr_clutter_genset"), ExtResource("spr_clutter_haystack"), ExtResource("spr_clutter_cart"), ExtResource("spr_clutter_jerrycans"), ExtResource("spr_clutter_sandbags"), ExtResource("spr_clutter_fuel_pump"), ExtResource("spr_clutter_air_post"), ExtResource("spr_clutter_tyre_stack"), ExtResource("spr_clutter_engine")]}
+spans = {"clutter": PackedFloat32Array(0.833, 0.833, 0.881, 0.929, 0.938, 0.629, 0.961, 0.928, 0.857, 0.797, 0.797, 0.724, 0.911, 0.954, 0.812, 0.88, 0.775, 0.804, 0.927, 0.881, 0.759, 0.906, 0.875)}
+shadow_heights = {"clutter": PackedFloat32Array(0.9, 1.0, 1.5, 0.5, 1.9, 0.8, 0.5, 1.0, 0.6, 0.8, 1.0, 0.6, 0.8, 1.8, 1.3, 1.8, 1.0, 0.5, 0.8, 1.9, 1.2, 0.9, 0.8)}
+tone_jitter = 0.12
+
+; Industrial huts and cabins. They break like market stalls (a second
+; StallField, with no goods to spill). The layer's first variants are the
+; intact huts, the rest their ruins: a hut spawned with a ruin's variant is
+; a ruin from the start.
+[node name="Huts" type="Node2D" parent="."]
+script = ExtResource("sprite_layer")
+spawner_path = NodePath("../../../PropSpawner")
+kinds = PackedStringArray("hut")
+textures = {"hut": [ExtResource("spr_hut_guard"), ExtResource("spr_hut_cabin"), ExtResource("spr_hut_shed"), ExtResource("spr_hut_shelter"), ExtResource("spr_hut_kiosk"), ExtResource("spr_hut_tent"), ExtResource("spr_hut_guard_broken"), ExtResource("spr_hut_cabin_broken"), ExtResource("spr_hut_shed_broken"), ExtResource("spr_hut_shelter_broken"), ExtResource("spr_hut_kiosk_broken"), ExtResource("spr_hut_tent_broken")]}
+spans = {"hut": PackedFloat32Array(0.365, 0.786, 0.536, 0.505, 0.339, 0.755, 0.365, 0.786, 0.536, 0.505, 0.339, 0.755)}
+shadow_heights = {"hut": PackedFloat32Array(2.6, 2.7, 2.4, 2.2, 2.5, 2.2, 1.3, 1.35, 1.2, 1.1, 1.25, 1.1)}
+tone_jitter = 0.1
+
+[node name="HutField" type="Node2D" parent="."]
+script = ExtResource("stall_field")
+spawner_path = NodePath("../../../PropSpawner")
+layer_path = NodePath("../Huts")
+kind = "hut"
+spills_goods = false
+
+; Trees and bushes, above mechas. Each tree is 2-3 bare branch slices
+; stacked. Plants near the player fade; they also hide what is under them
+; from detection (see MapSenses).
+[node name="Foliage" type="Node2D" parent="."]
+z_index = 2
+script = ExtResource("sprite_layer")
+spawner_path = NodePath("../../../PropSpawner")
+kinds = PackedStringArray("bush", "tree")
+textures = {"bush": [ExtResource("spr_bush_1"), ExtResource("spr_bush_2"), ExtResource("spr_bush_3"), ExtResource("spr_bush_4"), ExtResource("spr_bush_5"), ExtResource("spr_bush_6")], "tree": [ExtResource("spr_tree_1"), ExtResource("spr_tree_2"), ExtResource("spr_tree_3"), ExtResource("spr_tree_4")]}
+spans = {"bush": PackedFloat32Array(0.666, 0.707, 0.678, 0.781, 0.697, 0.912), "tree": PackedFloat32Array(0.907, 0.964, 0.94, 0.945)}
+layers = {"tree": Vector2i(2, 3)}
+tones = {"tree": 0.85, "bush": 0.6}
+fade_near_player = true
+conceals = true
+
+; Pipe runs, pipe racks and pools: mechas move against them, shots and
+; sight pass over. It builds before BuildingField, whose route grid reads it.
+[node name="ObstacleField" type="Node2D" parent="."]
+script = ExtResource("obstacle_field")
+obstacles = ExtResource("obstacles")
+
+; Makes the generated buildings enterable, gives them walls that stop shots
+; and block sight, and fades the roofs round the player. Ruin states and
+; districts come with the footprints and the district grid.
+[node name="BuildingField" type="Node2D" parent="."]
+script = ExtResource("field")
+footprints = ExtResource("footprints")
+districts = ExtResource("districts")
+roof_material = SubResource("Mat_roofs")
+
+; Salvage sources (buses, roof AC boxes, solar panels, pumps ...): searched
+; by the player; vehicle sources follow their VehicleField vehicle, rooftop
+; sources their building.
+[node name="SalvageField" type="Node2D" parent="."]
+script = ExtResource("salvage_field")
+sources = ExtResource("salvage")
+vehicle_field_path = NodePath("../VehicleField")
+building_field_path = NodePath("../BuildingField")
+
+; Hides map chunks away from the camera and streams StreamedScene nodes in
+; the master scene round the mechas (see MapStreamer).
+[node name="MapStreamer" type="Node" parent="."]
+script = ExtResource("map_streamer")
+
+; The map's named places (the Japanese Garden, the cemeteries ...): the
+; HUD names a place as the player enters it, and quest hints can point at
+; them (Landmarks.describe). It loads landmarks.res (build_meshes.gd)
+; when it is ready, and has none until that file exists.
+[node name="Landmarks" type="Node2D" parent="."]
+script = ExtResource("landmarks_script")
+landmarks_path = "res://assets/maps/car_hub/landmarks.res"
+
+; Elevated structures from OpenStreetMap, above mechas, foliage and roofs.
+[node name="Overheads" type="Node2D" parent="."]
+z_index = 3

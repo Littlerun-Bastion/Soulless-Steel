@@ -305,7 +305,7 @@ func _test_extract() -> void:
 		check(PlayerProgress.get_money() <= money_before, "repairs never add credits")
 		summary.continue_button.pressed.emit()
 		await wait_frames()
-		check(TransitionManager.captured.has("res://game/start_menu/StartMenu.tscn"), "Continue returns to the main menu")
+		check(TransitionManager.captured.has(Home.SCENE_PATH), "Continue returns to the hub")
 	check(_scene.player == null, "the mecha left the map")
 
 
@@ -331,10 +331,10 @@ func _test_death() -> void:
 		check(ExtractionSummary.LOSS_REPORT_NOTE in text, "and points to the frame loss report")
 		check(MechLog.lines.any(func(line): return line.source == CombatRecorder.SOURCE and str(line.text).begins_with("Frame lost")),
 				"which is in the combat log")
-		check(not PlayerProgress.has_loss_report(), "the loss isn't reported again in the main menu")
+		check(not PlayerProgress.has_loss_report(), "the loss isn't reported again in the hub")
 		summary.continue_button.pressed.emit()
 		await wait_frames()
-		check(TransitionManager.captured.has("res://game/start_menu/StartMenu.tscn"), "Return goes to the main menu")
+		check(TransitionManager.captured.has(Home.SCENE_PATH), "Return goes to the hub")
 
 # ---- Entities ----
 
@@ -547,12 +547,12 @@ func _test_abandon() -> void:
 	check(pause.QuitWarning.visible and "lost" in pause.QuitWarning.text, "the first Quit warns what will be lost")
 	check(TransitionManager.captured.is_empty(), "and doesn't leave yet")
 	pause._on_Quit_pressed()
-	check_eq(TransitionManager.captured, ["res://game/start_menu/StartMenu.tscn"], "the second Quit leaves for the main menu")
+	check_eq(TransitionManager.captured, [Home.SCENE_PATH], "the second Quit leaves for the hub")
 	await _close_expedition()
 	check(not PlayerProgress.is_in_expedition(), "leaving ended the run")
 	check(PlayerProgress.get_mech_inventory().is_empty(), "the cargo is lost")
 	var report := PlayerProgress.take_loss_report()
-	check_eq(report.get("reason"), PlayerProgress.LOSS_ABANDONED, "the main menu will report it as abandoned")
+	check_eq(report.get("reason"), PlayerProgress.LOSS_ABANDONED, "the hub will report it as abandoned")
 
 
 func _find_child_of_type(type) -> Node:

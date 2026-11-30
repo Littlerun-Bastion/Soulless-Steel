@@ -75,7 +75,7 @@ func _test_hangar_out() -> void:
 	check(stash.transfer_stack_to(salvage, hangar.player_mecha.mech_inventory), "salvage packed into the cargo")
 
 	hangar._on_BackButton_pressed()
-	check(TransitionManager.captured.has("res://game/start_menu/StartMenu.tscn"), "ESC leaves for the main menu")
+	check(TransitionManager.captured.has(Home.SCENE_PATH), "ESC leaves for the hub")
 	check_eq(PlayerProgress.get_current_mecha()["arm_weapon_left"], NEW_WEAPON, "the design was saved")
 	hangar.queue_free()
 	await wait_frames(2)
@@ -108,7 +108,7 @@ func _test_expedition() -> void:
 	for child in scene.get_children():
 		if child is ExtractionSummary:
 			child.continue_button.pressed.emit()
-	check(TransitionManager.captured.has("res://game/start_menu/StartMenu.tscn"), "back to the main menu")
+	check(TransitionManager.captured.has(Home.SCENE_PATH), "back to the hub")
 	scene.queue_free()
 	await wait_frames(2)
 

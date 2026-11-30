@@ -74,6 +74,9 @@ func toggle_inventory():
 
 # The squad orders menu (made in setup, beside the quick chat menu).
 var hud_squad_orders: HudSquadOrders = null
+# Brackets round the map's exits and the hub's facilities, and the arrows
+# to the facilities (game/ui/hud/; made in setup, under the salvage brackets).
+var hud_markers: HudMarkers = null
 
 
 # The quick chat and squad orders menus take their keys before the game and
@@ -228,6 +231,8 @@ func _boot_systems() -> Array:
 		["RADAR", [PlayerRadar]],
 		["NAV", [top_strip, mission_tracker, exit_marker, interact_prompt]],
 	]
+	if hud_markers != null:
+		systems[4][1].append(hud_markers)
 	var named := []
 	for system in systems:
 		named.append_array(system[1])
@@ -272,6 +277,11 @@ func setup(player_ref, mechas_ref):
 		hud_quick_chat.get_parent().add_child(hud_squad_orders)
 		hud_squad_orders.position = hud_quick_chat.position
 	hud_squad_orders.setup(player)
+	if hud_markers == null:
+		hud_markers = HudMarkers.new()
+		hud_markers.theme = hud_salvage.theme
+		hud_salvage.add_sibling(hud_markers)
+	hud_markers.setup(player)
 	hud_sweep.setup(player)
 	player.swept.connect(_on_player_swept)
 	player.device_destroyed.connect(_on_player_device_destroyed)
@@ -334,6 +344,18 @@ func set_extracting(value: bool) -> void:
 	hud_alerts.extracting = value
 
 
+# What the alert calls leaving through an exit, for a mode where that isn't
+# an extraction (the hub: "DEPLOYING", "DEPLOYMENT CANCELLED").
+func set_extract_words(doing: String, cancelled: String) -> void:
+	hud_alerts.extract_word = doing
+	hud_alerts.cancelled_text = cancelled
+
+
+# A passing line in the alert slot.
+func show_notice(text: String, seconds := HudAlerts.NOTICE_TIME) -> void:
+	hud_alerts.show_notice(text, seconds)
+
+
 # The site name and the map area for the grid square in the top strip
 # (Expedition calls it; Arena shows no site).
 func set_site(site_name: String, bounds: Rect2) -> void:
@@ -356,6 +378,20 @@ func set_place(place_name: String) -> void:
 func set_pause(_value):
 	#Cursor.visible = not value
 	pass
+
+
+# The mecha's build changed under the HUD (a refit in the hub's Hangar):
+# what setup read from the build once is read again.
+func refresh_build() -> void:
+	if not player:
+		return
+	setup_cursor()
+	update_cursor()
+	if player.build.chipset and player.build.chipset.has_radar:
+		PlayerRadar.setup(player)
+		PlayerRadar.show()
+	else:
+		PlayerRadar.hide()
 
 
 func setup_cursor():
@@ -383,6 +419,8 @@ func player_died():
 	hud_quick_chat.player_died()
 	if hud_squad_orders != null:
 		hud_squad_orders.player_died()
+	if hud_markers != null:
+		hud_markers.player_died()
 	hud_sweep.player_died()
 	top_strip.player_died()
 	top_strip.visible = false

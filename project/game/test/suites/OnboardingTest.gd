@@ -437,9 +437,9 @@ func _test_extract() -> void:
 	var saved_before: int = PlayerProgress.get_mech_inventory().get_stacks().size()
 	check(player.mech_inventory.add_item(SALVAGE, 1), "(something taken in the onboarding is carried out)")
 	player.emit_signal("mecha_extracted", player)
-	var left := await wait_until(func(): return TransitionManager.captured.has("res://game/start_menu/StartMenu.tscn"), 10.0)
+	var left := await wait_until(func(): return TransitionManager.captured.has(Home.SCENE_PATH), 10.0)
 
-	check(left, "extracting goes to the main menu")
+	check(left, "extracting goes to the hub")
 	check(StoryDirector.has_flag(Onboarding.DONE_FLAG), "and the onboarding is done")
 	check(not PlayerProgress.is_in_expedition(), "it was never an expedition")
 	check_eq(PlayerProgress.get_mech_inventory().get_stacks().size(), saved_before, "and nothing from it reaches the saved cargo")

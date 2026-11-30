@@ -18,5 +18,12 @@ func _ready():
 	await tween.finished
 	await get_tree().create_timer(2.0).timeout
 	
-	var next := Onboarding.SCENE_PATH if Onboarding.is_due() else Onboarding.MENU_PATH
-	TransitionManager.transition_to(next, "Booting System.........")
+	TransitionManager.transition_to(first_scene(), "Booting System.........")
+
+
+## Where the game goes from the logo: straight into the hub (Home), with no
+## menu in between. A profile that has not done the onboarding gets that
+## first; a fresh profile is one of those. The first-boot tutorial planned
+## to replace it is chosen here too.
+static func first_scene() -> String:
+	return Onboarding.SCENE_PATH if Onboarding.is_due() else Home.SCENE_PATH

@@ -20,6 +20,10 @@ class_name HangarScreen
 # that sends the player to the Hangar to shop (the title screen's Store
 # button) sets open_net_url first; the Hangar opens NET there once, on
 # arrival, and clears it.
+#
+# The hub's own Hangar refits the mecha on the map (Hub.open_hangar) with
+# this screen's window layout; leaving this screen goes to the hub, at the
+# Hangar's door.
 
 const TEST_ITEM_DATA := preload("res://database/items/test/TestItem.tres")
 
@@ -249,10 +253,7 @@ func _on_BackButton_pressed() -> void:
 		AudioManager.play_sfx("back")
 		return
 	_save_progress()
-	TransitionManager.transition_to(
-		"res://game/start_menu/StartMenu.tscn",
-		"Leaving Hangar..."
-	)
+	Home.go("Leaving Hangar...", Home.ARRIVE_HANGAR)
 
 
 # Without saving: the next save, whatever triggers it, includes the design.

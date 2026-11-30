@@ -30,6 +30,39 @@ var equipment_customizable: bool = true
 # on (PlayerProgress also refuses during an expedition).
 var recycling_enabled: bool = false
 
+## The apps of home, on the sidebar only there (the hub, and the Hangar
+## screen for some): set_home_apps.
+const HOME_APPS := ["materials", "fabricator", "facilities", "net", "stash", "simulator"]
+
+signal deployment_changed
+
+## On in the hub, a field where the home apps stay on the sidebar
+## (FieldMode hides nothing there).
+var home_field := false:
+	set(value):
+		if home_field == value:
+			return
+		home_field = value
+		if field_mode != null:
+			field_mode.home_changed()
+## On while the pilot is at the desk in the hub: a window is open there, so
+## the sidebar and the windows stay up and the pointer is free without the
+## free-cursor key (the Hub sets it; FieldMode reads it).
+var desk_open := false
+var field_mode: FieldMode = null
+
+## Set by the hub: DEP's button calls it with the chosen site (a
+## DeploymentsWindow.SITES entry, or {} to stand down) instead of launching
+## the expedition, and the hub sends the pilot out by the road. Not valid
+## anywhere else.
+var deploy_handler := Callable()
+## The site the pilot is cleared to deploy to ({} for none): set by the hub,
+## shown by DEP.
+var cleared_site: Dictionary = {}:
+	set(value):
+		cleared_site = value
+		deployment_changed.emit()
+
 var context_menu: ContextMenu = null
 var context_actions: Dictionary = {}
 var _rmb_armed: bool = false
@@ -49,7 +82,8 @@ func _ready() -> void:
 	_register_context_actions()
 	MouseManager.cursor_mode_changed.connect(_on_cursor_mode_changed)
 	_on_cursor_mode_changed(MouseManager.cursor_mode)
-	add_child(FieldMode.new())
+	field_mode = FieldMode.new()
+	add_child(field_mode)
 
 #func _process(_delta: float) -> void:
 #	if not is_active:
@@ -103,6 +137,10 @@ func _register_apps() -> void:
 	register_app("equipment", preload("res://game/ui/mech_os/windows/EquipmentWindow.tscn"), "EQP", preload(ICONS + "eqp.svg"), "Equipment")
 	register_app("mech_cargo", null, "CGO", preload(ICONS + "cgo.svg"), "Mech cargo")
 	app_openers["mech_cargo"] = _open_mech_cargo
+	# Home only: what is kept there (the hub's Warehouse).
+	register_app("stash", null, "STS", preload(ICONS + "sts.svg"), "Stash")
+	app_openers["stash"] = open_stash
+	set_app_available("stash", false)
 	register_app("materials", preload("res://game/ui/mech_os/windows/MaterialsWindow.tscn"), "MAT", preload(ICONS + "mat.svg"), "Materials")
 	set_app_available("materials", false)
 	# Hangar only too, like MAT: the Fabricator and the facilities.
@@ -112,6 +150,9 @@ func _register_apps() -> void:
 	set_app_available("facilities", false)
 	register_app("messenger", preload("res://game/ui/mech_os/windows/MessengerWindow.tscn"), "MSG", preload(ICONS + "msg.svg"), "Messenger")
 	register_app("deployments", preload("res://game/ui/mech_os/windows/DeploymentsWindow.tscn"), "DEP", preload(ICONS + "dep.svg"), "Deployments")
+	# Home only: the other modes (test arena, observer, the onboarding again).
+	register_app("simulator", preload("res://game/ui/mech_os/windows/SimulatorWindow.tscn"), "SIM", preload(ICONS + "sim.svg"), "Simulator")
+	set_app_available("simulator", false)
 	register_app("log", preload("res://game/ui/mech_os/windows/LogWindow.tscn"), "LOG", preload(ICONS + "log.svg"), "Log")
 	register_app("local", preload("res://game/ui/mech_os/windows/LocalWindow.tscn"), "LOC", preload(ICONS + "loc.svg"), "Local")
 	register_app("system", preload("res://game/ui/mech_os/windows/SystemWindow.tscn"), "SYS", preload(ICONS + "sys.svg"), "System", true)
@@ -139,6 +180,12 @@ func set_app_available(app_id: String, available: bool) -> void:
 
 func is_app_available(app_id: String) -> bool:
 	return taskbar.is_app_button_visible(app_id)
+
+
+## Shows or hides the HOME_APPS tiles (all of them, or the ones listed).
+func set_home_apps(available: bool, apps: Array = HOME_APPS) -> void:
+	for app_id in apps:
+		set_app_available(app_id, available)
 
 
 func open_app(app_id: String) -> MechWindow:
@@ -633,6 +680,23 @@ func refresh_inventory_windows() -> void:
 			window.refresh()
 			
 			
+## The stash, with the mech cargo beside it to move things across. Home only.
+func open_stash() -> MechWindow:
+	if not is_app_available("stash"):
+		return null
+	var first := not open_windows.has("stash")
+	var stash := open_inventory("stash", PlayerProgress.get_stash_inventory(), "STASH")
+	if first and player_ref != null and player_ref.get("mech_inventory") != null and not open_windows.has("mech_cargo"):
+		var cargo := open_inventory("mech_cargo", player_ref.mech_inventory, "MECH CARGO")
+		var screen_size := get_viewport().get_visible_rect().size
+		var gap := 20.0
+		var left := maxf((screen_size.x - cargo.size.x - stash.size.x - gap) * 0.5, 80.0)
+		cargo.position = Vector2(left, cargo.position.y).floor()
+		stash.position = Vector2(left + cargo.size.x + gap, stash.position.y).floor()
+		focus_window(stash)
+	return stash
+
+
 func _open_mech_cargo() -> void:
 	if player_ref == null or player_ref.get("mech_inventory") == null:
 		return

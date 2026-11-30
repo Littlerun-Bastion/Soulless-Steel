@@ -63,6 +63,10 @@ var leaderboards = {
 	],
 }
 
+var _default_options: Dictionary = options.duplicate(true)
+var _default_controls: Dictionary = controls.duplicate(true)
+var _default_leaderboards: Dictionary = leaderboards.duplicate(true)
+
 
 func get_locale_idx(locale):
 	var idx = 0
@@ -122,13 +126,26 @@ func set_save_data(data):
 	if data.has("story"):
 		StoryDirector.set_save_data(data["story"])
 
+	_apply_settings()
+
+
+func reset() -> void:
+	options = _default_options.duplicate(true)
+	controls = _default_controls.duplicate(true)
+	leaderboards = _default_leaderboards.duplicate(true)
+	MissionManager.current_mission = null
+	PlayerProgress.reset()
+	PilotNet.reset(false)
+	StoryDirector.reset(false)
+	_apply_settings()
+
+
+func _apply_settings() -> void:
 	AudioManager.set_bus_volume(AudioManager.MASTER_BUS, options.master_volume)
 	AudioManager.set_bus_volume(AudioManager.BGM_BUS, options.bgm_volume)
 	AudioManager.set_bus_volume(AudioManager.SFX_BUS, options.sfx_volume)
-	
 	for action in controls.keys():
 		edit_control_action(action, controls[action])
-
 	Global.apply_window_mode()
 	Global.apply_anti_aliasing()
 

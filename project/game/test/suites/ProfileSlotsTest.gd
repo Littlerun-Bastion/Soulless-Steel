@@ -10,6 +10,10 @@ func run_tests() -> void:
 	await case("each slot keeps its own mecha designs", _test_designs)
 	await case("the save from before slots becomes slot 1", _test_legacy_save)
 	await case("an old save left over doesn't replace a slot", _test_legacy_left_over)
+	await case("a slot's summary reads its save without loading it", _test_summary)
+	await case("deleting a slot empties it and archives a copy", _test_delete)
+	await case("deleting the slot in use leaves no profile loaded", _test_delete_current)
+	await case("renaming a slot changes its callsign", _test_rename)
 
 
 func before_each() -> void:
@@ -165,3 +169,63 @@ func _test_legacy_left_over() -> void:
 	FileManager.load_game()
 	check_eq(PlayerProgress.get_callsign(), "Kestrel", "slot 1 kept its own save")
 	check(FileAccess.file_exists(TEST_DIR + "profile.save"), "and the old file is left alone")
+
+
+func _archived() -> Array:
+	return Array(DirAccess.get_files_at(FileManager.archive_dir)) if DirAccess.dir_exists_absolute(FileManager.archive_dir) else []
+
+
+func _test_summary() -> void:
+	check(FileManager.slot_summary(1).is_empty(), "an empty slot has none")
+	FileManager.create_slot(1, "Kestrel")
+	PlayerProgress.add_money(250, false)
+	FileManager.save_profile()
+	FileManager.create_slot(2, "Wren")
+	var summary := FileManager.slot_summary(1)
+	check_eq(summary.get("callsign"), "Kestrel", "its callsign")
+	check_eq(summary.get("money"), PlayerProgress.STARTING_MONEY + 250.0, "its money")
+	check(summary.get("time") is Dictionary and summary["time"].has("year"), "when it was last saved")
+	check_eq(PlayerProgress.get_callsign(), "Wren", "the slot in use is still loaded")
+
+
+func _test_delete() -> void:
+	FileManager.create_slot(1, "Kestrel")
+	FileManager.create_slot(2, "Wren")
+	FileManager.delete_slot(1)
+	check(not FileManager.has_slot(1), "slot 1 is empty")
+	check(not DirAccess.dir_exists_absolute(FileManager.slot_dir(1)), "its folder is gone")
+	check(FileManager.has_slot(2), "slot 2 is untouched")
+	check_eq(FileManager.slot, 2, "and still in use")
+	check_eq(PlayerProgress.get_callsign(), "Wren", "still loaded")
+	var archived := _archived()
+	check_eq(archived.size(), 1, "one copy archived")
+	check(archived.size() == 1 and archived[0].ends_with("slot_1_profile.save"), "named after its slot")
+
+
+func _test_delete_current() -> void:
+	FileManager.create_slot(1, "Kestrel")
+	PlayerProgress.add_money(250, false)
+	FileManager.delete_slot(1)
+	check(not FileManager.profile_loaded, "no profile loaded")
+	check_eq(FileManager.slot, 0, "no slot in use")
+	check_eq(FileManager.last_slot(), 0, "none remembered")
+	check_eq(PlayerProgress.get_money(), 0.0, "its progress is gone from the game too")
+	FileManager.save_profile()
+	check(not FileManager.has_slot(1), "and nothing saves it back")
+
+
+func _test_rename() -> void:
+	FileManager.create_slot(1, "Kestrel")
+	FileManager.create_slot(2, "Wren")
+	FileManager.rename_slot(2, "  Heron  ")
+	check_eq(PlayerProgress.get_callsign(), "Heron", "the slot in use, trimmed")
+	check_eq(FileManager.slot_summary(2).get("callsign"), "Heron", "and saved")
+	FileManager.rename_slot(1, "Osprey")
+	check_eq(FileManager.slot_summary(1).get("callsign"), "Osprey", "a slot not in use, in its save")
+	check_eq(PlayerProgress.get_callsign(), "Heron", "without loading it")
+	FileManager.rename_slot(1, "   ")
+	check_eq(FileManager.slot_summary(1).get("callsign"), "Osprey", "an empty name changes nothing")
+	FileManager.rename_slot(1, "A".repeat(40))
+	check_eq(FileManager.slot_summary(1).get("callsign").length(), PlayerProgress.MAX_CALLSIGN_LENGTH, "a long one is cut")
+	FileManager.use_slot(1)
+	check_eq(PlayerProgress.get_callsign(), "A".repeat(PlayerProgress.MAX_CALLSIGN_LENGTH), "and it loads")

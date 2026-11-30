@@ -127,13 +127,17 @@ func get_callsign() -> String:
 
 # Trimmed and cut to MAX_CALLSIGN_LENGTH; an empty one keeps the old one.
 func set_callsign(value: String, should_save := true) -> void:
-	value = value.strip_edges().left(MAX_CALLSIGN_LENGTH)
+	value = clean_callsign(value)
 	if value == "" or value == callsign:
 		return
 	callsign = value
 	local_profile_changed.emit()
 	if should_save:
 		_save()
+
+
+static func clean_callsign(value: String) -> String:
+	return value.strip_edges().left(MAX_CALLSIGN_LENGTH)
 
 
 func set_deploy_anonymous(value: bool, should_save := true) -> void:

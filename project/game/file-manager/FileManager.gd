@@ -83,6 +83,60 @@ func create_slot(n: int, callsign: String) -> void:
 	_remember_slot(n)
 
 
+func slot_summary(n: int) -> Dictionary:
+	if not has_slot(n):
+		return {}
+	var data = _read_json(_slot_save_path(n))
+	if not data is Dictionary:
+		return {}
+	var progress = data.get("progress", {})
+	if not progress is Dictionary:
+		progress = {}
+	return {
+		"callsign": str(progress.get("callsign", PlayerProgress.DEFAULT_CALLSIGN)),
+		"money": float(progress.get("money", 0.0)),
+		"time": data.get("time", {}),
+	}
+
+
+func delete_slot(n: int) -> void:
+	if not has_slot(n):
+		return
+	for file_name in ["profile.save", "profile.backup"]:
+		var path: String = slot_dir(n) + file_name
+		if FileAccess.file_exists(path):
+			archive_file(path, true, "slot_%d_%s" % [n, file_name])
+	_remove_dir(slot_dir(n))
+	if n == slot:
+		Profile.reset()
+		profile_loaded = false
+		slot = 0
+	if last_slot() == n:
+		_remember_slot(0)
+
+
+func rename_slot(n: int, callsign: String) -> void:
+	callsign = PlayerProgress.clean_callsign(callsign)
+	if callsign == "" or not has_slot(n):
+		return
+	if n == slot and profile_loaded:
+		PlayerProgress.set_callsign(callsign, false)
+		save_profile()
+		return
+	var path := _slot_save_path(n)
+	var data = _read_json(path)
+	if not data is Dictionary or not data.get("progress") is Dictionary:
+		push_warning("[FileManager] Can't rename slot %d: its save has no progress" % n)
+		return
+	data["progress"]["callsign"] = callsign
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if not file:
+		push_error("Error trying to rename a profile slot: " + str(FileAccess.get_open_error()))
+		return
+	file.store_line(JSON.stringify(data))
+	file.close()
+
+
 func last_slot() -> int:
 	var data = _read_json(_slots_path())
 	return int(data.get("last_slot", 0)) if data is Dictionary else 0
@@ -102,6 +156,19 @@ func _remember_slot(n: int) -> void:
 		return
 	file.store_line(JSON.stringify({"last_slot": n}))
 	file.close()
+
+
+func _slot_save_path(n: int) -> String:
+	var path := slot_dir(n) + "profile.save"
+	return path if FileAccess.file_exists(path) else slot_dir(n) + "profile.backup"
+
+
+func _remove_dir(path: String) -> void:
+	for dir_name in DirAccess.get_directories_at(path):
+		_remove_dir(path.path_join(dir_name))
+	for file_name in DirAccess.get_files_at(path):
+		DirAccess.remove_absolute(path.path_join(file_name))
+	DirAccess.remove_absolute(path)
 
 
 func _slots_path() -> String:
@@ -304,14 +371,14 @@ func get_all_mecha_design_names():
 	return designs
 
 
-func archive_file(path, use_warning := true):
+func archive_file(path, use_warning := true, archived_name := ""):
 	if not DirAccess.dir_exists_absolute(archive_dir):
 		print("[FileManager] Creating archive directory")
 		DirAccess.make_dir_absolute(archive_dir)
 	var date = Time.get_datetime_dict_from_system()
 	var archive_filename = str(date.year) + "y_" + str(date.month) + "mo_" + str(date.day) + "d_" +\
 							str(date.hour) + "h_" + str(date.minute) + "mi_" + str(date.second) + "s_" +\
-							str(randi()%1000) + "_" + path.get_file()
+							str(randi()%1000) + "_" + (archived_name if archived_name != "" else path.get_file())
 	var err =  DirAccess.copy_absolute(path, archive_dir + "/" + archive_filename)
 	if err != OK:
 		push_error("Error trying to duplicate file whilst archiving:" + str(err))

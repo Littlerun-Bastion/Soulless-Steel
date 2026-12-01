@@ -5,7 +5,14 @@ Each yard is an outline and a kind:
   works       a tower crane, a mobile crane, parked trucks and loose
               containers, yard equipment (generators, transformers, cable
               drums, drums, cabinets, pumps) and clutter along its edges,
-              floodlight masts at its corners
+              floodlight masts at its corners. With a "bay" ({"at": [x, y],
+              "ang": degrees}) the crane stands over an improvised hangar
+              bay there: a painted pad under its jib and hook, walled in on
+              three sides by container stacks, with a scaffold along one
+              side, a tarp workshop along the other, generators and their
+              cables, lights on the pad, and a lane in from the open side
+              ("ang" is the way the open side faces). The bay is a named
+              place, "Hangar".
   containers  rows of container stacks, two by two with lanes between, a
               gantry crane astride one pair of rows, container trucks in a
               lane, floodlights
@@ -71,6 +78,8 @@ class Yard:
         self.rng = np.random.default_rng(seed)
         self.used = []
         self.draws = []
+        # ((x, y), radians) of the yard's hangar bay, or None.
+        self.bay = None
         rr = np.asarray(poly.minimum_rotated_rectangle.exterior.coords)
         e1, e2 = rr[1] - rr[0], rr[2] - rr[1]
         if np.hypot(*e2) > np.hypot(*e1):
@@ -152,7 +161,9 @@ class Yard:
 def works(Y, stats):
     rng = Y.rng
     inner = Y.free.buffer(-9.0)
-    if not inner.is_empty:
+    if Y.bay is not None and bay(Y, stats):
+        pass
+    elif not inner.is_empty:
         p = inner.representative_point()
         base = box(p.x - 3.4, p.y - 3.4, p.x + 3.4, p.y + 3.4)
         if Y.fits(base):
@@ -311,14 +322,164 @@ def tanks(Y, stats):
     Y.floodlights(stats)
 
 
+
+# ------------------------------------------------------------- hangar bay
+
+## The improvised hangar bay of a works yard (a yard's "bay": {"at", "ang"}):
+## a pad a mecha stands on to be worked on, under the jib of the yard's tower
+## crane. Distances are metres in the pad's frame: u along "ang" (the open
+## side, where the mecha walks in), n across it.
+BAY_PAD_M = 16.0
+BAY_CRANE_U = -17.0
+BAY_JIB_M = 30.0
+BAY_CRANE_H = 34.0
+## Container stacks walling the bay in: (u, n, turned a quarter, length, levels).
+BAY_WALLS = ((-4.0, -15.0, False, 12.19, 2), (9.0, -15.0, False, 12.19, 2), (-13.6, -15.0, False, 6.06, 1),
+             (-6.0, 16.0, False, 12.19, 2), (6.8, 16.0, False, 12.19, 1), (-24.5, -8.5, True, 6.06, 1),
+             (-24.5, 7.5, True, 12.19, 2))
+## The scaffold along the pad's far side: its box (u0, n0, u1, n1) and height.
+BAY_SCAFFOLD = (-7.0, -12.0, 7.0, -9.6)
+BAY_SCAFFOLD_H = 9.0
+## The tarp workshop along its near side: the sheet's box, its height at the
+## poles and at the container wall behind it.
+BAY_TARP = (0.5, 9.6, 12.5, 14.4)
+BAY_TARP_H = (3.6, 5.3)
+BAY_LIGHTS = ((13.0, -10.5), (13.0, 10.8), (-10.5, -8.4), (-10.5, 8.6))
+BAY_EQUIPMENT = (("diesel_generator", -15.0, 10.0, 0.0), ("diesel_generator", -15.0, 13.0, 0.0),
+                 ("transformer", -20.0, 12.0, 0.0), ("cable_drum", -11.2, 12.4, 1.2), ("oil_drums", -19.5, 4.5, 0.0),
+                 ("control_cabinet", -9.6, 0.0, np.pi / 2), ("industrial_pump", -12.5, -9.0, 0.4))
+BAY_CLUTTER = (("cylinders", -9.6, -6.0), ("cylinders", -9.7, -4.3), ("cabinet", -9.7, 3.4), ("cabinet", -9.7, 5.2),
+               ("jerrycans", -9.5, -2.0), ("genset", -12.6, -4.6), ("drums", -13.0, 5.6), ("reel", -11.0, -12.0),
+               ("drums", 9.6, -8.9), ("pallets", 14.8, -7.4), ("tarp", 15.4, -10.4), ("tyre_stack", 13.6, 7.6),
+               ("pallets", 2.2, 11.2), ("crates", 4.6, 12.4), ("engine", 7.2, 11.0), ("crates", 9.4, 12.2),
+               ("skid", 11.4, 12.9), ("cylinders", 1.4, 13.2), ("sacks", 6.4, 13.4), ("sleepers", 17.0, 13.6),
+               ("crates", -3.4, -8.9), ("engine", 3.6, -8.8), ("tyres", 16.0, 9.6), ("jerrycans", 11.6, 8.9))
+BAY_PAD_V = 0.17
+BAY_PAINT_V = 0.4
+BAY_CABLE_V = 0.03
+BAY_STEEL_V = 0.33
+BAY_TARP_V = 0.2
+
+
+def bay(Y, stats):
+    """Builds the yard's hangar bay: reserves its ground, registers what
+    blocks a mecha, places its props and queues its drawing."""
+    (x0, y0), ang = Y.bay
+    F = sk.LFrame((x0, y0), (np.cos(ang), np.sin(ang)))
+    half = BAY_PAD_M / 2
+    pad = F.rect(-half, -half, half, half)
+    if not Y.poly.contains(pad):
+        return False
+    rng = Y.rng
+    Y.take(F.rect(-31.0, -18.0, 18.0, 19.0))
+    Y.take(F.rect(half, -6.5, 36.0, 6.5))
+    Y.site.add_landmark("Hangar", "facility", pad.buffer(10.0))
+
+    bx, by = F.pt(BAY_CRANE_U, 0.0)
+    Y.site.obstacles.add(obstacles.PIPE, F.rect(BAY_CRANE_U - 1.3, -1.3, BAY_CRANE_U + 1.3, 1.3))
+    crane = {"x": bx, "y": by, "h": BAY_CRANE_H, "jib": BAY_JIB_M, "counter": 10.0, "ang": ang,
+             "hook": (-BAY_CRANE_U - 4.0) / (BAY_JIB_M - 6.0), "hook_h": 15.0, "seed": int(rng.integers(1 << 30))}
+    stats["tower_cranes"] += 1
+
+    walls = []
+    for u, n, turned, length, levels in BAY_WALLS:
+        x, y = F.pt(u, n)
+        a = ang + (np.pi / 2 if turned else 0.0)
+        Y.site.obstacles.add(obstacles.PIPE, rk.rect_at(x, y, a, length, rk.CONTAINER_W_M))
+        walls.append((x, y, a, length, levels, int(rng.integers(1 << 30))))
+        stats["stacks"] += 1
+    s0, t0, s1, t1 = BAY_SCAFFOLD
+    for u in (s0, (s0 + s1) / 2, s1):
+        for n in (t0, t1):
+            Y.site.obstacles.add(obstacles.PIPE, Point(*F.pt(u, n)).buffer(0.35, quad_segs=1))
+
+    for name, u, n in BAY_CLUTTER:
+        x, y = F.pt(u, n)
+        if sk.clutter(Y.site, name, x, y, float(ang + rng.uniform(-0.5, 0.5)), clear=0.05):
+            stats["clutter"] += 1
+    v, size = _sprite("truck", "container_truck")
+    if v >= 0:
+        x, y = F.pt(24.0, 13.5)
+        if Y.site.props.add("truck", x, y, ang + np.pi, size, v):
+            stats["vehicles"] += 1
+    equip = [(kind, *F.pt(u, n), ang + turn, int(rng.integers(1 << 30))) for kind, u, n, turn in BAY_EQUIPMENT]
+    stats["equipment"] += len(equip)
+    stats["floodlights"] += len(BAY_LIGHTS)
+    stats["bays"] += 1
+
+    def draw(L):
+        # The pad: a slab with a painted border, hazard strokes along it, a
+        # cross at its middle and a dashed lane in from the open side.
+        L.fill("interiors", F.rect(-half - 0.7, -half - 0.7, half + 0.7, half + 0.7), 0.0, 0.4)
+        L.fill("interiors", pad, BAY_PAD_V)
+        L.line("interiors", pad.exterior, 0.25, BAY_PAINT_V)
+        for t in np.arange(-half + 0.8, half - 0.2, 1.6):
+            for side in (-1, 1):
+                L.line("interiors", F.line([(t, side * (half - 0.3)), (t + 0.8, side * (half - 1.3))]), 0.22, BAY_PAINT_V, 0.8)
+                L.line("interiors", F.line([(side * (half - 0.3), t), (side * (half - 1.3), t + 0.8)]), 0.22, BAY_PAINT_V, 0.8)
+        L.line("interiors", F.line([(-1.8, 0.0), (1.8, 0.0)]), 0.2, BAY_PAINT_V, 0.7)
+        L.line("interiors", F.line([(0.0, -1.8), (0.0, 1.8)]), 0.2, BAY_PAINT_V, 0.7)
+        for n in (-5.0, 5.0):
+            for u in np.arange(half + 1.0, 34.0, 4.0):
+                L.line("interiors", F.line([(u, n), (u + 2.2, n)]), 0.2, BAY_PAINT_V, 0.6)
+
+        # Cables on the ground, from the generators to the pad, the scaffold,
+        # the workshop and each light.
+        source = (-13.0, 10.0)
+        for end in ((-half, 5.0), (s0, t1), (BAY_TARP[0], BAY_TARP[1])) + BAY_LIGHTS:
+            mid = ((source[0] + end[0]) / 2 + 1.5, (source[1] + end[1]) / 2 + 1.0)
+            L.line("groundlines", F.line([source, (source[0], mid[1]), mid, end]), 0.14, BAY_CABLE_V)
+
+        for kind, x, y, a, seed in equip:
+            equipment.place(L, kind, x, y, a, np.random.default_rng(seed))
+        for x, y, a, length, levels, seed in walls:
+            rk.container_stack(L, x, y, a, length, levels, np.random.default_rng(seed))
+
+        # The scaffold: posts, two decks of planks, rails and braces.
+        deck = F.rect(s0, t0, s1, t1)
+        L.fill("interiors", F.rect(s0 - 0.3, t0 - 0.3, s1 + 0.6, t1 + 0.6), 0.0, 0.35)
+        for h in (BAY_SCAFFOLD_H / 2, BAY_SCAFFOLD_H):
+            L.fill("talls", deck, BAY_STEEL_V * 0.55, 0.9, h=h)
+            for n in np.arange(t0 + 0.3, t1, 0.6):
+                L.tall_span(F.pt(s0, n), F.pt(s1, n), 0.05, h, h, BAY_STEEL_V * 0.8)
+            for n in (t0, t1):
+                L.tall_span(F.pt(s0, n), F.pt(s1, n), 0.1, h + 1.0, h + 1.0, BAY_STEEL_V)
+        for u in (s0, (s0 + s1) / 2, s1):
+            for n in (t0, t1):
+                L.tall_post(*F.pt(u, n), 0.16, 0.0, BAY_SCAFFOLD_H + 1.0, BAY_STEEL_V * 0.8, BAY_STEEL_V, ang=np.degrees(ang))
+        for ua, ub in ((s0, (s0 + s1) / 2), ((s0 + s1) / 2, s1)):
+            L.tall_span(F.pt(ua, t1), F.pt(ub, t1), 0.07, 0.0, BAY_SCAFFOLD_H / 2, BAY_STEEL_V * 0.85)
+            L.tall_span(F.pt(ub, t1), F.pt(ua, t1), 0.07, BAY_SCAFFOLD_H / 2, BAY_SCAFFOLD_H, BAY_STEEL_V * 0.85)
+        L.tall_span(F.pt(s0 - 1.4, t1 + 0.4), F.pt(s0, t1 - 0.4), 0.5, 0.0, BAY_SCAFFOLD_H / 2, BAY_STEEL_V * 0.7)
+
+        # The workshop: a tarp from the container wall down to three poles.
+        a0, b0, a1, b1 = BAY_TARP
+        L.fill("interiors", F.rect(a0 + 0.6, b0 + 0.6, a1 + 0.9, b1 + 0.6), 0.0, 0.3)
+        for u in (a0, (a0 + a1) / 2, a1):
+            L.tall_post(*F.pt(u, b0), 0.14, 0.0, BAY_TARP_H[0], BAY_STEEL_V * 0.8, BAY_STEEL_V, ang=np.degrees(ang))
+        L.fill("talls", F.rect(a0 - 0.4, b0 - 0.5, a1 + 0.4, b1), BAY_TARP_V, 0.92, h=sum(BAY_TARP_H) / 2)
+        for u in np.arange(a0, a1 + 0.1, 2.0):
+            L.tall_span(F.pt(u, b0 - 0.5), F.pt(u, b1), 0.06, BAY_TARP_H[0], BAY_TARP_H[1], BAY_TARP_V * 1.5)
+        L.tall_span(F.pt(a0 - 0.4, b0 - 0.5), F.pt(a1 + 0.4, b0 - 0.5), 0.1, BAY_TARP_H[0], BAY_TARP_H[0], BAY_TARP_V * 1.6)
+
+        for u, n in BAY_LIGHTS:
+            x, y = F.pt(u, n)
+            railyard.floodlight(L, x, y, float(np.arctan2(y0 - y, x0 - x)), h=14.0)
+        construction.draw_crane(L, crane, Y.site.salvage)
+
+    Y.draws.append(draw)
+    return True
+
+
 FILL = {"works": works, "containers": containers, "tanks": tanks}
 
 
-def build(site, specs, keep_clear, to_poly):
-    """Fills each yard of specs ({"points", "kind", "seed"}); keep_clear is
-    a list of (x, y, r) circles in map-frame metres, to_poly turns a spec's
-    points into a map-frame polygon. Returns the counts."""
-    stats = {"yards": 0, "tower_cranes": 0, "mobile_cranes": 0, "gantry_cranes": 0, "stacks": 0, "tanks": 0,
+def build(site, specs, keep_clear, to_poly, to_point):
+    """Fills each yard of specs ({"points", "kind", "seed", "bay"});
+    keep_clear is a list of (x, y, r) circles in map-frame metres, to_poly
+    and to_point turn a spec's points and one point into map-frame metres.
+    Returns the counts."""
+    stats = {"yards": 0, "bays": 0, "tower_cranes": 0, "mobile_cranes": 0, "gantry_cranes": 0, "stacks": 0, "tanks": 0,
              "floodlights": 0, "equipment": 0, "vehicles": 0, "clutter": 0}
     if not specs:
         return stats
@@ -336,6 +497,8 @@ def build(site, specs, keep_clear, to_poly):
         Y = Yard(site, poly, blocked, int(spec.get("seed", 7919 + i)))
         if Y.free.is_empty or Y.free.geom_type != "Polygon":
             continue
+        if "bay" in spec:
+            Y.bay = (to_point(spec["bay"]["at"]), float(np.radians(spec["bay"].get("ang", 0.0))))
         FILL[spec["kind"]](Y, stats)
         yards.append(Y)
         stats["yards"] += 1

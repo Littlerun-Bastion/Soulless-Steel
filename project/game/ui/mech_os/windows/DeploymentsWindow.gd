@@ -20,7 +20,7 @@ const SITES := [
 	{"name": "[SITE 2]", "note": ""},
 	{"name": "[SITE 3]", "note": ""},
 ]
-const STAKES := "The mecha and its cargo are lost if it goes down. Extract to keep them."
+const STAKES := "Failure to extract will incur loss of SAV parts and cargo."
 const CLEARED := "Cleared for %s. Take the north road out of the hub to deploy."
 
 var _site: Dictionary = SITES[0]

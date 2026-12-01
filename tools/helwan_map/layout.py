@@ -24,10 +24,11 @@ reference image once it is fitted.
                     min_area_m2, max_area_m2, min_side_m, min_fill
                     road_clear_m    how far from a road a roof starts
                     skip            [[x0, y0, x1, y1], ...] boxes to leave out
-  "yards"         [{"points": [[x, y], ...], "kind", "seed"}]
+  "yards"         [{"points": [[x, y], ...], "kind", "seed", "bay"}]
                   Working yards filled by yards.py: "works" (cranes, trucks,
-                  equipment, clutter), "containers" (stack rows and a gantry
-                  crane) or "tanks" (a bund of storage tanks).
+                  equipment, clutter; with "bay" a hangar bay under its
+                  crane), "containers" (stack rows and a gantry crane) or
+                  "tanks" (a bund of storage tanks).
   "keep_clear"    [[x, y, radius], ...] circles the yards leave empty (a
                   door, a place a mecha arrives).
 
@@ -192,5 +193,6 @@ def build(site):
 
     site.drawers.append(draw)
     keep_clear = [(*to_frame_m(np.asarray([[x, y]], float))[0], r) for x, y, r in spec.get("keep_clear", [])]
-    stats["yards"] = yards.build(site, spec.get("yards", []), keep_clear, _poly)
+    stats["yards"] = yards.build(site, spec.get("yards", []), keep_clear, _poly,
+                                 lambda xy: tuple(float(v) for v in to_frame_m(np.asarray([xy], float))[0]))
     return stats

@@ -9,6 +9,9 @@ extends TestSuite
 #     Hangar's box, the camera holds on it, parts swap on the live mecha and
 #     reach the saved design, and a mecha missing a part can't leave
 #   - the mouse wheel is the throttle only while aiming
+#   - the mecha's movement is heard by its throttle: nowhere while it stands
+#     or moves at half throttle or under, further from there up to full,
+#     and the HUD's sound meter follows it
 #   - the HUD brackets a facility on screen (grey) and points to one off it,
 #     and brackets the exit (white)
 #   - deploying: the exit takes nobody until DEP has cleared a site, then
@@ -34,6 +37,7 @@ func run_tests() -> void:
 	await case("the Hangar docks the mecha and refits it where it stands", _test_refit)
 	await case("EQP away from the Hangar refits on the spot", _test_refit_anywhere)
 	await case("the wheel scrolls windows without touching the throttle", _test_wheel_throttle)
+	await case("the sound meter follows the noise the mecha makes", _test_sound_meter)
 	await case("the HUD marks the facilities and the exit", _test_markers)
 	await case("the exit takes nobody without a clearance", _test_exit_without_clearance)
 	await case("a cleared pilot deploys by standing in the exit", _test_deploy)
@@ -244,10 +248,17 @@ func _test_wheel_throttle() -> void:
 	var hub := await _open_hub()
 	var player = hub.player
 	check(MouseManager.is_aiming(), "on the map the mouse aims")
+	var status: HudStatus = hub.PlayerHUD.hud_status
+	await wait_frames(2)
+	check_eq(status.get_throttle_text(), "100%", "the HUD's throttle bar reads full")
 	_wheel("throttle_down")
 	check(player.throttle < 1.0, "there the wheel lowers the throttle")
+	await wait_frames(2)
+	check_eq(status.get_throttle_text(), "90%", "and the bar follows")
+	check(is_equal_approx(status.get_throttle_ratio(), 0.9), "by its fill too")
 	_wheel("throttle_up")
 	check_eq(player.throttle, 1.0, "and raises it")
+	check_eq(HudStatus.format_throttle(0.0), "STOP", "at nothing the bar reads STOP")
 	hub.use_function("stash")
 	await wait_frames(3)
 	check(not MouseManager.is_aiming(), "with a window open the pointer is free")
@@ -258,17 +269,91 @@ func _test_wheel_throttle() -> void:
 	await wait_frames(3)
 
 
+func _test_sound_meter() -> void:
+	var hub := await _open_hub()
+	var player = hub.player
+	var status: HudStatus = hub.PlayerHUD.hud_status
+	var full: float = player.build.chassis.step_sound_max_distance
+	var full_level: float = HudStatus.sound_level("quiet", full)
+	check(full_level > HudStatus.SOUND_THRESHOLD, "movement heard at full range stands over the tick (%.2f)" % full_level)
+	check(HudStatus.sound_level("quiet", 100.0) > HudStatus.SOUND_THRESHOLD, "so does the faintest sound that is heard")
+	check(HudStatus.sound_level("quiet", 100.0) < full_level, "lower, the less far it carries")
+	check(HudStatus.sound_level("loud", 600.0) >= full_level, "a loud sound stands above any movement")
+	check(is_equal_approx(HudStatus.sound_level("loud", 20000.0), 1.0), "gunfire heard a kilometre off fills the bar")
+	check_eq(HudStatus.sound_level("quiet", 0.0), 0.0, "a sound that carries nowhere is nothing")
+	check(HudStatus.drive_level(0.0, 0.0) < HudStatus.drive_level(Mecha.QUIET_THROTTLE, 0.0)
+			and HudStatus.drive_level(Mecha.QUIET_THROTTLE, 0.0) < HudStatus.SOUND_THRESHOLD,
+			"unheard movement rises with the throttle, under the tick")
+
+	await wait_frames(3)
+	check_eq(player.get_drive(), 0.0, "standing, the mecha isn't driving")
+	check_eq(player.get_movement_sound_range(), 0.0, "and its movement is heard nowhere")
+	check(is_equal_approx(status.get_sound_level(), HudStatus.SOUND_IDLE) and not status.is_sound_loud(),
+			"the meter idles under the tick")
+
+	var heard := []
+	var listen := func(sound): heard.append(sound)
+	player.made_sound.connect(listen)
+	player.lock_controls()
+	player.scripted_move = Vector2(0, -1)
+	await wait_frames(4)
+	check_eq(player.get_drive(), 1.0, "moving at full throttle is full drive")
+	check(is_equal_approx(player.get_movement_sound_range(), full), "heard at the chassis's full range")
+	check(status.is_sound_loud() and is_equal_approx(status.get_sound_level(), full_level), "and the meter is over the tick")
+	check(status._sound_gauge.critical, "with the bar bright")
+	var passive := await wait_until(func(): return heard.any(func(s): return s.type == "chassis"), 5.0)
+	check(passive, "its running gear makes a sound others hear")
+	check(heard.all(func(s): return s.volume_type == "quiet" and is_equal_approx(s.max_distance, full)), "a quiet one, at that range")
+
+	player.throttle = 0.8
+	await wait_frames(4)
+	var eased: float = player.get_movement_sound_range()
+	check(eased > 0.0 and eased < full, "easing the throttle shortens it (%d px)" % int(eased))
+	check(status.is_sound_loud() and status.get_sound_level() < full_level, "and lowers the meter, still over the tick")
+
+	player.throttle = Mecha.QUIET_THROTTLE
+	heard.clear()
+	await wait_frames(4)
+	check_eq(player.get_movement_sound_range(), 0.0, "at half throttle its movement is heard nowhere")
+	var fell := await wait_until(func(): return not status.is_sound_loud(), 10.0)
+	check(fell, "the meter falls back under the tick")
+	await wait_seconds(Mecha.PASSIVE_SOUNDS_INTERVAL * 2.5)
+	check(heard.is_empty(), "and it makes no sound")
+	check(status.get_sound_level() > HudStatus.SOUND_IDLE, "though the meter shows it moving")
+
+	player.throttle = 1.0
+	player.unlock_controls()
+	player.made_sound.disconnect(listen)
+	await wait_until(func(): return not status.is_sound_loud(), 10.0)
+	player.create_sound("loud", "shooting", 20000.0)
+	await wait_until(func(): return status.is_sound_loud(), 2.0)
+	check(status.is_sound_loud() and status.get_sound_level() > full_level, "a shot puts it over the tick, above movement")
+	fell = await wait_until(func(): return not status.is_sound_loud(), 10.0)
+	check(fell, "then it falls back under")
+	check(is_equal_approx(status._sound_gauge.marker, HudStatus.SOUND_THRESHOLD), "the tick is at the threshold")
+
+	var other := Node2D.new()
+	hub.add_child(other)
+	var before := status.get_sound_level()
+	status._on_player_sound({"volume_type": "loud", "max_distance": 20000.0, "source": other})
+	status._on_player_sound({"volume_type": "quiet", "max_distance": 2000.0, "source": player,
+			"position": player.global_position + Vector2(900, 0)})
+	await wait_frames(3)
+	check(status.get_sound_level() <= before, "someone else's noise, or a device's elsewhere, doesn't move it")
+	other.queue_free()
+
+
 func _test_markers() -> void:
 	var hub := await _open_hub()
 	var markers: HudMarkers = hub.PlayerHUD.hud_markers
-	var near := hub.get_facility("hangar")
+	var near := hub.get_facility("fabricator")
 	var far := hub.get_facility("net")
 	await _move_player(near.global_position + Vector2(0, 300))
 	await wait_frames(3)
 	var mark := markers.mark_of(near)
 	check(not mark.is_empty() and mark.arrow == false, "a facility on screen has a bracket")
 	check_eq(mark.get("color"), &"g4", "in the grey of salvage")
-	check_eq(mark.get("text"), "HANGAR", "with its name")
+	check_eq(mark.get("text"), "WORKSHOP", "with its name")
 	var far_mark := markers.mark_of(far)
 	check(not far_mark.is_empty() and far_mark.arrow == true, "a facility off screen has an arrow")
 	check(str(far_mark.get("text", "")).begins_with("COMMS POST "), "with its name and distance")

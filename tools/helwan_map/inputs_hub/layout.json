@@ -2,7 +2,7 @@
  "_note": "Written by trace_strip.py; change the outlines there.",
  "buildings": [
   {
-   "name": "Hangar",
+   "name": "Assembly Shed",
    "landmark": true,
    "points": [
     [
@@ -1317,7 +1317,14 @@
      1064.9,
      -570.4
     ]
-   ]
+   ],
+   "bay": {
+    "at": [
+     1128.0,
+     -623.0
+    ],
+    "ang": -10.7
+   }
   },
   {
    "kind": "containers",
@@ -1366,11 +1373,6 @@
  ],
  "keep_clear": [
   [
-   1187,
-   -550,
-   16
-  ],
-  [
    1219,
    -430,
    14
@@ -1384,11 +1386,6 @@
    1105,
    -659,
    14
-  ],
-  [
-   1190,
-   -538,
-   16
   ],
   [
    1186,

@@ -34,7 +34,7 @@ def pts(*xy):
 
 
 BUILDINGS = [
-    ("Hangar", True, [(141, 325), (362.5, 300), (367.5, 326), (322.5, 335), (326, 370), (181, 394), (176, 364),
+    ("Assembly Shed", True, [(141, 325), (362.5, 300), (367.5, 326), (322.5, 335), (326, 370), (181, 394), (176, 364),
                       (147.5, 367)]),
     ("Warehouse", True, [(356, 391), (384, 388), (411, 531), (392.5, 536)]),
     ("Dispatch", True, [(374.5, 604.5), (421, 601), (424, 621), (397.5, 624), (400, 651), (379, 652.5)]),
@@ -99,15 +99,21 @@ WALLS = [
 ## reference_strip.jpg: the yard north of the Hangar's shed, the walled lot
 ## south of it, and the open ground south of that.
 YARDS = [
-    ("works", 11, [(138, 176), (296, 146), (318, 198), (344, 272), (336, 296), (145, 320)]),
+    ("works", 11, [(138, 176), (296, 146), (318, 198), (344, 272), (336, 296), (145, 320)], "bay"),
     ("containers", 12, [(140, 400), (350, 378), (390, 540), (139, 572)]),
     ("tanks", 13, [(150, 650), (330, 650), (330, 790), (150, 790)]),
 ]
+## The Hangar: the bay in the works yard, in real-world metres, and the way
+## its open side faces (degrees, 0 east, negative towards north; along the
+## lot's walls, towards its gate on the road). The master scene's Hangar
+## facility is at BAY_AT; its Pos1 and Hangar start positions are 22 m out of
+## the open side.
+BAY_AT = (1128.0, -623.0)
+BAY_ANG = -10.7
 ## Ground the yards leave empty, in real-world metres with a radius: the
 ## doors of the facilities on the strip and the places the pilot arrives
 ## (the master scene's Facilities and StartPositions).
-KEEP_CLEAR = [(1187, -550, 16), (1219, -430, 14), (1227, -374, 14), (1105, -659, 14), (1190, -538, 16),
-              (1186, -628, 14)]
+KEEP_CLEAR = [(1219, -430, 14), (1227, -374, 14), (1105, -659, 14), (1186, -628, 14)]
 
 
 def main():
@@ -119,7 +125,8 @@ def main():
         "walls": [{"points": pts(*w["points"]), "closed": w.get("closed", False),
                    "gates": pts(*w.get("gates", []))} for w in WALLS],
         "osm_walls": True,
-        "yards": [{"kind": kind, "seed": seed, "points": pts(*outline)} for kind, seed, outline in YARDS],
+        "yards": [dict({"kind": y[0], "seed": y[1], "points": pts(*y[2])},
+                       **({"bay": {"at": list(BAY_AT), "ang": BAY_ANG}} if len(y) > 3 else {})) for y in YARDS],
         "keep_clear": [list(c) for c in KEEP_CLEAR],
     }
     with open(os.path.join(HERE, "layout.json"), "w", encoding="utf-8") as fh:

@@ -76,6 +76,9 @@ const WETWARE_TYPES := ["generator", "chipset", "thruster"]
 const SPOOLING_DISTANCE_ATT = .6 #How much to reduce max distance sfx of base weapon
 const PASSIVE_SOUNDS_INTERVAL = .8 #How frequently to generate passive sounds
 const THROTTLE_STEP = 0.1
+## A mecha driving at this throttle or under makes no sound others hear
+## (get_movement_sound_range).
+const QUIET_THROTTLE := 0.5
 const WHEELS_SPEED_FACTOR = 0.6 #Made to balance wheels with legs since they aren't equal speed due to the animation
 const AMBIENT_TEMP := -10.0 
 const HEAT_TRANSFER := 0.3
@@ -369,6 +372,8 @@ var impact_velocity = Vector2()
 var impact_rotation_velocity = 0.0
 var dash_strength = 2000
 var moving = false
+# Whether apply_movement was last asked to go anywhere (or turn, for tracks).
+var driving := false
 var moving_axis = {
 	"x": false,
 	"y": false,
@@ -853,8 +858,9 @@ func generate_passive_sounds(dt):
 	passive_sounds_timer = max(passive_sounds_timer - dt, 0.0)
 	if passive_sounds_timer <= 0.0:
 		passive_sounds_timer = PASSIVE_SOUNDS_INTERVAL
-		if build.chassis:
-			create_sound("quiet", "chassis", build.chassis.ambient_sfx_max_distance)
+		var movement_range := get_movement_sound_range()
+		if movement_range > 0.0:
+			create_sound("quiet", "chassis", movement_range)
 		for weapon_type in WeaponSFXs.keys():
 			var sfx_node = WeaponSFXs[weapon_type]
 			if sfx_node.shoot_loop.is_playing():
@@ -1279,6 +1285,24 @@ func get_effective_cooling() -> float:
 		return 0.0
 	return build.generator.cooling_power * disabled_systems.heat_dispersion
 	
+
+
+## How hard the mecha is driving, 0 to 1: nothing while it stands, its
+## throttle while it moves, and 1 while it sprints.
+func get_drive() -> float:
+	if is_dead or not driving or is_stunned():
+		return 0.0
+	return 1.0 if is_sprinting else clampf(throttle, 0.0, 1.0)
+
+
+## How far (px) the noise of its movement carries: nothing while it stands
+## or drives at QUIET_THROTTLE or under, and from there up to the chassis's
+## step_sound_max_distance at full drive. Its running gear (the passive
+## sound) and its footsteps are both heard this far.
+func get_movement_sound_range() -> float:
+	if not build.chassis:
+		return 0.0
+	return build.chassis.step_sound_max_distance * clampf(inverse_lerp(QUIET_THROTTLE, 1.0, get_drive()), 0.0, 1.0)
 
 
 ## entities_only: only creatures hear it (a sweep), not mechas.
@@ -2482,6 +2506,7 @@ func apply_movement(dt, direction):
 			if movement_type != "tank":
 				direction.x = 0
 			direction.y = min(direction.y, 0.0)
+	driving = direction != Vector2.ZERO
 	var target_move_acc = clamp(move_acc*dt, 0, 1)
 	var target_speed = direction.normalized() * (max_speed * throttle) * get_entity_slow()
 	var mult = 1.0
@@ -3759,7 +3784,9 @@ func play_step_sound(is_left := true):
 
 	var volume = min(pow(velocity.length(), 1.3)/300.0 - 9.0, -5.0)
 	AudioManager.play_sfx("robot_step", global_position, pitch, volume, 1.0, build.chassis.step_sound_max_distance)
-	create_sound("quiet", "step", build.chassis.step_sound_max_distance)
+	var movement_range := get_movement_sound_range()
+	if movement_range > 0.0:
+		create_sound("quiet", "step", movement_range)
 
 
 func extracting():

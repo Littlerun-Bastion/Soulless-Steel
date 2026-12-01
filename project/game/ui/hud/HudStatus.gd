@@ -1,7 +1,8 @@
 class_name HudStatus
 extends HBoxContainer
 
-## Bottom-left HUD block: the frame readout (240 x 240) and the gauges.
+## Bottom-left HUD block: the frame readout (240 x 240), the gauges, and
+## the throttle and the sound meter beside them.
 ## (No armour gauge: the frame readout shows the component damage.)
 ##   SHIELD                  SC as a share of its capacity; "12.3/20 · SS 2.67"
 ##                           (SC, capacity, strength). The name says its state:
@@ -15,6 +16,24 @@ extends HBoxContainer
 ##                           hidden when the generator has none
 ##   DASH F B L R · WT       dash directions (bright = ready) and the load;
 ##                           over capacity the load inverts (replaces LoadIndicator)
+##   THR                     the throttle (the mouse wheel while aiming): an
+##                           upright bar to the right of the gauges, with the
+##                           setting under it, "70%". Below full the name and
+##                           the setting are bright; at nothing the bar is
+##                           too and the setting reads STOP
+##   (no name)               the noise the mecha is making: a thin upright bar
+##                           against the throttle's right side, with a
+##                           flicker. Under the tick nobody hears it: it
+##                           stands low while the mecha does, and rises with
+##                           the throttle while it moves (drive_level). Past
+##                           Mecha.QUIET_THROTTLE its movement is heard, and
+##                           the bar is over the tick and bright: the further
+##                           the sound carries the higher (sound_level), up
+##                           to about 100 m at full throttle. Each sound the
+##                           mecha makes (Mecha.made_sound) lifts it too and
+##                           falls back; gunfire and a weapon spooling up,
+##                           which mechas round about take as a lead, stand
+##                           above any movement
 ## Everything reads the player each frame, except the load (every 0.25 s:
 ## it walks every part).
 ## While the MechOS sidebar is out, the block moves right to clear it
@@ -23,6 +42,27 @@ extends HBoxContainer
 const WIREFRAME := preload("res://game/ui/WireframeDisplay.tscn")
 const FRAME_SIZE := 240
 const GAUGES_WIDTH := 320
+const THROTTLE_WIDTH := 54
+const THROTTLE_BAR := 8
+const SOUND_BAR := 4
+## The sound meter. The tick sits at SOUND_THRESHOLD of the bar. Noise
+## nobody hears reads from SOUND_IDLE (standing) to SOUND_SILENT_TOP (moving
+## at Mecha.QUIET_THROTTLE). A sound that is heard reads from
+## SOUND_HEARD_FLOOR: a quiet one up to SOUND_QUIET_TOP when it carries
+## QUIET_RANGE px, a loud one from there up, filling the bar when it carries
+## LOUD_RANGE px.
+const SOUND_THRESHOLD := 0.5
+const SOUND_IDLE := 0.12
+const SOUND_SILENT_TOP := 0.44
+const SOUND_HEARD_FLOOR := 0.56
+const SOUND_QUIET_TOP := 0.8
+const QUIET_RANGE := 2000.0
+const LOUD_RANGE := 20000.0
+## How long (s) a sound's lift takes to fall to about a third, how much of the
+## level the flicker moves it by, and how often (s) the flicker changes.
+const SOUND_FALL_TIME := 0.9
+const SOUND_FLICKER := 0.1
+const SOUND_FLICKER_INTERVAL := 0.06
 const RAIL_GAP := 16.0          # space between the sidebar and the block
 const LOAD_INTERVAL := 0.25
 const EXT_TEMP_RANGE := 1.5   # the bar runs to 1.5 x the component-damage point
@@ -34,6 +74,14 @@ var wireframe: WireframeDisplay
 var _rows: Dictionary = {}       # key -> {"name": Label, "value": Label, "gauge": HudGauge, "box": Control}
 var _dash_labels: Dictionary = {}
 var _weight_label: Label
+var _throttle_name: Label
+var _throttle_value: Label
+var _throttle_gauge: HudGauge
+var _sound_gauge: HudGauge
+var _sound_level := 0.0
+var _sound_lift := 0.0
+var _sound_flicker := 0.0
+var _sound_flicker_timer := 0.0
 var _damage_label: Label
 var _load_timer := 0.0
 var _base_left := 0.0
@@ -45,11 +93,16 @@ func _ready() -> void:
 	_base_left = offset_left
 	_build_frame()
 	_build_gauges()
+	_build_throttle()
 	MechUI.ignore_mouse(self)
 
 
 func setup(player_ref) -> void:
 	player = player_ref
+	_sound_level = 0.0
+	_sound_lift = 0.0
+	if not player.made_sound.is_connected(_on_player_sound):
+		player.made_sound.connect(_on_player_sound)
 	wireframe.setup(player)
 	_update_load()
 	_update()
@@ -63,6 +116,7 @@ func _process(delta: float) -> void:
 	_clear_rail()
 	if not is_instance_valid(player):
 		return
+	_update_sound(delta)
 	_update()
 	_load_timer -= delta
 	if _load_timer <= 0.0:
@@ -125,6 +179,114 @@ func _build_gauges() -> void:
 	add_child(panel)
 
 
+func _build_throttle() -> void:
+	var panel := MechUI.pane(&"HudPanel")
+	panel.custom_minimum_size = Vector2(THROTTLE_WIDTH, FRAME_SIZE)
+	panel.size_flags_vertical = Control.SIZE_SHRINK_END
+	var stack := MechUI.vbox(&"HudStack")
+	panel.add_child(stack)
+	_throttle_name = MechUI.label(&"LabelMeta", "THR")
+	_throttle_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# The two bars stand against each other, sharing the line between them.
+	var bars := HBoxContainer.new()
+	bars.add_theme_constant_override(&"separation", -1)
+	bars.alignment = BoxContainer.ALIGNMENT_CENTER
+	bars.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_throttle_gauge = _upright_gauge(THROTTLE_BAR)
+	_sound_gauge = _upright_gauge(SOUND_BAR)
+	_sound_gauge.marker = SOUND_THRESHOLD
+	bars.add_child(_throttle_gauge)
+	bars.add_child(_sound_gauge)
+	_throttle_value = MechUI.label(&"LabelBody")
+	_throttle_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stack.add_child(_throttle_name)
+	stack.add_child(bars)
+	stack.add_child(_throttle_value)
+	add_child(panel)
+
+
+func _upright_gauge(bar_thickness: int) -> HudGauge:
+	var gauge := HudGauge.new()
+	gauge.vertical = true
+	gauge.thickness = bar_thickness
+	gauge.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	return gauge
+
+
+## The throttle's setting as the bar shows it: "70%", or "STOP" at nothing.
+static func format_throttle(throttle: float) -> String:
+	var percent := roundi(clampf(throttle, 0.0, 1.0) * 100.0)
+	return "STOP" if percent <= 0 else "%d%%" % percent
+
+
+func get_throttle_text() -> String:
+	return _throttle_value.text
+
+
+func get_throttle_ratio() -> float:
+	return _throttle_gauge.ratio
+
+
+## Where a sound that is heard stands on the sound meter, over
+## SOUND_THRESHOLD, from how it is heard (Mecha.create_sound's "quiet" or
+## "loud") and how far it carries (px). One that carries nowhere stands at 0.
+static func sound_level(volume_type: String, max_distance: float) -> float:
+	if max_distance <= 0.0:
+		return 0.0
+	if volume_type == "loud":
+		return SOUND_QUIET_TOP + (1.0 - SOUND_QUIET_TOP) * sqrt(clampf(max_distance / LOUD_RANGE, 0.0, 1.0))
+	return SOUND_HEARD_FLOOR + (SOUND_QUIET_TOP - SOUND_HEARD_FLOOR) * clampf(max_distance / QUIET_RANGE, 0.0, 1.0)
+
+
+## Where a mecha's movement stands on the sound meter, from how hard it is
+## driving (Mecha.get_drive) and how far that is heard
+## (Mecha.get_movement_sound_range): under SOUND_THRESHOLD while nobody
+## hears it, over it once somebody can.
+static func drive_level(drive: float, movement_range: float) -> float:
+	if movement_range > 0.0:
+		return sound_level("quiet", movement_range)
+	return lerpf(SOUND_IDLE, SOUND_SILENT_TOP, clampf(drive / Mecha.QUIET_THROTTLE, 0.0, 1.0))
+
+
+## The meter's level now, without its flicker.
+func get_sound_level() -> float:
+	return _sound_level
+
+
+## Whether the mecha is heard now: over the tick.
+func is_sound_loud() -> bool:
+	return _sound_level >= SOUND_THRESHOLD
+
+
+# Each sound the mecha itself makes lifts the level to where that sound
+# stands; one its device makes somewhere else doesn't.
+func _on_player_sound(sound_data) -> void:
+	if sound_data.get("source") != player:
+		return
+	if not player.global_position.is_equal_approx(sound_data.get("position", player.global_position)):
+		return
+	_sound_lift = maxf(_sound_lift, sound_level(str(sound_data.get("volume_type", "quiet")),
+			float(sound_data.get("max_distance", 0.0))))
+
+
+# The level is where the mecha's movement stands now, or the lift its last
+# sounds gave it while that is higher; the lift falls back between sounds.
+# The bar shows the level with a flicker that is redrawn every
+# SOUND_FLICKER_INTERVAL and grows with it.
+func _update_sound(delta: float) -> void:
+	_sound_lift *= exp(-delta / SOUND_FALL_TIME)
+	if _sound_lift < 0.005:
+		_sound_lift = 0.0
+	_sound_level = maxf(_sound_lift, drive_level(player.get_drive(), player.get_movement_sound_range()))
+	_sound_flicker_timer -= delta
+	if _sound_flicker_timer <= 0.0:
+		_sound_flicker_timer = SOUND_FLICKER_INTERVAL
+		_sound_flicker = randf_range(-SOUND_FLICKER, SOUND_FLICKER)
+	var loud := is_sound_loud()
+	_sound_gauge.ratio = _sound_level * (1.0 + _sound_flicker)
+	_sound_gauge.critical = loud
+
+
 func _make_row(key: String, title: String) -> VBoxContainer:
 	var box := MechUI.vbox(&"StatRow")
 	var line := MechUI.hbox()
@@ -166,6 +328,14 @@ func _update() -> void:
 
 	if wireframe.has_method("get_damage_summary"):
 		_damage_label.text = wireframe.get_damage_summary()
+
+	var throttle := clampf(float(player.throttle), 0.0, 1.0)
+	var reduced := throttle < 0.995
+	_throttle_gauge.ratio = throttle
+	_throttle_gauge.critical = throttle <= 0.005
+	_throttle_value.text = format_throttle(throttle)
+	_throttle_value.theme_type_variation = &"LabelBodyBright" if reduced else &"LabelBody"
+	_throttle_name.theme_type_variation = &"LabelMetaBright" if reduced else &"LabelMeta"
 
 
 ## The shield's state for the row: "up", "ready", "recharging" (the break

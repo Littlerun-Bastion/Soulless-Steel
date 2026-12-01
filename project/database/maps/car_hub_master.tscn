@@ -86,15 +86,16 @@ size = Vector2(640, 440)
 label = "DEPLOY"
 
 ; Where the pilot arrives. The first is the default (a boot, a return from
-; the Simulator's modes); Home.go names the others: by the Hangar's door
-; after a refit, on the road in after an expedition.
+; the Simulator's modes); Home.go names the others: by the Hangar, on the
+; road in after an expedition. The first and Hangar are in the lane into the
+; Hangar's bay, 22 m out of its open side.
 [node name="StartPositions" type="Node2D" parent="."]
 
 [node name="Pos1" parent="StartPositions" instance=ExtResource("start")]
-position = Vector2(-200, -12760)
+position = Vector2(-1008, -14542)
 
 [node name="Hangar" parent="StartPositions" instance=ExtResource("start")]
-position = Vector2(-200, -12760)
+position = Vector2(-1008, -14542)
 
 [node name="Road" parent="StartPositions" instance=ExtResource("start")]
 position = Vector2(-280, -14560)
@@ -105,13 +106,14 @@ position = Vector2(-280, -14560)
 [node name="CystSites" type="Node2D" parent="."]
 
 ; The pilot's home functions, each at the door of a building on the strip
-; (HubFacility): a grey bracket box on the HUD, an arrow to it from far
+; (HubFacility; the Hangar on the pad of the bay under the tower crane): a
+; grey bracket box on the HUD, an arrow to it from far
 ; away, and Interact within reach. `function` is one of Hub.FUNCTIONS; the
 ; same thing opens from its Mech OS tile.
 [node name="Facilities" type="Node2D" parent="."]
 
 [node name="Hangar" type="Node2D" parent="Facilities"]
-position = Vector2(-260, -13000)
+position = Vector2(-1440, -14460)
 script = ExtResource("facility")
 function = "hangar"
 display_name = "Hangar"

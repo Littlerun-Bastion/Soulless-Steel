@@ -7,10 +7,19 @@ extends Control
 ##   critical  frame G6, fill G6 (the row's text goes bright too)
 ##   empty     frame G3 (nothing to show, e.g. no battery)
 ## Colours come from MechTokens in MechTheme.
+##
+## With `vertical` on (set before it enters the tree, as its marker is) the
+## gauge stands upright, `thickness` px wide, and fills from the bottom. Its
+## marker is a tick across it that overhangs by 3px on its right side only,
+## so another upright gauge can stand against its left.
 
 const HEIGHT := 12
 const MARKER_OVERHANG := 4
 
+var vertical := false
+## How wide (px) an upright gauge is.
+var thickness := HEIGHT
+const UPRIGHT_OVERHANG := 3
 var ratio := 0.0:
 	set(value):
 		value = clampf(value, 0.0, 1.0)
@@ -35,11 +44,17 @@ var empty := false:
 
 
 func _ready() -> void:
-	custom_minimum_size.y = HEIGHT + MARKER_OVERHANG * 2
+	if vertical:
+		custom_minimum_size.x = thickness + (UPRIGHT_OVERHANG if marker >= 0.0 else 0)
+	else:
+		custom_minimum_size.y = HEIGHT + MARKER_OVERHANG * 2
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 func _draw() -> void:
+	if vertical:
+		_draw_upright()
+		return
 	var w := floorf(size.x)
 	var top := float(MARKER_OVERHANG)
 	var h := float(HEIGHT)
@@ -57,6 +72,26 @@ func _draw() -> void:
 		# A dark core with a bright edge, so it shows over the fill too.
 		draw_rect(Rect2(x - 1, 0, 4, h + MARKER_OVERHANG * 2), _token(&"g0"))
 		draw_rect(Rect2(x, 0, 2, h + MARKER_OVERHANG * 2), _token(&"g6"))
+
+
+func _draw_upright() -> void:
+	var w := float(thickness)
+	var h := floorf(size.y)
+	var left := 0.0
+	if h < 4.0:
+		return
+	var line := _token(&"g3") if empty else (_token(&"g6") if critical else _token(&"g5"))
+	draw_rect(Rect2(left, 0, w, 1), line)
+	draw_rect(Rect2(left, h - 1, w, 1), line)
+	draw_rect(Rect2(left, 0, 1, h), line)
+	draw_rect(Rect2(left + w - 1, 0, 1, h), line)
+	if not empty:
+		var fill := floorf((h - 2) * ratio)
+		draw_rect(Rect2(left + 1, h - 1 - fill, w - 2, fill), line)
+	if marker >= 0.0:
+		var y := h - 1.0 - floorf((h - 2) * clampf(marker, 0.0, 1.0))
+		draw_rect(Rect2(left, y - 2, w + UPRIGHT_OVERHANG, 4), _token(&"g0"))
+		draw_rect(Rect2(left, y - 1, w + UPRIGHT_OVERHANG, 2), _token(&"g6"))
 
 
 func _token(token: StringName) -> Color:

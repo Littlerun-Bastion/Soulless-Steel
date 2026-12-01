@@ -1781,10 +1781,22 @@ every run.
 - The trucks, containers and clutter are set-piece props:
   `PropSpawner.kept_share` does not thin them.
 
-The hub has three yards round the Hangar (`YARDS` in `trace_strip.py`): a
-works yard north of the Hangar's shed, a container yard in the walled lot
-south of it, and a tank farm on the open ground south of that. The run's
-counts are in `stats.json` under `districts.layout.yards`.
+A `works` yard can have a hangar bay (`"bay": {"at": [x, y], "ang":
+degrees}`). The yard's tower crane then stands beside a 16 m painted pad
+with its jib and hook over it. Container stacks wall the bay in on three
+sides. A scaffold stands along one side of the pad and a tarp workshop along
+the other, with generators, their cables on the ground, four floodlights on
+the pad and a dashed lane in from the open side. `ang` is the direction that
+the open side faces. The bay is a named place, "Hangar". Its parts and
+their places are the `BAY_` settings in `yards.py`.
+
+The hub has three yards on the strip (`YARDS` in `trace_strip.py`): a works
+yard north of the assembly shed, with the Hangar's bay in it (`BAY_AT`,
+`BAY_ANG`); a container yard in the walled lot south of the shed; and a
+tank farm on the open ground south of that. If you move the bay, move the
+master scene's `Facilities/Hangar` to `BAY_AT` and its `Pos1` and `Hangar`
+start positions to 22 m out of the bay's open side. The run's counts are in
+`stats.json` under `districts.layout.yards`.
 
 ## 14. Repository size
 

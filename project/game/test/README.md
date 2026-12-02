@@ -181,6 +181,7 @@ func _init() -> void:
 | VehicleStreamProbe *(slow)* | (a probe, run when named) 15,700 parked vehicles: vehicle box streaming round the player and 12 NPCs (all in full simulation, then some distant), the per-frame vehicle cost, an NPC's steering lookups and rebuild in a 300-car car park, the route grid's read of every vehicle and a car park's route cost; prints, never fails on a timing |
 | VisionDevicesTest | vision devices: their four parts, the Seeker (following its owner in a match only, showing what is near, humming, toggling, lost when shot down until refitted, the player seeing what it sees, the INT row), flares (ahead or at a point, showing everyone, lighting, burning out), the Biosensor showing creatures only, decoys passing for a mecha to sweeps and wards and drawing NPCs' fire |
 | WalkCycleTest | each mecha walking to its own chassis |
+| WindowFitTest | a window bigger than the part of the screen the taskbar leaves free shrinking to fit and keeping its shape; fitting it being safe headless and while tests hold the window |
 | WorldInfoTest | heat trails (marks by chassis, warmth and cooling, the pool and NPC query), car alarms (set off once by a push, blinking, ending, dying with the car, heard as a loud sound and an ALARM ping), kill records (killer, weapon, where, what it knew; built on death, shown beside the wreck's loot and closed with it) |
 | WreckTest | wreck loot, weapon drops, Take / Take all; shed parts listed UNSALVAGEABLE and crossed out under the loot, never in the inventory, gone from the list once taken |
 

@@ -308,11 +308,16 @@ func show_speech(mecha, text: String, seconds: float) -> void:
 
 
 # A buddy-up offer from `name` (CombatScene.offer_buddy): the prompt with its
-# keys (Player.ACCEPT_ACTION, DECLINE_ACTION), up for `seconds`, as long as
-# the offer stands.
-func show_offer(offer_name: String, seconds: float) -> void:
-	hud_alerts.show_notice("%s OFFERS TO BUDDY UP · [%s] ACCEPT · [%s] DECLINE" % [offer_name.to_upper(),
-			MechUI.key_name("accept_offer"), MechUI.key_name("decline_offer")], seconds)
+# keys (Player.ACCEPT_ACTION, DECLINE_ACTION), up as long as the offer
+# stands (hide_offer), over any passing notice.
+func show_offer(offer_name: String) -> void:
+	hud_alerts.show_prompt("%s OFFERS TO BUDDY UP · [%s] ACCEPT · [%s] DECLINE" % [offer_name.to_upper(),
+			MechUI.key_name("accept_offer"), MechUI.key_name("decline_offer")])
+
+
+# The offer was answered, lapsed or its pilot is gone: its prompt goes.
+func hide_offer() -> void:
+	hud_alerts.clear_prompt()
 
 
 # A passing line about the player's squad ("ORDER: HOLD HERE", "<NAME> JOINED

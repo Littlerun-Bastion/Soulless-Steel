@@ -14,8 +14,9 @@ extends TestSuite
 # A companion the player shoots leaves, one left far behind leaves after a
 # while, and a Rat companion turns on a weak, lonely player. A Guardian that
 # sees a pilot it has nothing against attacked joins it. Last, a real Test
-# Arena: the starting companion, an offer accepted on the keys, an order
-# given and acknowledged, the Local lines.
+# Arena: the starting companion, an offer accepted on the keys (its prompt
+# holding over a passing notice until it is answered), an order given and
+# acknowledged, the Local lines.
 
 const ENEMY := preload("res://game/mecha/Enemy.tscn")
 const MECHA := preload("res://game/mecha/Mecha.tscn")
@@ -446,8 +447,15 @@ func _test_match() -> void:
 	check(_scene.offer_buddy(npc), "an offer goes up")
 	await wait_frames(2)
 	check(_scene.PlayerHUD.hud_alerts.get_current().contains("OFFERS TO BUDDY UP"), "the HUD says who offers and the keys (%s)" % _scene.PlayerHUD.hud_alerts.get_current())
+	# A passing notice (someone's sweep finding the player) doesn't take the
+	# prompt's place while the offer stands.
+	_scene.PlayerHUD.hud_alerts.show_swept()
+	await wait_frames(2)
+	check(_scene.PlayerHUD.hud_alerts.get_current().contains("OFFERS TO BUDDY UP"), "a passing notice doesn't hide it (%s)" % _scene.PlayerHUD.hud_alerts.get_current())
 	check(not _scene.offer_buddy(companion), "one offer at a time")
 	player._input(_action("accept_offer"))
+	await wait_frames(1)
+	check(not _scene.PlayerHUD.hud_alerts.get_current().contains("OFFERS TO BUDDY UP"), "the prompt goes once the offer is taken")
 	check(squad.is_member(npc) and npc.knowledge.squad == squad, "the accept key takes it: the NPC is a companion")
 	check(lines.any(func(e): return e.kind == "buddy_accept" and e.sender == npc), "Local says so")
 	check(_scene.pending_offer.is_empty(), "the offer is spent")
@@ -477,6 +485,8 @@ func _test_match() -> void:
 	_scene.offer_buddy(third)
 	player._input(_action("decline_offer"))
 	check(_scene.pending_offer.is_empty() and third.knowledge.squad == null, "the decline key turns an offer down")
+	await wait_frames(1)
+	check(not _scene.PlayerHUD.hud_alerts.get_current().contains("OFFERS TO BUDDY UP"), "and its prompt goes")
 	# The keys and the menu are in place.
 	check(InputMap.has_action("squad_orders") and InputMap.has_action("accept_offer") and InputMap.has_action("decline_offer"), "the keys exist")
 	check(_scene.PlayerHUD.hud_squad_orders != null, "the orders menu is on the HUD")

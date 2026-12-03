@@ -156,7 +156,7 @@ func _process(dt: float) -> void:
 	local_pilots.now += dt
 	# An offer nobody answered lapses.
 	if not pending_offer.is_empty() and local_pilots.now > float(pending_offer.until):
-		pending_offer = {}
+		_end_offer()
 		AICombatLog.record_squad("offer_lapsed")
 
 	# Debug overlays (cheap when disabled — single Debug.get_setting check)
@@ -411,8 +411,16 @@ func offer_buddy(npc) -> bool:
 		return false
 	pending_offer = {"npc": npc, "until": local_pilots.now + OFFER_TIME}
 	if is_instance_valid(PlayerHUD):
-		PlayerHUD.show_offer(LocalPilots.name_of(npc), OFFER_TIME)
+		PlayerHUD.show_offer(LocalPilots.name_of(npc))
 	return true
+
+
+# The pending offer is over (answered, lapsed, or its pilot or the player
+# gone): its prompt leaves the HUD.
+func _end_offer() -> void:
+	pending_offer = {}
+	if is_instance_valid(PlayerHUD):
+		PlayerHUD.hide_offer()
 
 
 ## The player takes the pending offer (the accept key): the NPC joins the
@@ -421,7 +429,7 @@ func accept_offer():
 	if pending_offer.is_empty():
 		return null
 	var npc = pending_offer.npc
-	pending_offer = {}
+	_end_offer()
 	if not is_instance_valid(npc) or npc.is_dead or not is_instance_valid(player):
 		return null
 	var squad := player_squad(true)
@@ -438,10 +446,8 @@ func accept_offer():
 func decline_offer() -> void:
 	if pending_offer.is_empty():
 		return
-	pending_offer = {}
+	_end_offer()
 	AICombatLog.record_squad("declined")
-	if is_instance_valid(PlayerHUD):
-		PlayerHUD.show_squad_notice("")
 
 
 ## The player's order to its companions (HudSquadOrders): `kind` is one of
@@ -518,7 +524,7 @@ func _on_mecha_died(mecha) -> void:
 				squads.erase(squad)
 			break
 	if not pending_offer.is_empty() and (mecha == player or pending_offer.npc == mecha):
-		pending_offer = {}
+		_end_offer()
 	if was_killed and mecha != player and _was_hit_by_player(mecha):
 		local_pilots.score_player_kill(player, mecha)
 	_before_mecha_removed(mecha)

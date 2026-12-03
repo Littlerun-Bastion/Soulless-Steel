@@ -11,7 +11,8 @@ extends TestSuite
 # quick chat sends presets; the LOC app shows the roster, log and reputation;
 # Local lines reach the LOG app. Last, a real Test Arena: NPCs on the
 # roster, an NPC killed and one extracting leave the same way, the player's
-# kill costs reputation, and speech within earshot shows over a hidden NPC.
+# kill costs reputation (a round landing on the body afterwards doesn't take
+# it), and speech within earshot shows over a hidden NPC.
 
 const ENEMY := preload("res://game/mecha/Enemy.tscn")
 const PLAYER := preload("res://game/mecha/player/Player.tscn")
@@ -88,6 +89,11 @@ func _messages(local: LocalPilots) -> Array:
 	var got := []
 	local.message.connect(func(entry): got.append(entry))
 	return got
+
+
+# The "left" lines the pilot with `callsign` posted among `got`.
+func _left_lines(got: Array, callsign: String) -> Array:
+	return got.filter(func(e): return e.kind == "left" and e.callsign == callsign)
 
 
 func _test_join() -> void:
@@ -355,28 +361,41 @@ func _test_match() -> void:
 		e.is_anonymous = false
 		e.set_pause(true)
 	var got := _messages(local)
+	# The match ran live until now: NPCs fought each other, the creatures and
+	# maybe the player, so some may be dying (leaving Local of their own
+	# accord) or Flagged. The kill and the extraction are of NPCs that are
+	# alive with the Flag down and never struck the player (or the kill isn't
+	# unprovoked), and Local's lines are read per pilot.
+	var clean := enemies.filter(func(e): return not e.is_dead and not e.is_flagged() and not local.struck_first(e, player))
+	check(clean.size() >= 2, "two NPCs the player could kill unprovoked (%d)" % clean.size())
+	if clean.size() < 2:
+		return
 
 	# Killed by the player, unprovoked: leaves Local and costs reputation.
-	var killed = enemies[0]
+	# (Both by callsign from here: the killed NPC is freed once it is gone.)
+	var killed = clean[0]
+	var extracting = clean[1]
+	var killed_callsign: String = killed.callsign
+	var callsign: String = extracting.callsign
 	local.note_attack(player, killed)
 	killed.last_damage_source = {"body": player, "name": "Player"}
 	killed.die({"body": player, "name": "Player"}, "Test")
-	await wait_until(func(): return got.any(func(e): return e.kind == "left"), 5.0)
-	var leave_lines := got.filter(func(e): return e.kind == "left")
-	check_eq(leave_lines.size(), 1, "the killed NPC left Local")
+	# A round landing on the body before it is gone doesn't take the kill.
+	killed.last_damage_source = {"body": extracting, "name": extracting.mecha_name}
+	await wait_until(func(): return not _left_lines(got, killed_callsign).is_empty(), 5.0)
+	check_eq(_left_lines(got, killed_callsign).size(), 1, "the killed NPC left Local")
 	check_eq(PlayerProgress.get_reputation(), LocalPilots.UNPROVOKED_KILL_REPUTATION, "and the unprovoked kill cost reputation")
 
 	# Extracting: the same kind of line, no reputation change.
-	var extracting = enemies[1]
-	var callsign: String = extracting.callsign
 	extracting.last_damage_source = {"body": player, "name": "Player"}
 	extracting._on_ExtractTimer_timeout()
-	leave_lines = got.filter(func(e): return e.kind == "left")
-	check(leave_lines.size() == 2 and leave_lines[1].text == "%s has left Local" % callsign, "an extracting NPC leaves the same way")
+	var extract_lines := _left_lines(got, callsign)
+	check(extract_lines.size() == 1 and extract_lines[0].text == "%s has left Local" % callsign, "an extracting NPC leaves the same way")
 	check_eq(PlayerProgress.get_reputation(), LocalPilots.UNPROVOKED_KILL_REPUTATION, "extracting isn't a kill")
 
 	# Speech within earshot shows over the speaker, even hidden from view.
-	var speaker = enemies[2]
+	var others := enemies.filter(func(e): return is_instance_valid(e) and not e.is_dead and not e.callsign in [killed_callsign, callsign])
+	var speaker = others[0]
 	# Every NPC dark: a lit speaker, or one in another's cone, would be seen
 	# from anywhere.
 	for npc in enemies:
@@ -394,7 +413,7 @@ func _test_match() -> void:
 	var hud = _scene.PlayerHUD
 	check_eq(hud.hud_world_labels.get_speech(speaker), "Testing.", "its speech box is up anyway")
 	check(got.any(func(e): return e.kind == "bark" and e.text == "Testing."), "and the line is in Local")
-	var far = enemies[3] if enemies.size() > 3 else null
+	var far = others[1] if others.size() > 1 else null
 	if far != null:
 		far.global_position = player.global_position + Vector2(Barks.EARSHOT + 500.0, 0)
 		far.say("Too far.", 2.0)

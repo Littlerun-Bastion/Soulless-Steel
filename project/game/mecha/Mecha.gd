@@ -386,8 +386,18 @@ var arm_accuracy_mod := 0.0
 var stability := 1.0
 var cur_rotation_speed = 0
 
-var last_damage_source
-var last_damage_weapon
+# Whoever hit it last ({"body", "name"}) and with what: its killer once it
+# dies (CombatScene scores the kill when `died` fires, 3 s after die()).
+# Settled once it is dead: a round landing on the body meanwhile doesn't
+# take the kill.
+var last_damage_source:
+	set(value):
+		if not is_dead:
+			last_damage_source = value
+var last_damage_weapon:
+	set(value):
+		if not is_dead:
+			last_damage_weapon = value
 ## What is doing the damage that isn't anyone's hit: "heat" while an overheat
 ## tick (overheat_damage_tick) damages a component, else "". The player's
 ## CombatRecorder reads it to tell heat damage from a hit.

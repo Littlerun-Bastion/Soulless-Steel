@@ -10,6 +10,10 @@ extends PanelContainer
 ##                        lock wedge narrows, "LOCKED" once it is a line:
 ##                        Mecha.lock_warning), status effects, ECM
 ##                        interference on a lock
+##   prompt (outlined)    a question waiting on the player's keys, up until
+##                        it is answered or lapses (show_prompt,
+##                        clear_prompt): a buddy-up offer. A notice that
+##                        comes meanwhile doesn't take its place.
 ##   notice (outlined)    a passing event for NOTICE_TIME s (show_notice):
 ##                        "YOU WERE SWEPT" (no bearing), "WARD DESTROYED",
 ##                        "EXTRACTION CANCELLED"; extracting, with the time
@@ -44,6 +48,7 @@ var extracting := false:
 		elif value and _notice == cancelled_text:
 			_notice_time = 0.0
 		extracting = value
+var _prompt := ""
 var _notice := ""
 var _notice_time := 0.0
 var _place := ""
@@ -78,6 +83,7 @@ func setup(player_ref) -> void:
 
 func player_died() -> void:
 	player = null
+	_prompt = ""
 	visible = false
 
 
@@ -98,6 +104,16 @@ func get_extract_ratio() -> float:
 func show_notice(text: String, seconds := NOTICE_TIME) -> void:
 	_notice = text
 	_notice_time = seconds
+
+
+## A prompt that stays up until clear_prompt (see prompt above); a newer
+## one replaces it.
+func show_prompt(text: String) -> void:
+	_prompt = text
+
+
+func clear_prompt() -> void:
+	_prompt = ""
 
 
 ## The name of a place the player has entered (see place above); a newer
@@ -175,6 +191,8 @@ func _pick() -> Dictionary:
 			return {"text": "! " + " · ".join(statuses), "critical": true}
 		if player.get_locking_to() and player.ecm_strength_difference > 0.0:
 			return {"text": "! ECM INTERFERENCE −%d%%" % roundi(player.ecm_strength_difference * 100.0), "critical": true}
+	if _prompt != "":
+		return {"text": _prompt, "critical": false}
 	if _notice_time > 0.0:
 		return {"text": _notice, "critical": false}
 	if extracting:

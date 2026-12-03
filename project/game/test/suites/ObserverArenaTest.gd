@@ -195,6 +195,11 @@ func _test_events() -> void:
 func _test_dummy() -> void:
 	await _start()
 	var npc := _npc("professional", Vector2(-2000, 1500))
+	# Only a target here, so paused (Mecha.paused): left to itself it now
+	# and then spots the dummy, closes in and shoots it the moment the dummy
+	# fires at it; with its core shell gone the dummy is in its emergency
+	# Flag, and with the Flag up it never fires at the point.
+	npc.set_pause(true)
 	var dummy: Mecha = _scene.spawn_dummy(Vector2(0, 600))
 	var control = _scene.dummy_control(dummy)
 	_scene.select(npc)

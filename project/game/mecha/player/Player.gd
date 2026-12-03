@@ -82,11 +82,13 @@ var _designating := {}
 var _pending_fire := {}
 var designator = null  # Designator.gd
 # The player's view (see _update_view): the mechas and Entities checked last,
-# those hidden from the player, and of those the ones the Seeker outlines
-# (body -> true).
+# those the checks hide from the player, and of those the ones the Seeker
+# outlines (body -> true); and the hidden ones still shown because the player
+# saw them a moment ago (body -> seconds of hold left).
 var _view_bodies: Array = []
 var _view_hidden := {}
 var _view_outlined := {}
+var _view_held := {}
 var _view_timer := 0.0
 # The sweep cone (see SENSOR SWEEP): aimed while the sweep key is held; the
 # width is kept between sweeps.
@@ -1024,7 +1026,16 @@ func _sweep_mark() -> Dictionary:
 # covers has no sprites to outline and is shown in full. Other mechas'
 # devices (Device) are checked the same way, without contacts; the player's
 # own are always shown.
-
+#
+# The hold: on a map whose buildings stand (BuildingField.has_heights), a
+# body the checks showed stays shown for the field's hold_time s after the
+# last check that showed it, whatever hides it since: a wall, a building it
+# or the player stepped into, the light cone turning away, its own light
+# going out. A mecha that crosses a gap between two houses or circles behind
+# the cone doesn't blink out, and the buildings keep their hole open over it
+# (BuildingReveal). Smoke is the exception: a body in or behind smoke, or
+# any body while the player is in smoke, is let go at once. A held body
+# counts as shown (is_hidden_from_view), but makes no sight contact.
 #
 # The head's IR sensor (IRSensing) works within the sight circle too. A body at
 # least as hot as its IR identification is shown as a lit one is: walls
@@ -1122,7 +1133,13 @@ func get_view_angle() -> float:
 
 
 func is_hidden_from_view(body) -> bool:
-	return _view_hidden.has(body)
+	return _view_hidden.has(body) and not _view_held.has(body)
+
+
+## Whether the view shows `body` only because the player saw it a moment ago
+## (see the hold, THE PLAYER'S VIEW).
+func is_held_in_view(body) -> bool:
+	return _view_hidden.has(body) and _view_held.has(body)
 
 
 ## The mechas and devices hidden from view that the Seeker outlines.
@@ -1167,13 +1184,38 @@ func _update_view(dt: float) -> void:
 				_view_hidden[device] = true
 				if contacts.has_live_vision(device):
 					_view_outlined[device] = true
+		_update_view_holds()
 	for body in _view_bodies:
 		if is_instance_valid(body) and body.get("is_dead") != true:
-			var target := 0.0 if _view_hidden.has(body) else 1.0
+			var target := 0.0 if is_hidden_from_view(body) else 1.0
 			# Only a body still fading is written: a modulate set marks the
 			# item for redraw, and most bodies sit at their target.
 			if body.modulate.a != target:
 				body.modulate.a = move_toward(body.modulate.a, target, VIEW_FADE_SPEED * dt)
+
+
+# Runs the hold after a view check: every body the check showed gets the
+# whole hold, and a hidden one keeps what it has left unless smoke hides it.
+func _update_view_holds() -> void:
+	var held := {}
+	var buildings := BuildingField.find(self)
+	var hold := buildings.hold_time if buildings != null and buildings.has_heights() and is_view_limited() else 0.0
+	if hold > 0.0:
+		for body in _view_bodies:
+			if not _view_hidden.has(body):
+				held[body] = hold
+			elif _view_held.has(body):
+				var left: float = _view_held[body] - VIEW_CHECK_TIME
+				if left > 0.0 and not _hidden_by_smoke(body):
+					held[body] = left
+	_view_held = held
+
+
+# Whether smoke is between the player and `body`: either is in thick smoke,
+# or some lies on the line between them.
+func _hidden_by_smoke(body: Node2D) -> bool:
+	var to := body.global_position
+	return MapSenses.in_smoke(to) or MapSenses.in_smoke(global_position) or MapSenses.smoke_between(global_position, to)
 
 
 # A body the player can't see, picked up by its heat within the sight circle:

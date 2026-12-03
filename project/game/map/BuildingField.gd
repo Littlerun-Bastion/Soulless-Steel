@@ -40,6 +40,22 @@ extends Node2D
 # roof fade, no occluder, no route cost, and NPC steering doesn't see it. It
 # keeps its id (the meshes are tagged by id) but is in no lookup cell.
 #
+# Heights: where the footprints carry a height per building
+# (BuildingFootprints.height), the buildings stand up. The roof material
+# (BuildingRoof.gdshader) draws each roof at its building's height, and the
+# wall material (BuildingWall.gdshader), on the map's walls layer under the
+# roofs, draws a wall from each footprint edge up to the roof. Both read a
+# building's height, wall style, wall tone and a random value from one texel
+# per id of an info texture (BuildingFootprints.info_image), which this node
+# gives them. Every frame it gives both materials the centre of the screen,
+# which roofs and wall tops lean away from as the talls do (TallsLean), the
+# player's position and the bodies the player sees (BuildingReveal): the
+# buildings open a hole over each, so a wall leaning across a street hides
+# none of them. A wall fades with its roof. With no Camera2D the buildings
+# stand flat. In the editor none of this runs: the shaders lean the
+# buildings from the editor's view themselves (ViewLean.gdshaderinc), with
+# the info texture the map build saved in the scene's materials.
+#
 # Hand-made maps: with no `footprints` resource, the field reads the
 # Polygon2D children of a child node named "Footprints" as the buildings
 # (drawn in the editor; the Polygon2D draws the floor) and gives each one a
@@ -105,11 +121,19 @@ const OCCLUDER_INTERVAL := 0.25
 ## Occluders are freed only this far (px) past their reach, so one at the
 ## edge doesn't flicker in and out.
 const OCCLUDER_SLACK := 1000.0
+const FAR := Vector2(1e9, 1e9)
+## Runs after the camera has moved for the frame, as TallsLean does.
+const HEIGHT_PROCESS_PRIORITY := 1000
+## Roof and wall chunks' cull rects are grown by this (px), for a camera
+## that moves after this node has run in a frame.
+const CHUNK_CULL_MARGIN := 1500.0
 
 @export var footprints: BuildingFootprints
 ## The district of every part of the map (generated maps only).
 @export var districts: MapDistricts
 @export var roof_material: ShaderMaterial
+## The material of the map's walls layer (generated maps with heights).
+@export var wall_material: ShaderMaterial
 ## Roofs within this distance (px) of the player fade out. 300 px is 15 m.
 @export var reveal_radius := 300.0
 ## Within this distance (px) of a footprint a mecha counts as entering and is
@@ -126,6 +150,15 @@ const OCCLUDER_SLACK := 1000.0
 ## Every light that casts shadows pays for each occluder in its reach, so
 ## keep it tight.
 @export var occluder_margin := 800.0
+## Leaning roofs and walls drawn within this distance (px) of the player
+## fade to hole_alpha.
+@export var player_hole_radius := 200.0
+## The same round every other mecha or Entity the player sees.
+@export var body_hole_radius := 170.0
+@export var hole_alpha := 0.0
+## A body the player has seen stays shown this long (s) after the view
+## loses it, unless to smoke (the hold, THE PLAYER'S VIEW in Player.gd).
+@export var hold_time := 4.0
 
 var _polys: Array[PackedVector2Array] = []
 var _rects: Array[Rect2] = []
@@ -170,6 +203,10 @@ var _solid_centres: Array[Vector2] = []
 # CELL_SIZE grid cell -> ids of the solids whose outline reaches into it.
 var _solid_cells := {}
 var _solids_gathered := false
+# The roof and wall materials while the buildings have heights.
+var _height_mats: Array[ShaderMaterial] = []
+var _reveal := BuildingReveal.new()
+var _player: Node2D = null
 
 
 # A built route grid: what the solver thread searches and the main thread
@@ -223,6 +260,7 @@ func _ready() -> void:
 	if footprints == null:
 		push_warning("BuildingField has no footprints.")
 		set_physics_process(false)
+		set_process(false)
 		return
 	if footprints.count() > FADE_TEX_SIZE * FADE_TEX_SIZE:
 		push_warning("BuildingField: more buildings than the fade texture holds.")
@@ -253,9 +291,73 @@ func _ready() -> void:
 	_fade_image = Image.create(FADE_TEX_SIZE, FADE_TEX_SIZE, false, Image.FORMAT_R8)
 	_fade_image.fill(Color.WHITE)
 	_fade_texture = ImageTexture.create_from_image(_fade_image)
-	if roof_material:
-		roof_material.set_shader_parameter("fade_tex", _fade_texture)
-		roof_material.set_shader_parameter("use_fade", true)
+	for mat in [roof_material, wall_material]:
+		if mat != null:
+			mat.set_shader_parameter("fade_tex", _fade_texture)
+			mat.set_shader_parameter("use_fade", true)
+	if roof_material and footprints.has_heights() and not Engine.is_editor_hint():
+		_setup_heights()
+	else:
+		set_process(false)
+
+
+func has_heights() -> bool:
+	return not _height_mats.is_empty()
+
+
+# Building i's height in metres (0 on a map without heights).
+func height_of(i: int) -> float:
+	return footprints.height_of(i) if has_heights() else 0.0
+
+
+func _setup_heights() -> void:
+	var info := ImageTexture.create_from_image(footprints.info_image())
+	_height_mats = [roof_material]
+	if wall_material != null:
+		_height_mats.append(wall_material)
+	for mat in _height_mats:
+		mat.set_shader_parameter("info_tex", info)
+		mat.set_shader_parameter("view_lean", false)
+		mat.set_shader_parameter("eye_m", TallsLean.EYE_M)
+		mat.set_shader_parameter("max_height_m", TallsLean.MAX_HEIGHT_M)
+		mat.set_shader_parameter("lean", false)
+		mat.set_shader_parameter("reveal_centre", FAR)
+		mat.set_shader_parameter("reveal_radius", player_hole_radius)
+		mat.set_shader_parameter("ghost_radius", body_hole_radius)
+		mat.set_shader_parameter("reveal_alpha", hole_alpha)
+		mat.set_shader_parameter("ghost_count", 0)
+	for layer in height_layers():
+		for node in layer.get_children():
+			var chunk := node as ChunkMesh
+			if chunk != null:
+				RenderingServer.canvas_item_set_custom_rect(chunk.get_canvas_item(), true, chunk.bounds.grow(CHUNK_CULL_MARGIN))
+	process_priority = HEIGHT_PROCESS_PRIORITY
+
+
+# The map's layers drawn with the roof or the wall material: the parents of
+# the roof and wall chunks.
+func height_layers() -> Array[Node2D]:
+	var out: Array[Node2D] = []
+	var map := get_parent()
+	if map == null:
+		return out
+	for node in map.find_children("*", "Node2D", true, false):
+		var layer := node as Node2D
+		if layer.material != null and (layer.material == roof_material or layer.material == wall_material):
+			out.append(layer)
+	return out
+
+
+func _process(delta: float) -> void:
+	var viewport := get_viewport()
+	var has_camera := viewport != null and viewport.get_camera_2d() != null
+	var player := _player if is_instance_valid(_player) and _player.is_inside_tree() else null
+	var centre := TallsLean.screen_centre(viewport) if has_camera else Vector2.ZERO
+	for mat in _height_mats:
+		mat.set_shader_parameter("lean", has_camera)
+		mat.set_shader_parameter("camera_centre", centre)
+		mat.set_shader_parameter("reveal_centre", player.global_position if player != null else FAR)
+	_reveal.update(viewport, player, _height_mats, delta)
 
 
 func _exit_tree() -> void:
@@ -367,6 +469,7 @@ func _physics_step(delta: float) -> void:
 	for id in _mecha_state.keys():
 		if not seen.has(id):
 			_mecha_state.erase(id)
+	_player = player
 	_update_fades(reveal_at, delta)
 	_occluder_timer -= delta
 	if _occluder_timer <= 0.0:

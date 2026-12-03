@@ -1,5 +1,5 @@
 """Renders a window of a generator run to a PNG, to look at the map without
-Godot. It draws the work dir's mesh files (all seven sublayers, in the game's
+Godot. It draws the work dir's mesh files (all eight sublayers, in the game's
 order) with their vertex greys, the props as their sprites, and, with
 --annotate, the salvage sources (yellow boxes), the obstacles (red outlines)
 and the ruin state of each building (a coloured dot: green damaged, orange
@@ -11,9 +11,11 @@ Usage: python render_preview.py <work dir> <project> <out.png>
                                  [--camera x,y | --flat]
 
 The window is in map-frame metres (origin at the map centre, y down).
-Talls lean away from the window's centre, as the game leans them from the
-screen's centre; --camera x,y leans them from another point, --flat draws
-them standing in place.
+Talls and buildings lean away from the window's centre, as the game leans
+them from the screen's centre; --camera x,y leans them from another point,
+--flat draws them standing in place (the buildings then show no walls).
+Walls are drawn in one tone times their face's shade, without the windows
+the game's wall shader draws.
 --districts draws the district grid of the whole map instead (one pixel per
 cell, coloured), with the play area's edge.
 """
@@ -26,7 +28,11 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 PX_PER_M = 20.0
-DRAW_ORDER = ("ground", "groundlines", "halos", "interiors", "PROPS", "roofs", "FOLIAGE", "overheads", "talls")
+DRAW_ORDER = ("ground", "groundlines", "halos", "interiors", "PROPS", "walls", "roofs", "FOLIAGE", "overheads",
+              "talls")
+LEANING = ("walls", "roofs", "talls")
+WALL_TOP_FLAG = 4096.0
+WALL_TONE = 0.3
 # Eye height (metres) of the talls shift; the game's talls shader uses the
 # same rule, shift = (vertex - camera) * h / (EYE_M - h), with h clamped to
 # MAX_H_M (TallsLean.EYE_M, MAX_HEIGHT_M).
@@ -39,22 +45,51 @@ SALVAGE_COLOUR = (255, 230, 60)
 OBSTACLE_COLOUR = (255, 60, 60)
 
 
-def read_mesh(path, camera=None, eye=EYE_M):
+def read_heights(work):
+    """Every building's height in metres, by id, from footprints.bin (none
+    when the file has no heights)."""
+    path = os.path.join(work, "footprints.bin")
+    if not os.path.exists(path):
+        return np.zeros(0, np.float32)
+    with open(path, "rb") as fh:
+        n = struct.unpack("<i", fh.read(4))[0]
+        for _ in range(n):
+            fh.seek(struct.unpack("<i", fh.read(4))[0] * 8, 1)
+        fh.seek(n * 2, 1)
+        return np.frombuffer(fh.read(n * 4), np.float32)
+
+
+def read_mesh(path, camera=None, eye=EYE_M, heights=()):
     """Vertices (world px), grey/alpha and indices of one mesh file. Talls
     vertices are shifted away from camera (world px) by their height, as the
-    game's talls shader does with eye metres for its eye height; with no
-    camera they stay where they stand."""
+    game's talls shader does with eye metres for its eye height; roof
+    vertices and the top vertices of walls by their building's height
+    (heights, by building id), roof vertices with a rise by that much more,
+    as the game's building shaders do. With no camera they all stay where
+    they stand."""
     with open(path, "rb") as fh:
         n, ni, flag = struct.unpack("<iii", fh.read(12))
         xy = np.frombuffer(fh.read(n * 8), np.float32).reshape(n, 2)
         ga = np.frombuffer(fh.read(n * 2), np.uint8).reshape(n, 2).astype(np.float32) / 255
-        if flag == 1:
-            fh.read(n * 8)
+        h = None
+        if flag == 1 or flag == 3:
+            bid = np.frombuffer(fh.read(n * 4), np.float32).astype(int)
+            second = np.frombuffer(fh.read(n * 4), np.float32)
+            if len(heights):
+                h = np.where(bid >= 0, np.asarray(heights)[np.clip(bid, 0, len(heights) - 1)], 0.0)
+            if flag == 3:
+                fh.read(n * 2)
+                ga[:, 0] *= WALL_TONE
+                if h is not None:
+                    h = h * (second >= WALL_TOP_FLAG / 2)
+            elif h is not None:
+                h = h + np.where(h > 0, np.maximum(-second, 0.0), 0.0)
         elif flag == 2:
-            h = np.clip(np.frombuffer(fh.read(n * 4), np.float32), 0.0, MAX_H_M)
-            if camera is not None:
-                k = h / np.maximum(eye - h, 1.0)
-                xy = xy + (xy - np.asarray(camera, np.float32)) * k[:, None]
+            h = np.frombuffer(fh.read(n * 4), np.float32)
+        if h is not None and camera is not None:
+            h = np.clip(h, 0.0, MAX_H_M)
+            k = h / np.maximum(eye - h, 1.0)
+            xy = xy + (xy - np.asarray(camera, np.float32)) * k[:, None].astype(np.float32)
         idx = np.frombuffer(fh.read(ni * 4), np.uint32)
     return xy, ga, idx
 
@@ -133,14 +168,15 @@ def load_sprites(project, catalogue):
     return out
 
 
-def draw_layer(cv, work, manifest, sub, camera=None):
+def draw_layer(cv, work, manifest, sub, camera=None, heights=()):
+    """Draws one sublayer's chunks, in the game's order (row, then column)."""
     x0, y0, x1, y1 = (v * PX_PER_M for v in (cv.x0, cv.y0, cv.x1, cv.y1))
-    for name, (bx, by, bw, bh) in sorted(manifest.items()):
-        if name.rsplit("_", 2)[0] != sub:
-            continue
+    place = lambda name: tuple(int(v) for v in name.rsplit("_", 2)[1:])
+    for name in sorted((m for m in manifest if m.rsplit("_", 2)[0] == sub), key=place):
+        bx, by, bw, bh = manifest[name]
         if bx > x1 or by > y1 or bx + bw < x0 or by + bh < y0:
             continue
-        xy, ga, idx = read_mesh(os.path.join(work, name + ".bin"), camera)
+        xy, ga, idx = read_mesh(os.path.join(work, name + ".bin"), camera, heights=heights)
         tri = idx.reshape(-1, 3)
         pts = cv.to_px(xy / PX_PER_M)[tri]
         cv.triangles(pts, ga[tri, 0], ga[tri, 1])
@@ -228,6 +264,7 @@ def render(work, project, out, window, scale=4.0, show_props=True, notes=False, 
     sprites = load_sprites(project, catalogue)
     props = json.load(open(os.path.join(work, "props.json"), encoding="utf-8")) if show_props else None
     cv = Canvas(window, scale)
+    heights = read_heights(work)
     for sub in DRAW_ORDER:
         if sub == "PROPS":
             if props:
@@ -239,7 +276,7 @@ def render(work, project, out, window, scale=4.0, show_props=True, notes=False, 
             if props:
                 draw_props(cv, props, catalogue, sprites, ("bush", "tree"))
             continue
-        draw_layer(cv, work, manifest, sub, cam_px if sub == "talls" else None)
+        draw_layer(cv, work, manifest, sub, cam_px if sub in LEANING else None, heights)
     grey = (np.clip(cv.img, 0, 1) * 255).astype(np.uint8)
     img = Image.fromarray(grey).convert("RGB")
     if notes:

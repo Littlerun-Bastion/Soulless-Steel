@@ -3,14 +3,13 @@
 // minarets, the upper floors of building frames), drawn above everything
 // else on the map.
 //
-// Every vertex carries its height in metres in UV.x (MapMeshFile). With
-// `lean` on, each vertex is shifted away from camera_centre (the centre of
-// the screen in world px, set every frame by TallsLean.gd) by
-//   shift = (vertex - camera_centre) * h / (eye_m - h)
-// which is where a camera eye_m above the screen centre would see a point h
-// above the ground: tops lean outward from the centre of the view, as in a
-// real top-down view. h is clamped to max_height_m (well below eye_m). The
-// generator's render_preview.py uses the same rule and eye height.
+// Every vertex carries its height in metres in UV.x (MapMeshFile), and is
+// shifted away from the centre of the screen by it (ViewLean.gdshaderinc:
+// TallsLean.gd gives the centre every frame; in the editor it comes from
+// the view), to where an eye above the centre would see a point that high:
+// tops lean outward from the centre of the view, as in a real top-down
+// view. The generator's render_preview.py uses the same rule and eye
+// height.
 //
 // Within fade_radius of fade_centre (the player) the mesh fades to
 // ghost_alpha, so a jib over the player never hides it. The distance is
@@ -31,6 +30,8 @@
 // Set on a parent node; the meshes use it through use_parent_material.
 shader_type canvas_item;
 
+#include "res://assets/shaders/ViewLean.gdshaderinc"
+
 const float PX_PER_M = 20.0;
 const int MAX_GHOSTS = 16;
 // A triangle is a side face when the area its ground positions sweep per
@@ -40,10 +41,6 @@ const float SIDE_SHARE = 0.02;
 uniform sampler2D grain : filter_linear_mipmap, repeat_enable;
 uniform float grain_scale = 600.0;
 uniform float grain_strength : hint_range(0.0, 1.0) = 0.3;
-uniform bool lean = false;
-uniform vec2 camera_centre = vec2(0.0, 0.0);
-uniform float eye_m = 150.0;
-uniform float max_height_m = 100.0;
 uniform vec2 fade_centre = vec2(1e9, 1e9);
 uniform float fade_radius = 600.0;
 uniform float ghost_alpha : hint_range(0.0, 1.0) = 0.25;
@@ -58,7 +55,7 @@ varying float height_m;
 void vertex() {
 	vec2 world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
 	float h = clamp(UV.x, 0.0, max_height_m);
-	vec2 shift = lean ? (world - camera_centre) * (h / (eye_m - h)) : vec2(0.0);
+	vec2 shift = lean_shift(world, h, lean_eye(CANVAS_MATRIX, SCREEN_MATRIX));
 	ground_pos = world;
 	drawn_pos = world + shift;
 	height_m = h;

@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/test/suites/BuildingHeightsTest.gd" id="1_heights"]
+
+[node name="BuildingHeightsTest" type="Node"]
+script = ExtResource("1_heights")

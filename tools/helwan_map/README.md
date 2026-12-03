@@ -32,8 +32,9 @@ Put all hand-made content in `helwan_master.tscn`.
 ### 1.1 What the generated scene contains
 
 - `Ground`: the ground texture and road meshes.
-- `City`: the meshes, in seven sublayers: ground, ground lines, halos,
-  interiors, roofs, overheads (pipe bridges, strut frames, conveyor
+- `City`: the meshes, in eight sublayers: ground, ground lines, halos,
+  interiors, walls and roofs (the buildings stand up: section 6.6),
+  overheads (pipe bridges, strut frames, conveyor
   gantries, platform canopies, gas-station canopies and depot shelters;
   they draw above mechas and fade over the player and, within 300 px, over
   every other mecha or Entity the player can see, as talls do: section
@@ -232,6 +233,7 @@ python render_preview.py <work dir> <repo>/project out.png --window x0,y0,x1,y1 
 | `image_rot_deg` | The image's rotation against north | 0 |
 | `border_m` | Width of the border band round the map, in metres. Mechs, NPCs and Entities cannot enter it. The generator fills it like the rest of the map, but puts no salvage sources, spawns or exits in it | 200 |
 | `zones` | Thresholds for the zone rules (section 2.6) | |
+| `heights` | `false` keeps every building flat on the ground (section 6.6) | not set |
 | `grey_map`, `texture_map` | Brightness and texture calibration (section 2.5) | |
 
 The map is the image's area. If `map_m` is not the same as
@@ -616,7 +618,8 @@ the centre of the screen by its height:
 draws them with the same rule (`EYE_M`, `MAX_H_M`; keep both in step with
 `TallsLean.EYE_M` and `MAX_HEIGHT_M`). The screen centre is read every
 frame from the viewport, so camera pan, shake and zoom are all in it. With
-no camera (the editor) talls stand flat. Talls within 600 px of the player
+no camera talls stand flat. In the editor they lean from the centre of the
+2D view (section 6.6, "In the editor"). Talls within 600 px of the player
 fade to 0.25 alpha (measured at each vertex's ground and drawn position),
 so a jib over the player never hides it. Where they are drawn within 300 px
 of another mecha or Entity the player can see (`ghost_radius`), they fade
@@ -656,6 +659,118 @@ the player is inside. The notice shows again only after the player has been
 out of the place for 60 s (`reentry_time`). A notice still waiting behind
 another is dropped when the player leaves the place first. The place the
 player starts in is not announced. Nothing is saved.
+
+### 6.6 Building heights and walls
+
+Buildings stand up: the game draws each roof at its building's height,
+leaning away from the centre of the screen as the talls do (section 6.4,
+the same `EYE_M`), and a wall between the footprint and the roof.
+
+**Heights and wall styles (`heights.py`).** After the ruin states are set,
+`heights.assign` gives every building a height in metres and a wall style.
+The first rule that fits decides:
+
+1. The module that made the building set `height` (and `wall`) in its
+   options.
+2. `KIND_HEIGHTS` has the building's kind: a range of metres and a style
+   (a mosque 9 to 12 m, a chimney 30 to 45 m, a fuel kiosk 3.2 to 3.6 m
+   ...). A new building kind gets its line here.
+3. An estate block takes its design's floors.
+4. `generic` reads the district and the footprint's area. Nothing under
+   45 m2 is more than one storey; houses are 2 to 6 storeys of 3.2 m; a
+   few larger residential buildings (`TOWER_SHARE`) are towers of 9 to 13
+   storeys; market buildings are 1 to 4 storeys with shop fronts;
+   industrial buildings are 5 to 14 m sheds.
+
+Gutted and collapsed buildings get height 0 and stay flat on the ground,
+and so do the kinds in `FLAT_KINDS` (construction frames and container
+stacks), which their modules draw as talls. The random part of a height
+comes from the building's place, not its id. `"heights": false` in
+`map.json` keeps a whole map flat. The stats (`districts.heights` in
+`stats.json`) count the buildings per style and height band.
+
+| Style | Wall |
+|---|---|
+| `plain` | Bare, a door in some faces |
+| `windows` | A square window per bay and storey |
+| `balcony` | Windows, with a balcony and a door in some bays from the first storey up |
+| `glass` | A curtain wall: panes between mullions, a band at every floor |
+| `shop` | Shutters and a sign band on the ground floor, windows above |
+| `industrial` | Sheeting, a strip of glazing under the eaves, a big door in some bays |
+| `blank` | Nothing (tanks, silos, chimneys, open shelters) |
+
+**Meshes (`style.py`).** Heights and styles go into `footprints.bin`
+(`BuildingFootprints.height`, `style`). `Layers.write` also:
+
+- writes a `walls` sublayer: one quad per footprint edge of every building
+  with a height. A face is shaded by the direction it looks, with the
+  light of the pitched roofs (`ROOF_LIGHT`);
+- puts each chunk's roof triangles in order of building height, lowest
+  first. A leaning roof overlaps its lower neighbours and a 2D mesh has no
+  depth test, so the higher roof must be drawn later;
+- moves a building to a later chunk when a lower building whose roof it
+  can lean over is there (`roof_chunks`). The scene draws a sublayer's
+  chunks in row then column order, so the higher roof is still drawn
+  later. A building's walls are always in its roof's chunk.
+
+**Roof items.** What the roof kit stands on a roof has a height of its own
+above the roof (a rise): annexes 2.6 to 3.4 m, stair heads and shacks a
+little over 2 m, tanks 1 to 2 m (on a stand, 2 to 2.8 m more), fan units
+about 1 m, dishes on 1 to 1.5 m masts, the columns and half walls of an
+unfinished floor up to 3 m. Hatches and strut bands stay on the roof. The
+game adds a vertex's rise to its building's height, so an item stands on
+its roof and leans a little more than it; on a building without a height
+the items lie flat with it. In the mesh the rise is in the roof's second
+channel (minus the rise; a pitched roof face has its stripe coordinate
+there). To stand a new item up, draw it with `Batch.block`, `box` or
+`drum` (a quad per side from the roof up, shaded by the way it faces, then
+the top), or put its fills inside `with R.raised(rise):` after
+`R.sides(...)`. Take the rise from `R.between`, not from the roof's random
+stream: one more draw from the stream moves everything placed after it.
+Within a building the roof triangles are ordered by rise too, so a raised
+top is drawn after the roof round it. A pigeon tower is talls geometry: it
+adds its building's height (`Roof.base`) to its own heights. Roof detail
+that other modules draw themselves (not through the kit) has no rise.
+
+`audit_heights.py <work dir>` checks all of this on a run's files.
+
+**In the game.** The generated scene has a `Walls` layer under
+`City/Roofs`, drawn by `BuildingWall.gdshader`; the roofs are drawn by
+`BuildingRoof.gdshader` (`CityGrain` plus the lean). `BuildingField`:
+
+- gives both materials every building's height, style and wall tone (one
+  texel per building id), and every frame the centre of the screen, the
+  player's position and the bodies the player sees. Roofs and walls open a
+  round hole over the player (`player_hole_radius`) and over each of those
+  bodies (`body_hole_radius`), so a wall that leans across a street hides
+  none of them;
+- sets `hold_time` (4 s): the player's view (`Player._update_view`) keeps
+  showing a body for that long after the last view check that saw it,
+  whatever hides it since (a wall, a building, the light cone turning
+  away), and the hole stays open over it. One check that sees a body is
+  enough. Without this a mecha walking along a wall or crossing a gap
+  between two houses blinks in and out as its centre crosses the
+  footprints. Smoke is the exception: a body in or behind smoke, or any
+  body while the player is in smoke, fades at once.
+
+A wall fades with its roof when the player goes in. A wall seen from
+behind (through a hole in a damaged roof) is a plain dark inside wall.
+`render_preview.py` leans the buildings as the game does, with plain walls
+(no windows).
+
+**In the editor.** `BuildingField` and `TallsLean` don't run there, so
+the shaders work on their own (`ViewLean.gdshaderinc`): until a script
+turns `view_lean` off, they take the centre of the lean from the view
+itself, so buildings and talls lean away from the centre of the editor's
+2D view. The eye is 150 m up while the view is no wider than the game's
+screen (`view_ref`, 3840 px) and rises in proportion as you zoom out, so
+the whole map seen at once leans no more at its edges than the game's
+screen does. Heights come from `assets/maps/<map>/building_info.res`, a
+texture `build_meshes.gd` saves from the footprints
+(`BuildingFootprints.info_image`: height, wall style, wall tone and a
+random value per building) and the generated scene's roof and wall
+materials refer to. In the game `BuildingField` makes the same texture
+from the footprints. The editor shows no holes and no fading.
 
 ## 7. Districts
 
@@ -1522,6 +1637,43 @@ counted with the others). `chosen` lists every place chosen over the whole
 map (kind and centre in metres), also in a window run, so a window can be
 aimed at one; `places` lists the ones built.
 
+### 9.11 Street furniture (streets.py)
+
+The last site module. It builds only on ground no other module claimed, on
+the strip between a road's concrete and the buildings, 0.45 m in from the
+block edge. What a place gets is fixed by a number worked out from its
+position, so a window run makes what a full run makes there.
+
+Drawn into the meshes as talls (they lean; none of them gives light):
+
+- **Street lights.** A post, an arm out over the road and a lamp head: 9.5 m
+  high every 34 m along main roads (`trunk`, `secondary`, `tertiary`), 6.5 m
+  high at three quarters of the spots every 46 m along side streets. Where
+  the damage map makes a ruin of the place (gutted or worse) the light is a
+  stump or lies on the ground.
+- **Traffic signals.** A mast with an arm over the road and two signal
+  heads, at 70% of the block corners where two main roads meet.
+- **Bus stops.** Along main roads, at least 320 m apart: a shelter (two
+  posts, a back panel, a roof) where 2 m of ground behind the kerb is free,
+  else only the sign pole. Both get a bench and a litter bin.
+
+Placed as `clutter` props (sprites, no body), after the generic props so
+that nothing placed before them moves, and only where there is room:
+
+| Sprite | Where | Spacing | Share of the spots |
+|---|---|---|---|
+| `junction` (junction box) | All streets | 38 m | 16% |
+| `bin` (litter bin) | All streets | 27 m | 14% |
+| `bench` | Main roads | 41 m | 12% |
+| `planter` | Main roads | 23 m | 10% |
+| `hydrant` | All streets | 63 m | 22% |
+| `dumpster` | Side streets | 33 m | 14% |
+
+In a market district the shares are doubled. The tables are at the top of
+`streets.py` (`KERB_CLUTTER`, `LIGHT_*`, `SIGNAL_*`, `BUS_STOP_*`). The
+stats (`districts.streets`, `districts.street_clutter` in `stats.json`)
+count what was made. On Helwan: 13,210 street lights (1,829 of them down), 30 traffic signals, 20 bus shelters and 54 bus stop poles, and 9,329 kerb props.
+
 ## 10. Salvage sources
 
 The generator writes every salvage source to
@@ -1597,6 +1749,11 @@ These suites test sections 4, 5 and 6:
 - `MapTallsTest`: the talls height channel, the lean rule, the Talls
   node's material, and the ghosts both the talls and the overheads fade
   over.
+- `BuildingHeightsTest`: the wall mesh channels, heights and styles in the
+  footprints, the roof and wall materials (heights, the screen's centre,
+  the holes), the hold near buildings, and the built Helwan map (heights
+  for standing buildings only, roofs in height order, walls, the scene's
+  walls layer).
 - `MapLandmarksTest`: named places, their look-ups and the HUD notice.
 - `MapKindsTest`: new prop and salvage kinds work by name.
 
@@ -1634,6 +1791,9 @@ godot --headless res://game/test/RunAllTests.tscn -- --suite=MapWalls,MapVehicle
 | `plant.py` | Process plants: the pipe network, the nodes, overhead racks, pipe bridges and the two passability checks (section 9.1a). |
 | `pipes.py` | How pipes, racks and pipe bridges are shaped and drawn. |
 | `district_life.py` | Small things for the residential, market and farmland districts (section 9.5). |
+| `streets.py` | Street furniture: street lights, traffic signals, bus stops and kerb clutter (section 9.11). |
+| `heights.py` | Every building's height and wall style (section 6.6). |
+| `audit_heights.py` | Checks a run's heights, wall meshes and roof draw order (section 6.6). |
 | `landmarks.py`, `lm_garden.py`, `lm_observatory.py`, `lm_hospital.py`, `lm_university.py`, `lm_court.py`, `lm_cement.py` | Named set pieces at real places (section 9.6). |
 | `lmkit.py` | Drawing helpers for the landmarks: ponds, bridges, statues, lanterns, walls and gates, East-Asian roofs, domes, minaret, mast. |
 | `civic.py`, `cemetery.py`, `worship.py`, `grounds.py`, `civickit.py` | Civic places: cemeteries, mosques, church compounds, schools and sports grounds (section 9.8). |
@@ -1644,7 +1804,7 @@ godot --headless res://game/test/RunAllTests.tscn -- --suite=MapWalls,MapVehicle
 | `sites.py`, `sitekit.py`, `sitelots.py` | Service sites (section 9.10): the module and gas stations; the site templates (lot finders and shapers, apron and islands, bays, vehicles, the sites' building kinds); garages, dealerships, truck yards, car parks, bus depots and parking. |
 | `buildings.py` | The building record, the building kinds, and drawing every building by kind and ruin state. |
 | `ruins.py` | Ruin states (section 8). |
-| `style.py` | The mesh layers, roofs and roof kit, pitched roofs and interiors; writes the mesh files. |
+| `style.py` | The mesh layers, roofs and roof kit, pitched roofs and interiors; writes the mesh files, the walls and the roof draw order among them. |
 | `solar.py` | Solar installations (section 10.1). |
 | `equipment.py` | Ground equipment that shows a salvage source. |
 | `salvage.py`, `obstacles.py` | Collect and write the salvage sources and the obstacles. |
@@ -1656,11 +1816,11 @@ godot --headless res://game/test/RunAllTests.tscn -- --suite=MapWalls,MapVehicle
 | `prep_sprites.py` | Prepares the prop sprites and writes `sprite_catalogue.json`. |
 | `make_placeholders.py` | Draws the placeholder sprites for the new vehicles, the stalls, the huts and the clutter. |
 | `render_preview.py`, `review_boards.py` | Preview renders (section 2.3a). |
-| `build_meshes.gd` | Converts the work files to Godot resources. |
+| `build_meshes.gd` | Converts the work files to Godot resources, and saves the buildings' info texture for the editor. |
 
 Work files (in the work dir): `<sublayer>_<row>_<col>.bin` and
 `manifest.json` (meshes), `footprints.bin` (outlines, ruin states,
-districts), `districts.bin`, `obstacles.bin`, `props.json`, `salvage.json`,
+districts, heights, wall styles), `districts.bin`, `obstacles.bin`, `props.json`, `salvage.json`,
 `landmarks.json` (named places, section 6.5), `stats.json`,
 `city_cache.pkl`.
 
@@ -1713,7 +1873,7 @@ so the fits were found by hand.
 | Setting | Meaning | Hub |
 |---|---|---|
 | `highway_as` | Reads one OSM highway class as another, for classes the generator has no width for | motorway as trunk, primary and unclassified as secondary |
-| `modules` | The district and site modules that run (all of them if the setting is not there) | `infra` only |
+| `modules` | The district and site modules that run (all of them if the setting is not there) | `infra` and `streets` |
 | `district` | Makes the whole map one district | industrial |
 | `ruins` | `false` keeps every building intact | false |
 | `salvage` | `false` writes no salvage sources | false |

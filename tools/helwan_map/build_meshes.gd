@@ -11,11 +11,19 @@ extends SceneTree
 # work_dir/manifest.json lists the mesh names. Each name.bin (style.py's
 # format, read by game/map/MapMeshFile.gd) becomes name.res (ArrayMesh):
 # roofs carry the building id in UV.x and the stripe coordinate in UV.y,
-# talls their height in metres in UV.x, where the shaders read them.
+# talls their height in metres in UV.x, walls the building id and the bay
+# coordinate in UV and the face's shade, bay width and direction in COLOR,
+# where the shaders read them. A chunk mesh in the map's folder that the
+# manifest no longer lists (<sublayer>_<row>_<col>.res of an earlier run) is
+# deleted.
 #
 # footprints.bin -> footprints.res (BuildingFootprints): int32 building count
 # n, then per building int32 point count and float32 x,y per point; then
-# (version 2) n uint8 ruin states and n uint8 district codes.
+# (version 2) n uint8 ruin states and n uint8 district codes; then (version
+# 3) n float32 heights in metres and n uint8 wall styles. The footprints'
+# info_image() is saved beside them as building_info.res (an ImageTexture):
+# the generated scene's roof and wall materials read every building's
+# height from it, so the buildings stand in the editor.
 #
 # districts.bin -> districts.res (MapDistricts): int32 width, int32 height,
 # float32 origin x, origin y, cell size (px), then width x height uint8
@@ -67,8 +75,10 @@ func _init() -> void:
 			continue
 		total += mesh.get_meta("triangles", 0)
 		_save(mesh, "%s/%s.res" % [OUT_DIR, mesh_name])
+	var stale := _remove_stale(names)
 	var fp := _load_footprints(src + "/footprints.bin")
 	_save(fp, OUT_DIR + "/footprints.res")
+	_save(ImageTexture.create_from_image(fp.info_image()), OUT_DIR + "/building_info.res")
 	var props := _load_props(src + "/props.json")
 	_save(props, OUT_DIR + "/props.res")
 	var districts := _load_districts(src + "/districts.bin")
@@ -79,11 +89,31 @@ func _init() -> void:
 	_save(salvage, OUT_DIR + "/salvage.res")
 	var landmarks := _load_landmarks(src + "/landmarks.json")
 	_save(landmarks, OUT_DIR + "/landmarks.res")
+	var standing := 0
+	for h in fp.height:
+		standing += int(h > 0.0)
 	print("built ", names.size(), " meshes, triangles: ", total, ", buildings: ", fp.count(),
+		" (", standing, " with a height)",
 		", prop spawns: ", props.count(), ", district cells: ", districts.codes.size(),
 		", obstacles: ", obstacles.count(), ", salvage sources: ", salvage.count(),
-		", landmarks: ", landmarks.count())
+		", landmarks: ", landmarks.count(), ", stale chunk meshes removed: ", stale)
 	quit()
+
+
+# Deletes the chunk meshes in OUT_DIR that are not in `names`. Returns how
+# many.
+func _remove_stale(names: Array) -> int:
+	var chunk_name := RegEx.create_from_string("^[a-z]+_[0-9]+_[0-9]+$")
+	var removed := 0
+	for file in DirAccess.get_files_at(OUT_DIR):
+		if not file.ends_with(".res"):
+			continue
+		var base := file.trim_suffix(".res")
+		if chunk_name.search(base) == null or names.has(base):
+			continue
+		if DirAccess.remove_absolute(ProjectSettings.globalize_path(OUT_DIR + "/" + file)) == OK:
+			removed += 1
+	return removed
 
 
 func _save(res: Resource, path: String) -> void:
@@ -108,6 +138,9 @@ func _load_footprints(path: String) -> Resource:
 	if f.get_length() - f.get_position() >= n * 2:
 		fp.state = f.get_buffer(n)
 		fp.district = f.get_buffer(n)
+	if f.get_length() - f.get_position() >= n * 5:
+		fp.height = f.get_buffer(n * 4).to_float32_array()
+		fp.style = f.get_buffer(n)
 	return fp
 
 

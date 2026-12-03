@@ -14,7 +14,12 @@ extends TestSuite
 # marker follows it live and fades as a ghost once lost; one as hot as its IR
 # identification is seen through the wall, as a lit one is; not from inside
 # another building, and not with the head gone. An Entity's body_temp counts
-# the same way, and the stats panel lists both stats.
+# the same way, and the stats panel lists both stats. The hold: on a map
+# whose buildings stand, a mecha the player saw stays shown for the field's
+# hold_time after it steps into a building, behind one or out of the light,
+# even if it was in view for a single check; one that smoke hides, or any
+# while the player stands in smoke, is let go at once; and with flat
+# buildings nothing is held.
 #
 # The player is held still (no physics) and faces a set way, and its view is
 # stepped by hand, so what is in the cone is the same every run.
@@ -22,6 +27,7 @@ extends TestSuite
 const MECHA := preload("res://game/mecha/Mecha.tscn")
 const PLAYER := preload("res://game/mecha/player/Player.tscn")
 const STALKER := preload("res://game/entities/Stalker.tscn")
+const CLOUD := preload("res://game/weapons/SmokeCloud.tscn")
 
 # A generated building spanning x 0..400, y 0..400; a hand-made one spanning
 # x 2000..2400, y 0..400.
@@ -55,6 +61,9 @@ func run_tests() -> void:
 	await case("IR: not into another building, not without a head", _test_ir_limits)
 	await case("IR: an Entity's body temperature counts the same", _test_ir_entity)
 	await case("a Fisher with its harpoon in the player is always shown", _test_tethered_fisher)
+	await case("a mecha a building hides stays shown for the hold", _test_hold)
+	await case("smoke ends the hold at once", _test_hold_smoke)
+	await case("a glimpse is enough for the hold; flat buildings hold nothing", _test_hold_glimpse)
 
 
 func before_each() -> void:
@@ -111,6 +120,136 @@ func _look(pos: Vector2, facing: Vector2) -> void:
 
 func _hidden(body) -> bool:
 	return _player.is_hidden_from_view(body) and body.modulate.a < 0.05
+
+
+# Swaps the field for one whose building stands (it has a height and a roof
+# material), which holds a seen body for `hold` s.
+func _stand_buildings(hold: float) -> void:
+	var footprints := _field.footprints
+	_field.free()
+	footprints.height = PackedFloat32Array([12.0])
+	footprints.style = PackedByteArray([BuildingFootprints.WINDOWS])
+	_field = BuildingField.new()
+	_field.footprints = footprints
+	_field.roof_material = ShaderMaterial.new()
+	_field.roof_material.shader = preload("res://assets/shaders/BuildingRoof.gdshader")
+	_field.hold_time = hold
+	_arena.add_child(_field)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+
+
+# Moves `body` and runs one view check on where it now is.
+func _step_to(body: Node2D, pos: Vector2) -> void:
+	body.global_position = pos
+	await get_tree().physics_frame
+	_player._update_view(_player.VIEW_CHECK_TIME)
+
+
+# How many view checks `body` stays held for, up to `limit`.
+func _held_checks(body: Node2D, limit: int) -> int:
+	var checks := 0
+	while _player.is_held_in_view(body) and checks < limit:
+		_player._update_view(_player.VIEW_CHECK_TIME)
+		checks += 1
+	return checks
+
+
+func _test_hold() -> void:
+	await _stand_buildings(1.0)
+	check(_field.has_heights(), "the building stands")
+	var at := Vector2(-200, 200)
+	var open := Vector2(-100, 500)
+	var mecha := _mecha(open)
+	await _look(at, Vector2.RIGHT)
+	check(_shown(mecha) and not _player.is_held_in_view(mecha), "a mecha in the open close by is seen, not held")
+	await _step_to(mecha, Vector2(200, 200))
+	check(_player.is_held_in_view(mecha), "it steps into the building: held")
+	check(_shown(mecha), "and still shown")
+	var checks := _held_checks(mecha, 100)
+	check(absf(checks * _player.VIEW_CHECK_TIME - 1.0) <= _player.VIEW_CHECK_TIME + 0.001,
+			"the hold lasts hold_time (%.1f s of 1.0)" % (checks * _player.VIEW_CHECK_TIME))
+	for i in 4:
+		_player._update_view(_player.VIEW_CHECK_TIME)
+	check(_hidden(mecha), "then it is hidden")
+	await _step_to(mecha, open)
+	await _step_to(mecha, Vector2(200, 500))
+	check(_player.global_position.distance_to(mecha.global_position) > _player.VIEW_PERIPHERAL, "round the corner it is past the 20 m too")
+	check(_player.is_held_in_view(mecha), "seen again, then round the building's corner with the wall between: held")
+	await _step_to(mecha, open)
+	check(not _player.is_held_in_view(mecha) and not _player.is_hidden_from_view(mecha), "back in the open it is simply seen")
+	await _step_to(mecha, Vector2(-200, 900))
+	check(_player.is_held_in_view(mecha) and _shown(mecha), "out of the 20 m in the open dark, with no building in the way: held too")
+	await _step_to(mecha, open)
+	await _step_to(mecha, Vector2(200, 200))
+	check(_player.is_held_in_view(mecha), "held in the building again")
+	_player.lock_controls()
+	_player._update_view(_player.VIEW_CHECK_TIME)
+	check(not _player.is_held_in_view(mecha) and not _player.is_hidden_from_view(mecha), "controls locked: everything is shown, nothing held")
+	_player.unlock_controls()
+
+
+# A thick smoke cloud at `pos`.
+func _cloud(pos: Vector2) -> Node2D:
+	var cloud: Node2D = CLOUD.instantiate()
+	cloud.position = pos
+	_arena.add_child(cloud)
+	await wait_until(func(): return cloud.is_thick(), 3.0)
+	return cloud
+
+
+func _test_hold_smoke() -> void:
+	await _stand_buildings(4.0)
+	var at := Vector2(-200, 200)
+	var open := Vector2(-100, 500)
+	var far := Vector2(-200, 3000)
+	var mecha := _mecha(open)
+	var other := _mecha(Vector2(-400, 400))
+	await _look(at, Vector2.RIGHT)
+	check(_shown(mecha) and _shown(other), "two mechas in the open close by are seen")
+	var cloud := await _cloud(far)
+	await _step_to(mecha, far)
+	check(_player.is_hidden_from_view(mecha) and not _player.is_held_in_view(mecha), "one goes into smoke: let go at once")
+	check(not _player.is_hidden_from_view(other), "the other is still seen")
+	await _step_to(mecha, open)
+	check(not _player.is_hidden_from_view(mecha), "out of the smoke and close by it is seen again")
+	await _step_to(mecha, far + Vector2(0, 1500))
+	check(_player.is_hidden_from_view(mecha) and not _player.is_held_in_view(mecha), "behind the smoke: let go at once")
+	await _step_to(mecha, open)
+	await _step_to(other, Vector2(200, 200))
+	check(_player.is_held_in_view(other), "the other steps into the building: held")
+	cloud.position = at
+	await get_tree().physics_frame
+	check(MapSenses.in_smoke(at), "the smoke is on the player now")
+	_player._update_view(_player.VIEW_CHECK_TIME)
+	check(not _player.is_held_in_view(other) and _player.is_hidden_from_view(other), "the player in smoke: the held one is let go")
+	check(_player.is_hidden_from_view(mecha) and not _player.is_held_in_view(mecha), "and so is the one that was in plain view")
+
+
+func _test_hold_glimpse() -> void:
+	var at := Vector2(-200, 200)
+	var open := Vector2(-100, 500)
+	var mecha := _mecha(Vector2(200, 200))
+	await _look(at, Vector2.RIGHT)
+	check(_hidden(mecha), "a mecha in the building is hidden")
+	await _step_to(mecha, open)
+	await _step_to(mecha, Vector2(200, 200))
+	check(not _player.is_held_in_view(mecha), "flat buildings: out for one check and back in, it is not held")
+	for i in 4:
+		_player._update_view(_player.VIEW_CHECK_TIME)
+	check(_hidden(mecha), "and fades out again")
+	await _stand_buildings(2.0)
+	_player._update_view(_player.VIEW_CHECK_TIME)
+	check(_hidden(mecha), "standing buildings: in the building it is still hidden")
+	await _step_to(mecha, open)
+	check(mecha.modulate.a < 0.95, "out for one check it has only begun to fade in (%.2f)" % mecha.modulate.a)
+	await _step_to(mecha, Vector2(200, 200))
+	check(_player.is_held_in_view(mecha), "back in the building after that one check: held")
+	for i in 4:
+		_player._update_view(_player.VIEW_CHECK_TIME)
+	check(_shown(mecha), "and it fades all the way in")
+	var checks := _held_checks(mecha, 100)
+	check(checks >= 14, "and stays for the rest of the hold (%d more checks)" % checks)
 
 
 func _shown(body) -> bool:

@@ -209,6 +209,46 @@
    "width_m": 0.87,
    "height_m": 0.8,
    "ruin": false
+  },
+  {
+   "file": "clutter_junction.png",
+   "span": 0.911,
+   "length_m": 1.2,
+   "width_m": 0.53,
+   "height_m": 1.4,
+   "ruin": false
+  },
+  {
+   "file": "clutter_bin.png",
+   "span": 0.828,
+   "length_m": 0.66,
+   "width_m": 0.69,
+   "height_m": 0.9,
+   "ruin": false
+  },
+  {
+   "file": "clutter_dumpster.png",
+   "span": 0.953,
+   "length_m": 1.8,
+   "width_m": 1.12,
+   "height_m": 1.3,
+   "ruin": false
+  },
+  {
+   "file": "clutter_bench.png",
+   "span": 0.938,
+   "length_m": 1.8,
+   "width_m": 0.6,
+   "height_m": 0.8,
+   "ruin": false
+  },
+  {
+   "file": "clutter_planter.png",
+   "span": 0.938,
+   "length_m": 1.3,
+   "width_m": 1.3,
+   "height_m": 0.7,
+   "ruin": false
   }
  ],
  "hut": [

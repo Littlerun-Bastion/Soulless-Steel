@@ -86,7 +86,8 @@ HUTS = {"guard": 2.6, "cabin": 6.0, "shed": 4.0, "shelter": 3.2, "kiosk": 2.5, "
 CLUTTER = {"drums": 1.24, "pallets": 1.2, "reel": 1.84, "cylinders": 2.0, "cabinet": 1.3, "hydrant": 0.8,
            "sleepers": 2.9, "skid": 2.4, "rubbish": 2.0, "tyres": 1.6, "crates": 1.6, "sacks": 1.4, "tarp": 2.5,
            "washing": 3.0, "genset": 1.6, "haystack": 2.2, "cart": 2.8, "jerrycans": 1.2, "sandbags": 2.6,
-           "fuel_pump": 0.9, "air_post": 0.6, "tyre_stack": 1.8, "engine": 1.3}
+           "fuel_pump": 0.9, "air_post": 0.6, "tyre_stack": 1.8, "engine": 1.3,
+           "junction": 1.2, "bin": 0.66, "dumpster": 1.8, "bench": 1.8, "planter": 1.3}
 # name: height (m) above the ground, for the light shadow the game draws
 # (PropSpriteLayer.shadow_heights). A ruined hut is HUT_RUIN_HEIGHT of its
 # hut's height; a broken stall casts none. Placeholders.
@@ -102,6 +103,7 @@ HEIGHTS = {
     "sleepers": 0.5, "skid": 1.0, "rubbish": 0.6, "tyres": 0.8, "crates": 1.0, "sacks": 0.6, "tarp": 0.8,
     "washing": 1.8, "genset": 1.3, "haystack": 1.8, "cart": 1.0, "jerrycans": 0.5, "sandbags": 0.8,
     "fuel_pump": 1.9, "air_post": 1.2, "tyre_stack": 0.9, "engine": 0.8,
+    "junction": 1.4, "bin": 0.9, "dumpster": 1.3, "bench": 0.8, "planter": 0.7,
 }
 HUT_RUIN_HEIGHT = 0.5
 FOLIAGE_SIZE = {"tree": 512, "bush": 256}

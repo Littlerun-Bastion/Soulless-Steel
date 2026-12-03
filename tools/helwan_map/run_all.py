@@ -56,6 +56,7 @@ import farmland
 import gen_city as gc
 import gen_ground as gg
 import gen_scene as gs
+import heights
 import industrial
 import infra
 import landmarks
@@ -69,6 +70,7 @@ import props
 import ruins
 import salvage
 import sites
+import streets
 import style
 from features import compute
 from frame import CONFIG, INPUTS, NAME
@@ -216,7 +218,7 @@ def main(project, work, window=None, reuse=False, city=None):
     # their priority. Their props are set pieces (props.SetPiece).
     site.props.set_piece = True
     for name, module in (("landmarks", landmarks), ("infra", infra), ("civic", civic), ("fabric", fabric),
-                         ("sites", sites)):
+                         ("sites", sites), ("streets", streets)):
         if enabled is not None and name not in enabled:
             continue
         site.stats[name] = module.build(site)
@@ -231,6 +233,9 @@ def main(project, work, window=None, reuse=False, city=None):
     # A map with "ruins": false in map.json keeps every building intact.
     if CONFIG.get("ruins", True):
         ruins.assign_states(site.buildings)
+    # A map with "heights": false in map.json keeps every building flat.
+    if CONFIG.get("heights", True):
+        site.stats["heights"] = heights.assign(site.buildings)
 
     layers = bl.build_layers(water, roads, site.buildings, site.drawers, site.salvage)
     manifest, tris = layers.write(work)
@@ -270,11 +275,13 @@ def main(project, work, window=None, reuse=False, city=None):
             print("kept", master_path)
         clock.lap("images and scenes")
 
+    def small_things(P, S, rd, jn, rng):
+        site.stats["district_life"] = district_life.place(P, S, D, rd, jn, rng)
+        site.stats["street_clutter"] = streets.place_props(site, P)
+
     P = props.build(footprints, roads, water, gc.viaduct_clearance(viaducts), [g for g, _ in tidy], f, zone,
                     keep_out, extra_solid=site.solid_extra + [site.obstacles.union()], P=site.props,
-                    salvage=site.salvage,
-                    life=lambda P, S, rd, jn, rng: site.stats.__setitem__(
-                        "district_life", district_life.place(P, S, D, rd, jn, rng)))
+                    salvage=site.salvage, life=small_things)
     P.write(os.path.join(work, "props.json"))
     with open(os.path.join(work, "landmarks.json"), "w", encoding="utf-8") as fh:
         json.dump({"items": [{**lm, "x": lm["x"] * gc.PX_PER_M, "y": lm["y"] * gc.PX_PER_M,

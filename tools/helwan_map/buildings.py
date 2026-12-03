@@ -1,8 +1,9 @@
 """Every generated building, and how it is drawn.
 
-A Building is one footprint (map-frame metres) with a kind, a district and a
-ruin state. Its id is its place in the list given to build_layers, which is
-also its id in footprints.bin and on its roof vertices.
+A Building is one footprint (map-frame metres) with a kind, a district, a
+ruin state, a height and a wall style (heights.py). Its id is its place in
+the list given to build_layers, which is also its id in footprints.bin and
+on its roof and wall vertices.
 
 Kinds and how each is drawn live in KINDS: name -> (roof function, large
 interior, halo width in metres). The district modules (industrial.py,
@@ -95,7 +96,7 @@ def resolve_overlaps(buildings):
 
 
 class Building:
-    __slots__ = ("poly", "mv", "kind", "district", "state", "opts", "id")
+    __slots__ = ("poly", "mv", "kind", "district", "state", "opts", "id", "height", "wall")
 
     def __init__(self, poly, mv, kind, district=0, state=INTACT, **opts):
         self.poly = poly
@@ -105,6 +106,10 @@ class Building:
         self.state = state
         self.opts = opts
         self.id = -1
+        # Metres to the top of the roof and the wall style, set by
+        # heights.assign; 0 is a building drawn flat on the ground.
+        self.height = 0.0
+        self.wall = 0
 
 
 def solar_hook(L, fn, rng):
@@ -246,7 +251,7 @@ def build_layers(water, roads, buildings, drawers=(), salvage=None, seed=11):
     for draw in drawers:
         draw(L)
     for b in buildings:
-        b.id = L.add_building(b.poly, b.state, b.district)
+        b.id = L.add_building(b.poly, b.state, b.district, b.height, b.wall)
         rng = block_rng(seed, b.poly)
         entry = KINDS[b.kind]
         roof_fn, big, halo = entry[:3]

@@ -5,9 +5,10 @@ detail; a soft dark halo round every building; light concrete roads that
 darken towards their edges, with a thin edge line; rail as a dark bed with
 sleepers and two rails.
 
-Geometry goes into seven sublayers. Each sublayer is one mesh per chunk, and
-the scene draws all chunks of one sublayer before the next, so nothing in a
-later sublayer is ever hidden by an earlier one from a neighbouring chunk:
+Geometry goes into seven sublayers, and the buildings' walls make an eighth
+(see below). Each sublayer is one mesh per chunk, and the scene draws all
+chunks of one sublayer before the next, so nothing in a later sublayer is
+ever hidden by an earlier one from a neighbouring chunk:
 
   ground       water and concrete fills (clipped to the chunk)
   groundlines  concrete edge shadow, edge lines, road markings, rail, field
@@ -16,6 +17,8 @@ later sublayer is ever hidden by an earlier one from a neighbouring chunk:
   interiors    floors and walls, seen when a roof fades out; also ground
                objects that must draw over the halos (pipes, tank bunds,
                process skids, pool rims)
+  walls        one quad per footprint edge of every building with a height,
+               made by Layers.write; drawn under the roofs
   roofs        buildings and their roof detail (whole building per chunk)
   overheads    pipe bridges over roads and strut frames, drawn above mechas
   talls        things that stand well above the roofs (crane masts and jibs,
@@ -25,6 +28,26 @@ later sublayer is ever hidden by an earlier one from a neighbouring chunk:
                things lean as they would in a real top-down view
 
 The viaduct is not drawn here: the scene places it as an OverheadPath node.
+
+Buildings stand up in the game: a roof is drawn at its building's height
+(heights.py), shifted away from the centre of the screen as the talls are,
+and a wall shows between the footprint and the roof. A 2D mesh has no depth
+test, so the order of drawing does its work: all walls, then all roofs,
+chunk by chunk in row then column order, and within a chunk the roof
+triangles of a lower building before those of a higher one. A leaning roof
+can reach over a lower neighbour (by up to LEAN_VIEW_M times the difference
+of their leans, lean_of), so a building with such a neighbour in a later
+chunk is written to that chunk (Layers.roof_chunks).
+
+What stands on a roof (the roof kit's annexes, stair heads, tanks, fan
+units, dishes, shacks) has a height of its own above the roof: its vertices
+carry a rise in metres, which the game adds to the building's height, so
+the item stands on the roof and leans a little more than it. Such an item
+is drawn as a solid (Batch.block: a quad per side from the roof up, then
+the top) or with Roof.raised round its fills. Within a building the
+triangles are ordered by rise as well, so a raised top is drawn after the
+roof round it. Talls on a roof (the pigeon tower) add the building's
+height (Roof.base) to their own.
 
 A building's ruin state (see ruins.py) changes only its roofs, interiors,
 ground and groundlines geometry. While a ruined roof is drawn, roof_cut
@@ -39,21 +62,34 @@ onto a road or a neighbour, and draw_interior within its footprint.
 
 Output per chunk and sublayer is a small binary file:
   int32 vertex count, int32 index count, int32 channel flag (0 none, 1 roof
-  channels follow, 2 a height channel follows), float32 x,y per vertex
-  (world px), uint8 grey,alpha per vertex, then, for roofs, float32 building
-  id per vertex (-1 for none) and float32 stripe coordinate per vertex (0 for
-  none), or, for talls, float32 height per vertex (metres above the ground),
-  then uint32 vertex indices.
+  channels follow, 2 a height channel follows, 3 wall channels follow),
+  float32 x,y per vertex (world px), uint8 grey,alpha per vertex, then, for
+  roofs, float32 building id per vertex (-1 for none) and a second float32
+  per vertex (the stripe coordinate on a pitched roof face, STRIPE_BASE and
+  up; elsewhere minus the vertex's rise above the roof in metres, 0 on the
+  roof itself), or, for talls, float32 height per vertex (metres above the
+  ground), or, for walls, the channels below, then uint32 vertex indices.
+A wall quad has four vertices, two at each end of its footprint edge; the
+game lifts the top two by the building's height. Its grey is the face's
+shade from the direction it looks (ROOF_LIGHT), and its channels are:
+  float32 building id
+  float32 bay coordinate: 0 at the edge's start to the edge's bay count at
+          its end (a bay is one window, shop front or door wide: WALL_BAY_M
+          by wall style), plus WALL_TOP_FLAG on a top vertex
+  uint8   bay width in metres / WALL_BAY_SCALE (255 is 1)
+  uint8   the direction the face looks: its outward normal's angle as a
+          share of a full turn (255 is 1)
 Every three indices make one triangle, in drawing order. manifest.json maps
 each mesh name to its bounds in world px ([x, y, width, height]). Roof geometry carries the id of its
 building, so the roof shader can fade single buildings out. Pitched roof
 faces carry a stripe coordinate, STRIPE_BASE plus the distance across the
 tile courses in courses; the shader draws one line per course.
 
-footprints.bin (version 2) lists every building's outline in id order:
+footprints.bin (version 3) lists every building's outline in id order:
   int32 building count n, then per building int32 point count and float32
   x,y per point (world px); then n uint8 ruin states (0 intact, 1 damaged,
-  2 gutted, 3 collapsed) and n uint8 district codes (districts.py).
+  2 gutted, 3 collapsed) and n uint8 district codes (districts.py); then n
+  float32 heights in metres and n uint8 wall styles (heights.py).
 Every drawn building has a footprint, collapsed ones included.
 """
 import json
@@ -72,6 +108,21 @@ from gen_city import CHUNK_M, CHUNKS, FRAME, HALF_M, min_width, rect_fill
 
 PX = 20.0
 SUBLAYERS = ("ground", "groundlines", "halos", "interiors", "roofs", "overheads", "talls")
+
+## The game's lean (TallsLean.gd): a point h metres up is drawn lean_of(h)
+## times its distance from the centre of the screen further out.
+EYE_M = 150.0
+MAX_LEAN_HEIGHT_M = 100.0
+## The furthest from the centre of the screen that the game shows (m).
+LEAN_VIEW_M = 130.0
+
+WALL_TOP_FLAG = 4096.0
+WALL_BAY_SCALE = 16.0
+## Bay width (m) aimed for along a wall, by wall style (heights.STYLE_NAMES).
+WALL_BAY_M = (4.0, 3.0, 3.6, 1.6, 4.5, 5.0, 4.0)
+## A face looking away from the light is this dark, one looking into it 1.
+WALL_SHADE_DARK = 0.62
+WALL_MIN_EDGE_M = 0.05
 
 WATER_V = 0.012
 CONCRETE_V = 0.27
@@ -108,6 +159,8 @@ class Layers:
         self.footprints = []
         self.states = []
         self.districts = []
+        self.heights = []
+        self.walls = []
         # (origin, axis / course length) while drawing a pitched roof face.
         self.stripe = None
         # Clips for the roof of a ruined building (see the module notes).
@@ -122,6 +175,9 @@ class Layers:
         # Height in metres given to talls geometry drawn without its own
         # per-vertex heights.
         self.height = 0.0
+        # Rise above the roof in metres given to roofs geometry drawn
+        # without its own per-vertex rises (see raised).
+        self.rise = 0.0
         # Sublayer -> prepared outline its triangles are cut at (within).
         self.bounds = {}
 
@@ -139,15 +195,20 @@ class Layers:
         elif sub == "roofs" and self.stripe is not None:
             origin, axis = self.stripe
             bucket[4].append((STRIPE_BASE + (pts - origin) @ axis).astype(np.float32))
+        elif sub == "roofs" and heights is not None:
+            bucket[4].append(-np.maximum(np.asarray(heights, np.float32).reshape(-1), 0.0))
         else:
             bucket[4].append(np.zeros(grey.size, np.float32))
 
-    def add_building(self, poly, state=0, district=0):
-        """Registers a footprint and makes it the current building."""
+    def add_building(self, poly, state=0, district=0, height=0.0, wall=0):
+        """Registers a footprint and makes it the current building. height
+        (m) and wall (a heights.py style) say how the game stands it up."""
         self.bid = len(self.footprints)
         self.footprints.append(np.asarray(poly.exterior.coords)[:-1] * PX)
         self.states.append(int(state))
         self.districts.append(int(district))
+        self.heights.append(float(height))
+        self.walls.append(int(wall))
         return self.bid
 
     def set_roof_clip(self, cut=None, keep=None):
@@ -156,6 +217,16 @@ class Layers:
         for g in (self.roof_cut, self.roof_keep):
             if g is not None:
                 shapely.prepare(g)
+
+    @contextmanager
+    def raised(self, rise):
+        """While open, roofs geometry drawn without per-vertex rises stands
+        rise metres above its roof."""
+        keep, self.rise = self.rise, float(rise)
+        try:
+            yield
+        finally:
+            self.rise = keep
 
     @contextmanager
     def within(self, sub, poly, grow=0.02):
@@ -178,9 +249,13 @@ class Layers:
         """tris (n, 3, 2) in metres. chunk None puts each triangle in the chunk
         holding its centre; a chunk key keeps them all together. va and vg
         give alpha and grey per vertex ((n, 3)) instead of a and v. vh gives
-        talls heights per vertex ((n, 3), metres) instead of self.height."""
+        talls heights per vertex ((n, 3), metres) instead of self.height, or
+        roofs rises per vertex (metres above the roof) instead of
+        self.rise."""
         if len(tris) == 0:
             return
+        if sub == "roofs" and vh is None and self.rise > 0.0:
+            vh = np.full(tris.shape[:2], self.rise, np.float32)
         if sub == "roofs" and (self.roof_cut is not None or self.roof_keep is not None):
             cen = tris.mean(1)
             sel = np.ones(len(tris), bool)
@@ -193,6 +268,8 @@ class Layers:
                 va = va[sel]
             if vg is not None:
                 vg = vg[sel]
+            if vh is not None:
+                vh = vh[sel]
             if len(tris) == 0:
                 return
         grey = np.full(tris.shape[:2], v, float) if vg is None else vg
@@ -311,9 +388,120 @@ class Layers:
         va = np.concatenate([np.tile([a0, a0, a1], (len(p), 1)), np.tile([a0, a1, a1], (len(p), 1))])
         self.add_tris(sub, tris, v, chunk=chunk, va=va)
 
+    def roof_chunks(self):
+        """The chunk (row, col) each building's roof and walls are written
+        to, as an (n, 2) array: the chunk of its centre, or a later one (in
+        row then column order, the order the game draws chunks in) when a
+        lower building whose roof it can lean over is written there."""
+        n = len(self.footprints)
+        if n == 0:
+            return np.zeros((0, 2), int)
+        outlines = np.array([Polygon(p / PX) for p in self.footprints], dtype=object)
+        centres = shapely.centroid(outlines)
+        home = chunk_of(np.stack([shapely.get_x(centres), shapely.get_y(centres)], 1))
+        order = home[:, 0] * CHUNKS + home[:, 1]
+        lean = lean_of(np.asarray(self.heights))
+        tall = np.nonzero(lean > 0)[0]
+        if len(tall):
+            tree = shapely.STRtree(outlines)
+            hi, lo = tree.query(outlines[tall], predicate="dwithin", distance=LEAN_VIEW_M * lean[tall])
+            hi = tall[hi]
+            keep = lean[lo] < lean[hi]
+            hi, lo = hi[keep], lo[keep]
+            keep = shapely.distance(outlines[hi], outlines[lo]) <= LEAN_VIEW_M * (lean[hi] - lean[lo])
+            hi, lo = hi[keep], lo[keep]
+            # A building moved to a later chunk can pull a higher neighbour
+            # after it, so repeat until nothing moves.
+            while True:
+                moved = order.copy()
+                np.maximum.at(moved, hi, order[lo])
+                if np.array_equal(moved, order):
+                    break
+                order = moved
+        return np.stack([order // CHUNKS, order % CHUNKS], 1)
+
+    def _regroup_roofs(self, chunks):
+        """Moves every building's roof triangles to its chunk in `chunks`."""
+        target = chunks[:, 0] * CHUNKS + chunks[:, 1] if len(chunks) else np.zeros(1, int)
+        moved = {}
+        for (sub, key), bucket in list(self.parts.items()):
+            if sub != "roofs":
+                continue
+            own = int(key[0]) * CHUNKS + int(key[1])
+            bid = np.concatenate(bucket[3]).astype(int)[::3]
+            want = np.where(bid >= 0, target[np.maximum(bid, 0)], own)
+            if np.all(want == own):
+                continue
+            cols = [np.concatenate(c) for c in bucket]
+            del self.parts[(sub, key)]
+            for w in np.unique(want):
+                sel = np.repeat(want == w, 3)
+                moved.setdefault((int(w) // CHUNKS, int(w) % CHUNKS), []).append([c[sel] for c in cols])
+        for key, parts in moved.items():
+            bucket = self.parts.setdefault(("roofs", key), [[], [], [], [], []])
+            for part in parts:
+                for col, values in zip(bucket, part):
+                    col.append(values)
+
+    def _write_walls(self, out_dir, chunks, manifest):
+        """Writes walls_<row>_<col>.bin (the module notes give the format)
+        for every chunk with a building that has a height, and adds them to
+        the manifest. Returns the triangle count."""
+        by_chunk = {}
+        for i, h in enumerate(self.heights):
+            if h > 0.0:
+                by_chunk.setdefault((int(chunks[i, 0]), int(chunks[i, 1])), []).append(i)
+        total = 0
+        quad = np.array([0, 1, 2, 0, 2, 3], np.uint32)
+        for key, ids in sorted(by_chunk.items()):
+            xy, shade, bid, bay, width, look = [], [], [], [], [], []
+            for i in ids:
+                p = self.footprints[i]
+                q = np.roll(p, -1, 0)
+                d = q - p
+                ln = np.hypot(d[:, 0], d[:, 1]) / PX
+                keep = ln >= WALL_MIN_EDGE_M
+                if not keep.any():
+                    continue
+                turn = 1.0 if float(np.sum(p[:, 0] * q[:, 1] - p[:, 1] * q[:, 0])) > 0.0 else -1.0
+                p, q, d, ln = p[keep], q[keep], d[keep], ln[keep]
+                out = np.stack([d[:, 1], -d[:, 0]], 1) / (ln * PX)[:, None] * turn
+                bays = np.maximum(1.0, np.rint(ln / WALL_BAY_M[self.walls[i]]))
+                e = len(p)
+                xy.append(np.stack([p, q, q, p], 1).reshape(-1, 2))
+                zero = np.zeros(e)
+                bay.append(np.stack([zero, bays, bays + WALL_TOP_FLAG, zero + WALL_TOP_FLAG], 1).reshape(-1))
+                lit = out @ ROOF_LIGHT * 0.5 + 0.5
+                shade.append(np.repeat(WALL_SHADE_DARK + (1.0 - WALL_SHADE_DARK) * lit, 4))
+                width.append(np.repeat(np.clip(ln / bays / WALL_BAY_SCALE, 0.0, 1.0), 4))
+                look.append(np.repeat(np.arctan2(out[:, 1], out[:, 0]) / (2 * np.pi) % 1.0, 4))
+                bid.append(np.full(e * 4, i, np.float32))
+            if not xy:
+                continue
+            xy = np.concatenate(xy).astype(np.float32)
+            as_byte = lambda v: (np.clip(np.concatenate(v), 0, 1) * 255 + 0.5).astype(np.uint8)
+            ga = np.stack([as_byte(shade), np.full(len(xy), 255, np.uint8)], 1)
+            index = (np.arange(len(xy) // 4, dtype=np.uint32)[:, None] * 4 + quad).ravel()
+            name = f"walls_{key[0]}_{key[1]}"
+            with open(os.path.join(out_dir, name + ".bin"), "wb") as fh:
+                fh.write(struct.pack("<iii", len(xy), len(index), 3))
+                fh.write(xy.tobytes())
+                fh.write(ga.tobytes())
+                fh.write(np.concatenate(bid).astype(np.float32).tobytes())
+                fh.write(np.concatenate(bay).astype(np.float32).tobytes())
+                fh.write(np.stack([as_byte(width), as_byte(look)], 1).tobytes())
+                fh.write(index.tobytes())
+            lo, hi = xy.min(0), xy.max(0)
+            manifest[name] = [float(lo[0]), float(lo[1]), float(hi[0] - lo[0]), float(hi[1] - lo[1])]
+            total += len(index) // 3
+        return total
+
     def write(self, out_dir):
         os.makedirs(out_dir, exist_ok=True)
         manifest, total = {}, 0
+        chunks = self.roof_chunks()
+        self._regroup_roofs(chunks)
+        heights = np.asarray(self.heights, np.float32)
         for (sub, key), (t, g, a, ids, stripes) in sorted(self.parts.items()):
             xy = (np.concatenate(t) * PX).astype(np.float32)
             ga = np.stack([np.concatenate(g), np.concatenate(a)], 1)
@@ -334,6 +522,17 @@ class Layers:
             keyv = rows.view(np.dtype((np.void, rows.shape[1]))).ravel()
             _, first, index = np.unique(keyv, return_index=True, return_inverse=True)
             index = index.astype(np.uint32).ravel()
+            if flag == 1 and len(heights):
+                # Lower first: by the building's height plus the triangle's
+                # highest rise above the roof. Triangles on one level keep
+                # their order. A building without a height is flat in the
+                # game, rises and all.
+                tri = index.reshape(-1, 3)
+                tid = rid[first][tri[:, 0]].astype(int)
+                level = np.where(tid >= 0, heights[np.maximum(tid, 0)], 0.0)
+                rise = np.maximum(-rst[first][tri], 0.0).max(1)
+                level = level + np.where(level > 0.0, rise, 0.0)
+                index = tri[np.argsort(level, kind="stable")].ravel()
             with open(os.path.join(out_dir, name + ".bin"), "wb") as fh:
                 fh.write(struct.pack("<iii", len(first), len(index), flag))
                 fh.write(xy[first].tobytes())
@@ -347,6 +546,7 @@ class Layers:
             lo, hi = xy.min(0), xy.max(0)
             manifest[name] = [float(lo[0]), float(lo[1]), float(hi[0] - lo[0]), float(hi[1] - lo[1])]
             total += len(index) // 3
+        total += self._write_walls(out_dir, chunks, manifest)
         with open(os.path.join(out_dir, "footprints.bin"), "wb") as fh:
             fh.write(struct.pack("<i", len(self.footprints)))
             for pts in self.footprints:
@@ -354,9 +554,18 @@ class Layers:
                 fh.write(pts.astype(np.float32).tobytes())
             fh.write(np.asarray(self.states, np.uint8).tobytes())
             fh.write(np.asarray(self.districts, np.uint8).tobytes())
+            fh.write(heights.tobytes())
+            fh.write(np.asarray(self.walls, np.uint8).tobytes())
         with open(os.path.join(out_dir, "manifest.json"), "w", encoding="utf-8") as fh:
             json.dump(manifest, fh)
         return manifest, total
+
+
+def lean_of(height_m):
+    """How far a point height_m up is drawn from where it stands, as a share
+    of its distance from the centre of the screen."""
+    h = np.clip(height_m, 0.0, MAX_LEAN_HEIGHT_M)
+    return h / (EYE_M - h)
 
 
 def chunk_of(pts):
@@ -561,7 +770,8 @@ class Batch:
     the frame of a Roof or a kit.Frame) and added to a sublayer in one call,
     with no shapely work: quads, thin lines, discs (fans of n sides) and, for
     the talls sublayer, upright posts and prisms. Every vertex has a grey,
-    an alpha and a height in metres (used only by talls)."""
+    an alpha and a height in metres: above the ground in the talls sublayer,
+    above the roof (a rise) in the roofs sublayer, unused in the others."""
 
     def __init__(self, c, ang):
         self.o = np.array([c.x, c.y], float) if hasattr(c, "x") else np.asarray(c, float)
@@ -621,9 +831,9 @@ class Batch:
         self.poly(list(zip(x + np.cos(ang) * r, y + np.sin(ang) * r)), v, a, h)
 
     def post(self, x, y, w, h0, h1, v, a=1.0):
-        """A thin upright in the talls sublayer: two crossed quads standing
-        from h0 to h1, so it shows as a strip whichever way the game's height
-        shift leans it."""
+        """A thin upright (talls, or roofs with rises): two crossed quads
+        standing from h0 to h1, so it shows as a strip whichever way the
+        game's height shift leans it."""
         r = w / 2
         hh = (h0, h0, h1, h1)
         self.quad([(x - r, y), (x + r, y), (x + r, y), (x - r, y)], v, a, hh)
@@ -640,6 +850,41 @@ class Batch:
         if top:
             self.poly(pts, v_top, a, h1)
 
+    def block(self, pts, h, v_side, v_top, lit=None, h0=0.0, top=True):
+        """A solid standing on a roof (the roofs sublayer): a convex outline
+        (local points) from h0 to h metres above the roof, a quad per side,
+        then the top. lit, a unit vector toward the light in the local
+        frame (Roof.lit), shades each side by the way it faces, as the
+        buildings' walls are shaded."""
+        n = len(pts)
+        p = np.asarray(pts, float)
+        turn = 0.0
+        for i in range(n):
+            (x0, y0), (x1, y1) = p[i], p[(i + 1) % n]
+            turn += x0 * y1 - x1 * y0
+        for i in range(n):
+            a, b = p[i], p[(i + 1) % n]
+            v = v_side
+            d = b - a
+            length = float(np.hypot(*d))
+            if length < 1e-6:
+                continue
+            if lit is not None:
+                out = np.array([d[1], -d[0]]) / length * (1.0 if turn > 0 else -1.0)
+                v = v_side * (WALL_SHADE_DARK + (1.0 - WALL_SHADE_DARK) * (float(out @ np.asarray(lit)) * 0.5 + 0.5))
+            self.quad([a, b, b, a], v, 1.0, (h0, h0, h, h))
+        if top:
+            self.poly(pts, v_top, 1.0, h)
+
+    def box(self, x0, y0, x1, y1, h, v_side, v_top, lit=None, h0=0.0, top=True):
+        self.block([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], h, v_side, v_top, lit, h0, top)
+
+    def drum(self, x, y, r, h, v_side, n=8, lit=None, h0=0.0):
+        """The side of an upright cylinder on a roof, from h0 to h; its top
+        is drawn by the caller."""
+        ang = np.linspace(0, 2 * np.pi, n, endpoint=False) + np.pi / n
+        self.block(list(zip(x + np.cos(ang) * r, y + np.sin(ang) * r)), h, v_side, 0.0, lit, h0, top=False)
+
     def count(self):
         return len(self.t)
 
@@ -648,8 +893,10 @@ class Batch:
         how many there were; name counts them in KIT_TRIS."""
         n = len(self.t)
         if n:
-            L.add_tris(sub, np.array(self.t), 0.0, chunk=chunk, va=np.array(self.a), vg=np.array(self.g),
-                       vh=np.array(self.h, np.float32) if sub == "talls" else None)
+            vh = np.array(self.h, np.float32)
+            if sub != "talls" and not (sub == "roofs" and vh.any()):
+                vh = None
+            L.add_tris(sub, np.array(self.t), 0.0, chunk=chunk, va=np.array(self.a), vg=np.array(self.g), vh=vh)
             if name:
                 KIT_TRIS[name] = KIT_TRIS.get(name, 0) + n
                 KIT_COUNT[name] = KIT_COUNT.get(name, 0) + 1
@@ -659,8 +906,9 @@ class Batch:
 
 class Roof:
     """A roof being decorated: its chunk, base value, local frame (angle and
-    centre of the long axis), the usable area inside the parapet, and what
-    has been placed on it so far."""
+    centre of the long axis), the usable area inside the parapet, what has
+    been placed on it so far, and its building's height (base, metres: what
+    talls standing on the roof add to their own heights)."""
 
     def __init__(self, L, poly, v, rng):
         self.L, self.v, self.rng = L, v, rng
@@ -680,6 +928,9 @@ class Roof:
         a = np.radians(self.ang)
         self.shade = (float(-ROOF_LIGHT[0] * np.cos(a) - ROOF_LIGHT[1] * np.sin(a)),
                       float(ROOF_LIGHT[0] * np.sin(a) - ROOF_LIGHT[1] * np.cos(a)))
+        # Toward the light, for the sides of what stands on the roof.
+        self.lit = (-self.shade[0], -self.shade[1])
+        self.base = L.heights[L.bid] if 0 <= L.bid < len(L.heights) else 0.0
 
     def batch(self):
         return Batch(self.c, self.ang)
@@ -711,6 +962,25 @@ class Roof:
             self.taken.append(r)
             return x, y, r
         return None
+
+    def raised(self, rise):
+        """While open, what is drawn on the roof stands rise metres above
+        it."""
+        return self.L.raised(rise)
+
+    def between(self, lo, hi, x, y):
+        """A value from lo to hi that depends only on a local spot on this
+        roof: it takes nothing from the roof's random stream, so what is
+        placed afterwards stays where it was."""
+        t = np.sin((self.c.x + x) * 12.9898 + (self.c.y + y) * 78.233) * 43758.5453
+        return lo + (hi - lo) * float(t - np.floor(t))
+
+    def sides(self, x0, y0, x1, y1, h, v, name=None):
+        """The four sides of a box standing h metres high on the local
+        rectangle; its top is drawn by the caller, inside raised(h)."""
+        B = self.batch()
+        B.box(x0, y0, x1, y1, h, v, 0.0, self.lit, top=False)
+        B.flush(self.L, "roofs", self.key, name)
 
     def fill(self, geom, v, a=1.0):
         self.L.fill("roofs", geom, v, a, chunk=self.key)
@@ -747,22 +1017,30 @@ def item_annex(R, scale):
     if not spot:
         return
     x, y, r = spot
+    rise = R.between(2.6, 3.4, x, y)
     R.shade_out(r, 0.9 * scale, 0.55)
-    R.fill(r, min(R.v * 1.3, 0.13))
-    inner = r.buffer(-0.35 * scale, join_style="mitre")
-    R.shade_in(inner, 0.6 * scale, 0.35)
-    R.ring(inner, PARAPET_W * 0.8, PARAPET_V)
-    R.ring(r, OUTLINE_W * 0.7, OUTLINE_V * 0.85)
+    R.sides(x, y, x + max(w, 2.0), y + max(h, 2.0), rise, ITEM_WALL_V)
+    with R.raised(rise):
+        R.fill(r, min(R.v * 1.3, 0.13))
+        inner = r.buffer(-0.35 * scale, join_style="mitre")
+        R.shade_in(inner, 0.6 * scale, 0.35)
+        R.ring(inner, PARAPET_W * 0.8, PARAPET_V)
+        R.ring(r, OUTLINE_W * 0.7, OUTLINE_V * 0.85)
 
 
 def item_stair(R, scale):
-    spot = R.place(R.rng.uniform(2.0, 3.2) * scale, R.rng.uniform(1.8, 2.8) * scale)
+    """A stair head: the small room the stairs come out of."""
+    w, d = R.rng.uniform(2.0, 3.2) * scale, R.rng.uniform(1.8, 2.8) * scale
+    spot = R.place(w, d)
     if not spot:
         return
-    _, _, r = spot
+    x, y, r = spot
+    rise = R.between(2.3, 2.7, x, y)
     R.shade_out(r, 0.6, 0.45)
-    R.fill(r, min(R.v * 1.5, 0.12))
-    R.ring(r, 0.12, OUTLINE_V * 0.8)
+    R.sides(x, y, x + w, y + d, rise, ITEM_WALL_V)
+    with R.raised(rise):
+        R.fill(r, min(R.v * 1.5, 0.12))
+        R.ring(r, 0.12, OUTLINE_V * 0.8)
 
 
 def item_tanks(R, scale):
@@ -786,18 +1064,20 @@ def item_tanks(R, scale):
     sx, sy = R.shade
     for x, y, r in centres:
         n = 12 if r * scale < 2 else 18
+        rise = r * R.between(1.5, 2.1, x, y)
         if scale > 1:
             B.disc(x + sx * 0.3 * scale, y + sy * 0.3 * scale, r * 1.08, 0.0, n, 0.45)
+        B.drum(x, y, r, rise, ITEM_STEEL_V, n, R.lit)
         # A light rim: the tank's disc drawn over a slightly larger light one.
-        B.disc(x, y, r, DETAIL_LINE_V * 0.85, n)
-        B.disc(x, y, r - 0.07 * scale, min(R.v * 1.25, 0.11), n)
+        B.disc(x, y, r, DETAIL_LINE_V * 0.85, n, h=rise)
+        B.disc(x, y, r - 0.07 * scale, min(R.v * 1.25, 0.11), n, h=rise)
         if scale > 1:
-            B.disc(x, y, r * 0.6, min(R.v * 1.45, 0.13), n)
+            B.disc(x, y, r * 0.6, min(R.v * 1.45, 0.13), n, h=rise)
         w = 0.04 * scale
-        B.line(x - r * 0.9, y, x + r * 0.9, y, w, 0.12)
-        B.line(x, y - r * 0.9, x, y + r * 0.9, w, 0.12)
+        B.line(x - r * 0.9, y, x + r * 0.9, y, w, 0.12, h0=rise)
+        B.line(x, y - r * 0.9, x, y + r * 0.9, w, 0.12, h0=rise)
         q = r * 0.14
-        B.rect(x - q, y - q, x + q, y + q, 0.008)
+        B.rect(x - q, y - q, x + q, y + q, 0.008, h=rise)
     B.flush(R.L, "roofs", R.key, "tanks")
 
 
@@ -813,11 +1093,13 @@ def item_dishes(R, scale):
             break
         x, y, _ = spot
         x, y = x + 0.15 + r, y + 0.15 + r
+        rise = R.between(1.0, 1.5, x, y)
         B.disc(x + sx * 0.18 * scale, y + sy * 0.18 * scale, r * 1.1, 0.0, 8, 0.4)
-        B.disc(x, y, r, DETAIL_LINE_V, 10)
-        B.disc(x, y, r - 0.05 * scale, min(R.v * 2.2, 0.3), 10)
+        B.post(x, y, 0.08 * scale, 0.0, rise, ITEM_STEEL_V)
+        B.disc(x, y, r, DETAIL_LINE_V, 10, h=rise)
+        B.disc(x, y, r - 0.05 * scale, min(R.v * 2.2, 0.3), 10, h=rise)
         a = R.rng.uniform(0, 2 * np.pi)
-        B.line(x, y, x + np.cos(a) * r * 0.9, y + np.sin(a) * r * 0.9, 0.05 * scale, 0.06)
+        B.line(x, y, x + np.cos(a) * r * 0.9, y + np.sin(a) * r * 0.9, 0.05 * scale, 0.06, h0=rise, h1=rise + 0.2)
     B.flush(R.L, "roofs", R.key, "dishes")
 
 
@@ -840,13 +1122,16 @@ def item_vents(R, scale):
         duct = R.line([(xa, ya), (xb, ya), (xb, yb)]).intersection(R.inner)
         R.stroke(duct, 0.34 * scale, 0.012)
         R.stroke(duct, 0.06 * scale, 0.09)
+    rise = R.between(0.8, 1.2, units[0][0], units[0][1]) * min(scale, 1.5)
     for xc, yc, r in units:
         R.ac.append(r)
         if scale > 1:
             R.shade_out(r, 0.35 * scale, 0.45)
-        R.fill(r, 0.1)
-        R.ring(r, 0.07 * scale, DETAIL_LINE_V * 0.85)
-        R.fill(R.rect(xc - s * 0.22, yc - s * 0.22, xc + s * 0.22, yc + s * 0.22), 0.015)
+        R.sides(xc - s / 2, yc - s / 2, xc + s / 2, yc + s / 2, rise, ITEM_STEEL_V)
+        with R.raised(rise):
+            R.fill(r, 0.1)
+            R.ring(r, 0.07 * scale, DETAIL_LINE_V * 0.85)
+            R.fill(R.rect(xc - s * 0.22, yc - s * 0.22, xc + s * 0.22, yc + s * 0.22), 0.015)
 
 
 def item_xpanels(R, scale):
@@ -857,15 +1142,18 @@ def item_xpanels(R, scale):
     if not spot:
         return
     x, y, r = spot
+    rise = 0.45 * min(scale, 1.5)
     R.shade_out(r, 0.4 * scale, 0.45)
-    R.fill(r, 0.12)
-    for i in range(k):
-        cx = x + i * s
-        R.stroke(R.line([(cx, y), (cx + s, y + s)]), 0.06 * scale, 0.02)
-        R.stroke(R.line([(cx, y + s), (cx + s, y)]), 0.06 * scale, 0.02)
-        if i:
-            R.stroke(R.line([(cx, y), (cx, y + s)]), 0.07 * scale, 0.02)
-    R.ring(r, 0.08 * scale, 0.02)
+    R.sides(x, y, x + k * s, y + s, rise, ITEM_STEEL_V)
+    with R.raised(rise):
+        R.fill(r, 0.12)
+        for i in range(k):
+            cx = x + i * s
+            R.stroke(R.line([(cx, y), (cx + s, y + s)]), 0.06 * scale, 0.02)
+            R.stroke(R.line([(cx, y + s), (cx + s, y)]), 0.06 * scale, 0.02)
+            if i:
+                R.stroke(R.line([(cx, y), (cx, y + s)]), 0.07 * scale, 0.02)
+        R.ring(r, 0.08 * scale, 0.02)
 
 
 def item_hatch(R, scale):
@@ -926,25 +1214,29 @@ def item_pigeon_tower(R, scale):
     B.flush(R.L, "roofs", R.key, "pigeon_tower")
     T = R.batch()
     hc = h - rng.uniform(1.3, 1.9)
+    up = R.base
     for px, py in corners:
-        T.post(px, py, 0.14, 0.0, hc, 0.24)
-    T.line(x0, y0, x1, y0, 0.08, 0.26, h0=hc * 0.5)
-    T.line(x0, y1, x1, y1, 0.08, 0.26, h0=hc * 0.5)
+        T.post(px, py, 0.14, up, up + hc, 0.24)
+    T.line(x0, y0, x1, y0, 0.08, 0.26, h0=up + hc * 0.5)
+    T.line(x0, y1, x1, y1, 0.08, 0.26, h0=up + hc * 0.5)
     o = 0.35
-    T.prism([(x0 - o, y0 - o), (x1 + o, y0 - o), (x1 + o, y1 + o), (x0 - o, y1 + o)], hc, h, 0.2, 0.09)
-    T.line(x0 - o, (y0 + y1) / 2, x1 + o, (y0 + y1) / 2, 0.06, 0.28, h0=h)
-    T.post(x1 + o - 0.1, y0 - o + 0.1, 0.07, h, h + 2.2, 0.3)
-    T.line(x1 + o - 0.1, y0 - o + 0.1, x1 + o + 0.6, y0 - o + 0.1, 0.35, 0.34, h0=h + 2.0)
+    T.prism([(x0 - o, y0 - o), (x1 + o, y0 - o), (x1 + o, y1 + o), (x0 - o, y1 + o)], up + hc, up + h, 0.2, 0.09)
+    T.line(x0 - o, (y0 + y1) / 2, x1 + o, (y0 + y1) / 2, 0.06, 0.28, h0=up + h)
+    T.post(x1 + o - 0.1, y0 - o + 0.1, 0.07, up + h, up + h + 2.2, 0.3)
+    T.line(x1 + o - 0.1, y0 - o + 0.1, x1 + o + 0.6, y0 - o + 0.1, 0.35, 0.34, h0=up + h + 2.0)
     T.flush(R.L, "talls", R.key, "pigeon_tower_talls")
 
 
-def tank_discs(B, x, y, r, v_body=0.035, n=8):
-    """One black plastic water tank seen from above: a light rim, the dark
-    body and a lid."""
-    B.disc(x, y, r, 0.22, n)
-    B.disc(x, y, r - 0.06, v_body, n)
+def tank_discs(B, x, y, r, v_body=0.035, n=8, h0=0.0, lit=None):
+    """One black plastic water tank, TANK_RISE_M tall, standing h0 metres
+    above the roof: its side, then from above a light rim, the dark body and
+    a lid."""
+    h = h0 + TANK_RISE_M
+    B.drum(x, y, r, h, ITEM_PLASTIC_V, n, lit, h0)
+    B.disc(x, y, r, 0.22, n, h=h)
+    B.disc(x, y, r - 0.06, v_body, n, h=h)
     q = r * 0.28
-    B.rect(x - q, y - q, x + q, y + q, 0.15)
+    B.rect(x - q, y - q, x + q, y + q, 0.15, h=h)
 
 
 def item_tank_stand(R, scale):
@@ -963,12 +1255,16 @@ def item_tank_stand(R, scale):
     sx, sy = R.shade
     B = R.batch()
     k = 1.8 * scale
+    deck = R.between(2.0, 2.8, x0, y0)
     B.rect(x0 + sx * k, y0 + sy * k, x1 + sx * k, y1 + sy * k, 0.0, 0.4)
-    B.rect(x0, y0, x1, y1, 0.13)
-    B.rect(x0 + 0.08, y0 + 0.08, x1 - 0.08, y1 - 0.08, 0.06)
+    for px, py in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)):
+        B.post(px, py, 0.12, 0.0, deck, ITEM_STEEL_V)
+    B.rect(x0, y0, x1, y1, 0.13, h=deck)
+    B.rect(x0 + 0.08, y0 + 0.08, x1 - 0.08, y1 - 0.08, 0.06, h=deck)
     for i in range(cols):
         for j in range(rows):
-            tank_discs(B, x0 + 0.15 + r + i * (2 * r + 0.12) + 0.06, y0 + 0.15 + r + j * (2 * r + 0.12) + 0.06, r)
+            tank_discs(B, x0 + 0.15 + r + i * (2 * r + 0.12) + 0.06, y0 + 0.15 + r + j * (2 * r + 0.12) + 0.06, r,
+                       h0=deck, lit=R.lit)
     B.flush(R.L, "roofs", R.key, "tank_stand")
 
 
@@ -992,7 +1288,7 @@ def item_tank_cluster(R, scale):
     for j in range(rows):
         for i in range(cols):
             if k < n:
-                tank_discs(B, x0 + r + 0.05 + i * (2 * r + 0.1), y0 + r + 0.05 + j * (2 * r + 0.1), r)
+                tank_discs(B, x0 + r + 0.05 + i * (2 * r + 0.1), y0 + r + 0.05 + j * (2 * r + 0.1), r, lit=R.lit)
             k += 1
     B.flush(R.L, "roofs", R.key, "tank_cluster")
 
@@ -1011,17 +1307,23 @@ def item_shack(R, scale):
     B = R.batch()
     B.quad([(x0, y1), (x1, y1), (x1 + sx * 1.1, y1 + sy * 1.1), (x0 + sx * 1.1, y1 + sy * 1.1)], 0.0, 0.4)
     B.quad([(x1, y0), (x1, y1), (x1 + sx * 1.1, y1 + sy * 1.1), (x1 + sx * 1.1, y0 + sy * 1.1)], 0.0, 0.4)
-    B.rect(x0, y0, x1, y1, 0.025)
+    rise = R.between(2.1, 2.5, x0, y0)
+    low = rise - 0.4
+    B.box(x0, y0, x1, y1, rise, ITEM_WALL_V, 0.025, R.lit)
     tin = rng.uniform(0.11, 0.17)
-    B.rect(x0 + 0.1, y0 + 0.1, x1 - 0.1, y1 - 0.1, tin)
+    B.rect(x0 + 0.1, y0 + 0.1, x1 - 0.1, y1 - 0.1, tin, h=rise)
     for xx in np.arange(x0 + 0.4, x1 - 0.2, 0.42):
-        B.line(xx, y0 + 0.12, xx, y1 - 0.12, 0.05, tin * 0.6)
+        B.line(xx, y0 + 0.12, xx, y1 - 0.12, 0.05, tin * 0.6, h0=rise)
     for _ in range(int(rng.integers(1, 4))):
         px, py = rng.uniform(x0 + 0.4, x1 - 0.4), rng.uniform(y0 + 0.4, y1 - 0.4)
-        B.rect(px - 0.14, py - 0.12, px + 0.14, py + 0.12, 0.2)
+        B.rect(px - 0.14, py - 0.12, px + 0.14, py + 0.12, 0.2, h=rise)
     if rng.random() < 0.4 and R.inner.contains(R.rect(x1, y0, x1 + 1.4, y1)):
-        B.rect(x1, y0 + 0.2, x1 + 1.3, y1 - 0.2, tin * 0.8, 0.9)
-        B.line(x1 + 1.3, y0 + 0.2, x1 + 1.3, y1 - 0.2, 0.05, 0.3)
+        # The lean-to is lower than the shack, so the game draws it first.
+        B.rect(x1, y0 + 0.2, x1 + 1.3, y1 - 0.2, 0.0, 0.3)
+        B.post(x1 + 1.3, y0 + 0.2, 0.08, 0.0, low, 0.3)
+        B.post(x1 + 1.3, y1 - 0.2, 0.08, 0.0, low, 0.3)
+        B.rect(x1, y0 + 0.2, x1 + 1.3, y1 - 0.2, tin * 0.8, 0.9, h=low)
+        B.line(x1 + 1.3, y0 + 0.2, x1 + 1.3, y1 - 0.2, 0.05, 0.3, h0=low)
     B.flush(R.L, "roofs", R.key, "shack")
 
 
@@ -1052,15 +1354,19 @@ def item_dish_row(R, scale):
     R.taken.append(rect)
     sx, sy = R.shade
     B = R.batch()
+    rail, rise = 0.9, 1.25
     B.line(x + sx * 0.2, y + r + sy * 0.2, x + length + sx * 0.2, y + r + sy * 0.2, 2 * r, 0.0, 0.3)
-    B.line(x, y + r, x + length, y + r, 0.08, 0.2)
+    for px in (x, x + length):
+        B.post(px, y + r, 0.07, 0.0, rail, ITEM_STEEL_V)
+    B.line(x, y + r, x + length, y + r, 0.08, 0.2, h0=rail)
     a = rng.uniform(0, 2 * np.pi)
     for i in range(n):
         cx = x + step * (i + 0.5)
-        B.disc(cx, y + r, r, DETAIL_LINE_V, 6)
-        B.disc(cx, y + r, r - 0.05, min(R.v * 2.4, 0.3), 6)
+        B.disc(cx, y + r, r, DETAIL_LINE_V, 6, h=rise)
+        B.disc(cx, y + r, r - 0.05, min(R.v * 2.4, 0.3), 6, h=rise)
         aa = a + rng.normal(0, 0.15)
-        B.line(cx, y + r, cx + np.cos(aa) * r * 0.85, y + r + np.sin(aa) * r * 0.85, 0.05, 0.06)
+        B.line(cx, y + r, cx + np.cos(aa) * r * 0.85, y + r + np.sin(aa) * r * 0.85, 0.05, 0.06, h0=rise,
+               h1=rise + 0.15)
     B.flush(R.L, "roofs", R.key, "dish_row")
 
 
@@ -1091,11 +1397,12 @@ def unfinished_floor(R):
                 continue
             if rim:
                 edge.append((i, j, xx, yy))
+            col_h = R.between(2.4, 3.0, xx, yy)
             B.rect(xx - 0.25 + sx * 0.5, yy - 0.25 + sy * 0.5, xx + 0.25 + sx * 0.5, yy + 0.25 + sy * 0.5, 0.0, 0.5)
-            B.rect(xx - 0.25, yy - 0.25, xx + 0.25, yy + 0.25, 0.27)
+            B.box(xx - 0.25, yy - 0.25, xx + 0.25, yy + 0.25, col_h, 0.2, 0.27, R.lit)
             if rng.random() < 0.75:
-                B.line(xx - 0.36, yy - 0.36, xx + 0.36, yy + 0.36, 0.05, 0.42)
-                B.line(xx - 0.36, yy + 0.36, xx + 0.36, yy - 0.36, 0.05, 0.42)
+                B.line(xx - 0.36, yy - 0.36, xx + 0.36, yy + 0.36, 0.05, 0.42, h0=col_h + 0.5)
+                B.line(xx - 0.36, yy + 0.36, xx + 0.36, yy - 0.36, 0.05, 0.42, h0=col_h + 0.5)
     pairs = [(a, b) for a in edge for b in edge
              if (a[0] == b[0] and a[0] in (0, nx) and b[1] == a[1] + 1) or
              (a[1] == b[1] and a[1] in (0, ny) and b[0] == a[0] + 1)]
@@ -1105,9 +1412,13 @@ def unfinished_floor(R):
         xm, ym = xa + (xb - xa) * t, ya + (yb - ya) * t
         if any(R.line([(xa, ya), (xm, ym)]).buffer(0.2).intersects(g) for g in blocked):
             continue
+        wall_h = R.between(0.9, 2.2, xa + xb, ya + yb)
         B.line(xa + sx * 0.4, ya + sy * 0.4, xm + sx * 0.4, ym + sy * 0.4, 0.34, 0.0, 0.45)
-        B.line(xa, ya, xm, ym, 0.3, 0.19)
-        B.line(xa, ya, xm, ym, 0.07, 0.3)
+        along = np.array([xm - xa, ym - ya])
+        off = np.array([-along[1], along[0]]) / max(float(np.hypot(*along)), 1e-6) * 0.15
+        B.block([(xa + off[0], ya + off[1]), (xm + off[0], ym + off[1]), (xm - off[0], ym - off[1]),
+                 (xa - off[0], ya - off[1])], wall_h, 0.16, 0.19, R.lit)
+        B.line(xa, ya, xm, ym, 0.07, 0.3, h0=wall_h)
     for _ in range(int(rng.integers(1, 3))):
         px, py = rng.uniform(x0 + 1.0, x1 - 1.0), rng.uniform(y0 + 1.0, y1 - 1.0)
         pile = R.rect(px - 0.5, py - 0.4, px + 0.5, py + 0.4)
@@ -1123,6 +1434,14 @@ def unfinished_floor(R):
     item_stair(R, 1.15)
     return True
 
+
+## Greys of the sides of what stands on a roof (before the shade of the way
+## a side faces): masonry, steel, black plastic. TANK_RISE_M: how tall a
+## plastic water tank is.
+ITEM_WALL_V = 0.24
+ITEM_STEEL_V = 0.17
+ITEM_PLASTIC_V = 0.05
+TANK_RISE_M = 1.3
 
 HOUSE_ITEMS = [(item_annex, 0.24), (item_stair, 0.18), (item_tanks, 0.14), (item_vents, 0.14),
                (item_xpanels, 0.11), (item_struts, 0.1), (item_hatch, 0.09), (item_dishes, 0.14)]

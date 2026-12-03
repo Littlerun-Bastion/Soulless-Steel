@@ -8,8 +8,11 @@ extends Node2D
 #   camera_centre  the centre of the screen in world px, from the viewport's
 #                  canvas transform (so camera pan, shake and zoom are all
 #                  in it); the shader leans every vertex away from it by its
-#                  height (see lean_offset). With no Camera2D (the editor, a
-#                  test with no camera) lean is off and the talls stand flat.
+#                  height (see lean_offset). With no Camera2D (a test with
+#                  no camera) lean is off and the talls stand flat. In the
+#                  editor this script doesn't run, and the shader leans the
+#                  talls from the editor's view itself (view_lean, see
+#                  ViewLean.gdshaderinc).
 #   fade_centre    the player's position: talls within fade_radius of it
 #                  fade to ghost_alpha.
 #   ghosts         the other mechas and Entities near the screen, each with
@@ -63,6 +66,7 @@ func _ready() -> void:
 	mat.set_shader_parameter("fade_radius", fade_radius)
 	mat.set_shader_parameter("ghost_alpha", ghost_alpha)
 	mat.set_shader_parameter("fade_centre", FAR)
+	mat.set_shader_parameter("view_lean", false)
 	mat.set_shader_parameter("lean", false)
 	mat.set_shader_parameter("ghost_radius", ghost_radius)
 	_ghosts.write(mat)

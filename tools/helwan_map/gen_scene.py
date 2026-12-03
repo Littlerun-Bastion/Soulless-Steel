@@ -1,7 +1,8 @@
 """Writes the two Helwan map scenes.
 
 helwan_generated.tscn  Everything the generator makes: ground, city meshes
-                       (seven sublayers, overheads and talls among them), MapBounds,
+                       (eight sublayers, walls, overheads and talls among
+                       them), MapBounds,
                        BuildingField, ObstacleField, SalvageField, the prop
                        sprite layers with VehicleField and StallField, the
                        named places (Landmarks) and the OSM viaduct. Rewritten
@@ -28,7 +29,7 @@ TITLE = NAME.capitalize()
 
 SUBLAYER_NODES = {
     "ground": "Ground", "groundlines": "GroundLines", "halos": "Halos",
-    "interiors": "Interiors", "roofs": "Roofs", "overheads": "Overheads",
+    "interiors": "Interiors", "walls": "Walls", "roofs": "Roofs", "overheads": "Overheads",
     "talls": "Talls",
 }
 # Prop kinds on each sprite layer, in draw order (later kinds on top). Every
@@ -54,8 +55,11 @@ GENERATED_HEAD = f"""[gd_scene format=3]
 [ext_resource type="Texture2D" path="res://assets/images/map/ground/dirt.png" id="dirt"]
 [ext_resource type="Texture2D" path="res://assets/images/map/ground/cracked.png" id="cracked"]
 [ext_resource type="Shader" path="res://assets/shaders/CityGrain.gdshader" id="grain"]
+[ext_resource type="Shader" path="res://assets/shaders/BuildingRoof.gdshader" id="building_roof"]
+[ext_resource type="Shader" path="res://assets/shaders/BuildingWall.gdshader" id="building_wall"]
 [ext_resource type="Script" path="res://game/map/BuildingField.gd" id="field"]
 [ext_resource type="Resource" path="{MESH_DIR}/footprints.res" id="footprints"]
+[ext_resource type="Texture2D" path="{MESH_DIR}/building_info.res" id="building_info"]
 [ext_resource type="Script" path="res://game/map/OverheadPath.gd" id="overhead"]
 [ext_resource type="Script" path="res://game/map/props/PropSpriteLayer.gd" id="sprite_layer"]
 [ext_resource type="Script" path="res://game/map/props/VehicleField.gd" id="vehicle_field"]
@@ -135,11 +139,19 @@ shader_parameter/grain_strength = 0.35
 shader_parameter/speckle_strength = 0.0
 
 [sub_resource type="ShaderMaterial" id="Mat_roofs"]
-shader = ExtResource("grain")
+shader = ExtResource("building_roof")
 shader_parameter/grain = SubResource("NoiseTex_grain")
 shader_parameter/grain_scale = 700.0
 shader_parameter/grain_strength = 0.3
 shader_parameter/speckle_strength = 0.0
+shader_parameter/info_tex = ExtResource("building_info")
+
+[sub_resource type="ShaderMaterial" id="Mat_walls"]
+shader = ExtResource("building_wall")
+shader_parameter/grain = SubResource("NoiseTex_grain")
+shader_parameter/grain_scale = 700.0
+shader_parameter/grain_strength = 0.3
+shader_parameter/info_tex = ExtResource("building_info")
 
 [sub_resource type="ShaderMaterial" id="Mat_overheads"]
 shader = ExtResource("overhead_grain")
@@ -164,9 +176,14 @@ polygon = PackedVector2Array(0, 0, {S}, 0, {S}, {S}, 0, {S})
 script = ExtResource("ground")
 map_size = Vector2({S}, {S})
 
-; Seven sublayers, each one mesh per chunk; every chunk of a sublayer draws
+; Eight sublayers, each one mesh per chunk; every chunk of a sublayer draws
 ; before the next sublayer, so neighbouring chunks never cover each other's
-; detail. Roofs sit at z 1, above mechas, as Building.tscn's roofs do.
+; detail. Roofs sit at z 1, above mechas, as Building.tscn's roofs do, and
+; so do the buildings' walls, drawn before them. BuildingField stands both
+; up: it gives their materials each building's height and the centre of the
+; screen, which they lean away from. A sublayer's chunks are in row then
+; column order: a roof that can lean over a lower one in another chunk is
+; in the later chunk (style.py).
 ; Overheads (pipe bridges, strut frames, canopies) sit at z 3 and fade over
 ; the player and over the other mechas the player can see.
 [node name="City" type="Node2D" parent="."]
@@ -181,6 +198,10 @@ material = SubResource("Mat_lines")
 
 [node name="Interiors" type="Node2D" parent="City"]
 material = SubResource("Mat_interiors")
+
+[node name="Walls" type="Node2D" parent="City"]
+z_index = 1
+material = SubResource("Mat_walls")
 
 [node name="Roofs" type="Node2D" parent="City"]
 z_index = 1
@@ -288,13 +309,15 @@ script = ExtResource("obstacle_field")
 obstacles = ExtResource("obstacles")
 
 ; Makes the generated buildings enterable, gives them walls that stop shots
-; and block sight, and fades the roofs round the player. Ruin states and
-; districts come with the footprints and the district grid.
+; and block sight, fades the roofs round the player and stands the buildings
+; up. Ruin states, districts, heights and wall styles come with the
+; footprints and the district grid.
 [node name="BuildingField" type="Node2D" parent="."]
 script = ExtResource("field")
 footprints = ExtResource("footprints")
 districts = ExtResource("districts")
 roof_material = SubResource("Mat_roofs")
+wall_material = SubResource("Mat_walls")
 
 ; Salvage sources (buses, roof AC boxes, solar panels, pumps ...): searched
 ; by the player; vehicle sources follow their VehicleField vehicle, rooftop
@@ -373,7 +396,12 @@ def write_generated(path, meshes, catalogue, overheads=()):
     a MapStreamer loads near the camera.
     overheads: point lists (world px) for OverheadPath nodes."""
     order = {k: i for i, k in enumerate(SUBLAYER_NODES)}
-    names = sorted(meshes, key=lambda m: (order[m.rsplit("_", 2)[0]], m))
+
+    def place(m):
+        sub, row, col = m.rsplit("_", 2)
+        return order[sub], int(row), int(col)
+
+    names = sorted(meshes, key=place)
     spr_res, fol_props, veh_props, stall_props, clutter_props, hut_props = sprite_blocks(catalogue)
     chunks = len({m.rsplit("_", 2)[1] for m in meshes}) or 1
     out = [GENERATED_HEAD, spr_res]

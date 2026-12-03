@@ -6,19 +6,24 @@ extends RefCounted
 # tests read synthetic files with it.
 #
 # The file: int32 vertex count, int32 index count, int32 channel flag
-# (NONE, ROOF or HEIGHT), float32 x,y per vertex (world px), uint8
+# (NONE, ROOF, HEIGHT or WALL), float32 x,y per vertex (world px), uint8
 # grey,alpha per vertex, then for ROOF float32 building id and float32
 # stripe coordinate per vertex, or for HEIGHT float32 height (metres above
-# the ground) per vertex, then uint32 vertex indices, three per triangle in
-# draw order.
+# the ground) per vertex, or for WALL float32 building id, float32 bay
+# coordinate and two uint8 (bay width, face direction) per vertex, then
+# uint32 vertex indices, three per triangle in draw order.
 #
-# The extra channels go into UV, where the shaders read them: roofs carry
-# UV = (building id, stripe) for CityGrain.gdshader, talls UV = (height, 0)
-# for TallsLean.gdshader. The mesh's "triangles" meta is its triangle count.
+# The extra channels go where the shaders read them: roofs carry UV =
+# (building id, stripe) for BuildingRoof.gdshader and CityGrain.gdshader,
+# talls UV = (height, 0) for TallsLean.gdshader, walls UV = (building id,
+# bay coordinate) and COLOR = (the file's grey, bay width, face direction)
+# for BuildingWall.gdshader. The mesh's "triangles" meta is its triangle
+# count.
 
 const NONE := 0
 const ROOF := 1
 const HEIGHT := 2
+const WALL := 3
 
 
 static func load_mesh(path: String) -> ArrayMesh:
@@ -33,11 +38,16 @@ static func load_mesh(path: String) -> ArrayMesh:
 	var ga := f.get_buffer(count * 2)
 	var first := PackedFloat32Array()
 	var second := PackedFloat32Array()
+	var face := PackedByteArray()
 	if flag == ROOF:
 		first = f.get_buffer(count * 4).to_float32_array()
 		second = f.get_buffer(count * 4).to_float32_array()
 	elif flag == HEIGHT:
 		first = f.get_buffer(count * 4).to_float32_array()
+	elif flag == WALL:
+		first = f.get_buffer(count * 4).to_float32_array()
+		second = f.get_buffer(count * 4).to_float32_array()
+		face = f.get_buffer(count * 2)
 	elif flag != NONE:
 		push_error("MapMeshFile: unknown channel flag %d in %s" % [flag, path])
 		return null
@@ -57,6 +67,9 @@ static func load_mesh(path: String) -> ArrayMesh:
 			uvs[i] = Vector2(first[i], second[i])
 		elif flag == HEIGHT:
 			uvs[i] = Vector2(first[i], 0.0)
+		elif flag == WALL:
+			uvs[i] = Vector2(first[i], second[i])
+			colors[i] = Color(g, face[i * 2] / 255.0, face[i * 2 + 1] / 255.0, 1.0)
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = verts
@@ -74,7 +87,8 @@ static func load_mesh(path: String) -> ArrayMesh:
 
 # Writes a mesh file (the generator's format). Tests and probes make
 # synthetic files with it. `channels` is per vertex: Vector2(id, stripe) for
-# ROOF, a float height for HEIGHT; empty for NONE.
+# ROOF, a float height for HEIGHT, Vector4(id, bay coordinate, bay width,
+# face direction) for WALL (the last two from 0 to 1); empty for NONE.
 static func write_mesh(path: String, verts: PackedVector2Array, greys: PackedFloat32Array,
 		alphas: PackedFloat32Array, indices: PackedInt32Array, flag := NONE, channels := []) -> Error:
 	var f := FileAccess.open(path, FileAccess.WRITE)
@@ -97,6 +111,14 @@ static func write_mesh(path: String, verts: PackedVector2Array, greys: PackedFlo
 	elif flag == HEIGHT:
 		for c in channels:
 			f.store_float(float(c))
+	elif flag == WALL:
+		for c in channels:
+			f.store_float((c as Vector4).x)
+		for c in channels:
+			f.store_float((c as Vector4).y)
+		for c in channels:
+			f.store_8(clampi(roundi((c as Vector4).z * 255.0), 0, 255))
+			f.store_8(clampi(roundi((c as Vector4).w * 255.0), 0, 255))
 	for i in indices:
 		f.store_32(i)
 	f.close()

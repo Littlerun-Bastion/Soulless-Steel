@@ -248,6 +248,7 @@ func _test_material_follows() -> void:
 	check(is_equal_approx(float(mat.get_shader_parameter("ghost_alpha")), 0.2), "and the ghost alpha")
 	check_eq(float(mat.get_shader_parameter("ghost_radius")), 320.0, "and the radius round other mechas")
 	check_eq(float(mat.get_shader_parameter("eye_m")), TallsLean.EYE_M, "the eye height is set")
+	check_eq(mat.get_shader_parameter("view_lean"), false, "the node, not the view, gives the lean's centre")
 	var cam := Camera2D.new()
 	cam.position = Vector2(3200, 1900)
 	cam.offset = Vector2(400, -100)

@@ -823,10 +823,68 @@ SITES_CLUTTER = {"fuel_pump": clutter_fuel_pump, "air_post": clutter_air_post, "
                  "engine": clutter_engine}
 
 
+def clutter_junction(rng):
+    P = Pen(1.2, 0.5, C_PX, pad_m=0.1)
+    P.rect(-0.5, -0.14, 0.66, 0.3, (0, 0, 0, 90))
+    P.rect(-0.6, -0.25, 0.6, 0.25, grey(74), grey(108), 1)
+    P.line([(-0.2, -0.23), (-0.2, 0.23)], grey(40), 0.04)
+    P.line([(0.2, -0.23), (0.2, 0.23)], grey(40), 0.04)
+    for x in (-0.45, -0.35, 0.35, 0.45):
+        P.line([(x, -0.12), (x, 0.12)], grey(50), 0.03)
+    return P
+
+
+def clutter_bin(rng):
+    P = Pen(0.7, 0.7, C_PX, pad_m=0.1)
+    P.disc(0.06, 0.08, 0.33, (0, 0, 0, 90))
+    P.disc(0, 0, 0.33, grey(52), grey(92), 1)
+    P.disc(0, 0, 0.2, grey(22))
+    P.disc(0.06, -0.04, 0.07, grey(70))
+    return P
+
+
+def clutter_dumpster(rng):
+    P = Pen(1.8, 1.1, C_PX, pad_m=0.1)
+    P.rect(-0.82, -0.45, 0.98, 0.62, (0, 0, 0, 90))
+    P.rect(-0.9, -0.55, 0.9, 0.55, grey(46), grey(88), 1)
+    P.line([(0.0, -0.53), (0.0, 0.53)], grey(26), 0.05)
+    P.rect(-0.82, -0.47, -0.08, 0.47, grey(58), grey(34), 1)
+    for _ in range(9):
+        x, y = rng.uniform(0.1, 0.8), rng.uniform(-0.42, 0.42)
+        P.disc(x, y, rng.uniform(0.05, 0.13), grey(int(rng.integers(24, 96))))
+    return P
+
+
+def clutter_bench(rng):
+    P = Pen(1.8, 0.6, C_PX, pad_m=0.1)
+    P.rect(-0.8, -0.18, 0.96, 0.36, (0, 0, 0, 80))
+    for y in (-0.22, -0.07, 0.08):
+        P.rect(-0.9, y, 0.9, y + 0.11, grey(78), grey(44), 1)
+    P.rect(-0.9, 0.22, 0.9, 0.3, grey(96), grey(50), 1)
+    for x in (-0.7, 0.7):
+        P.line([(x, -0.24), (x, 0.3)], grey(36), 0.06)
+    return P
+
+
+def clutter_planter(rng):
+    P = Pen(1.3, 1.3, C_PX, pad_m=0.1)
+    P.rect(-0.55, -0.55, 0.72, 0.72, (0, 0, 0, 90))
+    P.rect(-0.65, -0.65, 0.65, 0.65, grey(86), grey(118), 1)
+    P.rect(-0.5, -0.5, 0.5, 0.5, grey(30))
+    for _ in range(14):
+        a = rng.uniform(0, 2 * np.pi)
+        n = rng.uniform(0.15, 0.48)
+        P.line([(0, 0), (np.cos(a) * n, np.sin(a) * n)], grey(int(rng.integers(52, 84))), 0.04)
+    return P
+
+
+STREET_CLUTTER = {"junction": clutter_junction, "bin": clutter_bin, "dumpster": clutter_dumpster,
+                  "bench": clutter_bench, "planter": clutter_planter}
 HUTS = {"guard": hut_guard, "cabin": hut_cabin, "shed": hut_shed, "shelter": hut_shelter,
         "kiosk": hut_kiosk, "tent": hut_tent}
 CLUTTER.update(CLUTTER2)
 CLUTTER.update(SITES_CLUTTER)
+CLUTTER.update(STREET_CLUTTER)
 
 
 def main():

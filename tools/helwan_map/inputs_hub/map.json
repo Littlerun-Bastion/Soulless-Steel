@@ -22,7 +22,8 @@
     "unclassified": "secondary"
   },
   "modules": [
-    "infra"
+    "infra",
+    "streets"
   ],
   "district": "industrial",
   "ruins": false,

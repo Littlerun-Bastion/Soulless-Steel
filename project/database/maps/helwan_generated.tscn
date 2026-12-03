@@ -9,8 +9,11 @@
 [ext_resource type="Texture2D" path="res://assets/images/map/ground/dirt.png" id="dirt"]
 [ext_resource type="Texture2D" path="res://assets/images/map/ground/cracked.png" id="cracked"]
 [ext_resource type="Shader" path="res://assets/shaders/CityGrain.gdshader" id="grain"]
+[ext_resource type="Shader" path="res://assets/shaders/BuildingRoof.gdshader" id="building_roof"]
+[ext_resource type="Shader" path="res://assets/shaders/BuildingWall.gdshader" id="building_wall"]
 [ext_resource type="Script" path="res://game/map/BuildingField.gd" id="field"]
 [ext_resource type="Resource" path="res://assets/maps/helwan/footprints.res" id="footprints"]
+[ext_resource type="Texture2D" path="res://assets/maps/helwan/building_info.res" id="building_info"]
 [ext_resource type="Script" path="res://game/map/OverheadPath.gd" id="overhead"]
 [ext_resource type="Script" path="res://game/map/props/PropSpriteLayer.gd" id="sprite_layer"]
 [ext_resource type="Script" path="res://game/map/props/VehicleField.gd" id="vehicle_field"]
@@ -57,6 +60,11 @@
 [ext_resource type="Texture2D" path="res://assets/images/map/props/clutter_air_post.png" id="spr_clutter_air_post"]
 [ext_resource type="Texture2D" path="res://assets/images/map/props/clutter_tyre_stack.png" id="spr_clutter_tyre_stack"]
 [ext_resource type="Texture2D" path="res://assets/images/map/props/clutter_engine.png" id="spr_clutter_engine"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/clutter_junction.png" id="spr_clutter_junction"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/clutter_bin.png" id="spr_clutter_bin"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/clutter_dumpster.png" id="spr_clutter_dumpster"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/clutter_bench.png" id="spr_clutter_bench"]
+[ext_resource type="Texture2D" path="res://assets/images/map/props/clutter_planter.png" id="spr_clutter_planter"]
 [ext_resource type="Texture2D" path="res://assets/images/map/props/hut_guard.png" id="spr_hut_guard"]
 [ext_resource type="Texture2D" path="res://assets/images/map/props/hut_cabin.png" id="spr_hut_cabin"]
 [ext_resource type="Texture2D" path="res://assets/images/map/props/hut_shed.png" id="spr_hut_shed"]
@@ -163,11 +171,19 @@ shader_parameter/grain_strength = 0.35
 shader_parameter/speckle_strength = 0.0
 
 [sub_resource type="ShaderMaterial" id="Mat_roofs"]
-shader = ExtResource("grain")
+shader = ExtResource("building_roof")
 shader_parameter/grain = SubResource("NoiseTex_grain")
 shader_parameter/grain_scale = 700.0
 shader_parameter/grain_strength = 0.3
 shader_parameter/speckle_strength = 0.0
+shader_parameter/info_tex = ExtResource("building_info")
+
+[sub_resource type="ShaderMaterial" id="Mat_walls"]
+shader = ExtResource("building_wall")
+shader_parameter/grain = SubResource("NoiseTex_grain")
+shader_parameter/grain_scale = 700.0
+shader_parameter/grain_strength = 0.3
+shader_parameter/info_tex = ExtResource("building_info")
 
 [sub_resource type="ShaderMaterial" id="Mat_overheads"]
 shader = ExtResource("overhead_grain")
@@ -192,9 +208,14 @@ polygon = PackedVector2Array(0, 0, 108000, 0, 108000, 108000, 0, 108000)
 script = ExtResource("ground")
 map_size = Vector2(108000, 108000)
 
-; Seven sublayers, each one mesh per chunk; every chunk of a sublayer draws
+; Eight sublayers, each one mesh per chunk; every chunk of a sublayer draws
 ; before the next sublayer, so neighbouring chunks never cover each other's
-; detail. Roofs sit at z 1, above mechas, as Building.tscn's roofs do.
+; detail. Roofs sit at z 1, above mechas, as Building.tscn's roofs do, and
+; so do the buildings' walls, drawn before them. BuildingField stands both
+; up: it gives their materials each building's height and the centre of the
+; screen, which they lean away from. A sublayer's chunks are in row then
+; column order: a roof that can lean over a lower one in another chunk is
+; in the later chunk (style.py).
 ; Overheads (pipe bridges, strut frames, canopies) sit at z 3 and fade over
 ; the player and over the other mechas the player can see.
 [node name="City" type="Node2D" parent="."]
@@ -209,6 +230,10 @@ material = SubResource("Mat_lines")
 
 [node name="Interiors" type="Node2D" parent="City"]
 material = SubResource("Mat_interiors")
+
+[node name="Walls" type="Node2D" parent="City"]
+z_index = 1
+material = SubResource("Mat_walls")
 
 [node name="Roofs" type="Node2D" parent="City"]
 z_index = 1
@@ -246,12 +271,6 @@ use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/ground_0_1.res"
 bounds = Rect2(-44182, -54000, 9818, 9835)
-
-[node name="ground_0_10" type="MeshInstance2D" parent="City/Ground"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/ground_0_10.res"
-bounds = Rect2(44182, -48592, 9818, 4410)
 
 [node name="ground_0_2" type="MeshInstance2D" parent="City/Ground"]
 use_parent_material = true
@@ -301,53 +320,11 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/ground_0_9.res"
 bounds = Rect2(34364, -51191, 9818, 4650)
 
-[node name="ground_10_0" type="MeshInstance2D" parent="City/Ground"]
+[node name="ground_0_10" type="MeshInstance2D" parent="City/Ground"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/ground_10_0.res"
-bounds = Rect2(-53920, 44182, 9738, 9818)
-
-[node name="ground_10_1" type="MeshInstance2D" parent="City/Ground"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/ground_10_1.res"
-bounds = Rect2(-44182, 44182, 9818, 9818)
-
-[node name="ground_10_10" type="MeshInstance2D" parent="City/Ground"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/ground_10_10.res"
-bounds = Rect2(44182, 44182, 9818, 5548)
-
-[node name="ground_10_2" type="MeshInstance2D" parent="City/Ground"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/ground_10_2.res"
-bounds = Rect2(-34364, 44182, 9818, 9818)
-
-[node name="ground_10_3" type="MeshInstance2D" parent="City/Ground"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/ground_10_3.res"
-bounds = Rect2(-24545, 44182, 9818, 9818)
-
-[node name="ground_10_4" type="MeshInstance2D" parent="City/Ground"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/ground_10_4.res"
-bounds = Rect2(-14727, 44182, 9818, 9818)
-
-[node name="ground_10_5" type="MeshInstance2D" parent="City/Ground"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/ground_10_5.res"
-bounds = Rect2(-4909, 44182, 5970, 9818)
-
-[node name="ground_10_9" type="MeshInstance2D" parent="City/Ground"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/ground_10_9.res"
-bounds = Rect2(42224, 44182, 1958, 2738)
+mesh_path = "res://assets/maps/helwan/ground_0_10.res"
+bounds = Rect2(44182, -48592, 9818, 4410)
 
 [node name="ground_1_0" type="MeshInstance2D" parent="City/Ground"]
 use_parent_material = true
@@ -360,12 +337,6 @@ use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/ground_1_1.res"
 bounds = Rect2(-44182, -44182, 9818, 9818)
-
-[node name="ground_1_10" type="MeshInstance2D" parent="City/Ground"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/ground_1_10.res"
-bounds = Rect2(43808, -44182, 6897, 5425)
 
 [node name="ground_1_2" type="MeshInstance2D" parent="City/Ground"]
 use_parent_material = true
@@ -415,6 +386,12 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/ground_1_9.res"
 bounds = Rect2(36487, -41134, 7736, 7009)
 
+[node name="ground_1_10" type="MeshInstance2D" parent="City/Ground"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/ground_1_10.res"
+bounds = Rect2(43808, -44182, 6897, 5425)
+
 [node name="ground_2_0" type="MeshInstance2D" parent="City/Ground"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
@@ -426,12 +403,6 @@ use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/ground_2_1.res"
 bounds = Rect2(-44182, -34364, 9818, 9818)
-
-[node name="ground_2_10" type="MeshInstance2D" parent="City/Ground"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/ground_2_10.res"
-bounds = Rect2(44182, -27953, 932, 398)
 
 [node name="ground_2_2" type="MeshInstance2D" parent="City/Ground"]
 use_parent_material = true
@@ -481,6 +452,12 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/ground_2_9.res"
 bounds = Rect2(34203, -34517, 9979, 9971)
 
+[node name="ground_2_10" type="MeshInstance2D" parent="City/Ground"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/ground_2_10.res"
+bounds = Rect2(44182, -27953, 932, 398)
+
 [node name="ground_3_0" type="MeshInstance2D" parent="City/Ground"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
@@ -492,12 +469,6 @@ use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/ground_3_1.res"
 bounds = Rect2(-44182, -24545, 9818, 9836)
-
-[node name="ground_3_10" type="MeshInstance2D" parent="City/Ground"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/ground_3_10.res"
-bounds = Rect2(44182, -20005, 9818, 5278)
 
 [node name="ground_3_2" type="MeshInstance2D" parent="City/Ground"]
 use_parent_material = true
@@ -547,6 +518,12 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/ground_3_9.res"
 bounds = Rect2(34364, -24545, 9818, 9818)
 
+[node name="ground_3_10" type="MeshInstance2D" parent="City/Ground"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/ground_3_10.res"
+bounds = Rect2(44182, -20005, 9818, 5278)
+
 [node name="ground_4_0" type="MeshInstance2D" parent="City/Ground"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
@@ -558,12 +535,6 @@ use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/ground_4_1.res"
 bounds = Rect2(-44213, -14759, 9849, 9850)
-
-[node name="ground_4_10" type="MeshInstance2D" parent="City/Ground"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/ground_4_10.res"
-bounds = Rect2(44182, -14727, 9818, 9818)
 
 [node name="ground_4_2" type="MeshInstance2D" parent="City/Ground"]
 use_parent_material = true
@@ -613,6 +584,12 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/ground_4_9.res"
 bounds = Rect2(34364, -14727, 9818, 9818)
 
+[node name="ground_4_10" type="MeshInstance2D" parent="City/Ground"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/ground_4_10.res"
+bounds = Rect2(44182, -14727, 9818, 9818)
+
 [node name="ground_5_0" type="MeshInstance2D" parent="City/Ground"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
@@ -624,12 +601,6 @@ use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/ground_5_1.res"
 bounds = Rect2(-44182, -4909, 9818, 9993)
-
-[node name="ground_5_10" type="MeshInstance2D" parent="City/Ground"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/ground_5_10.res"
-bounds = Rect2(44182, -4909, 9818, 9818)
 
 [node name="ground_5_2" type="MeshInstance2D" parent="City/Ground"]
 use_parent_material = true
@@ -679,6 +650,12 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/ground_5_9.res"
 bounds = Rect2(34364, -4909, 9818, 9818)
 
+[node name="ground_5_10" type="MeshInstance2D" parent="City/Ground"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/ground_5_10.res"
+bounds = Rect2(44182, -4909, 9818, 9818)
+
 [node name="ground_6_0" type="MeshInstance2D" parent="City/Ground"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
@@ -690,12 +667,6 @@ use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/ground_6_1.res"
 bounds = Rect2(-44182, 4819, 9818, 9908)
-
-[node name="ground_6_10" type="MeshInstance2D" parent="City/Ground"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/ground_6_10.res"
-bounds = Rect2(44182, 4909, 9818, 9818)
 
 [node name="ground_6_2" type="MeshInstance2D" parent="City/Ground"]
 use_parent_material = true
@@ -745,6 +716,12 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/ground_6_9.res"
 bounds = Rect2(34364, 4909, 9818, 9818)
 
+[node name="ground_6_10" type="MeshInstance2D" parent="City/Ground"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/ground_6_10.res"
+bounds = Rect2(44182, 4909, 9818, 9818)
+
 [node name="ground_7_0" type="MeshInstance2D" parent="City/Ground"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
@@ -756,12 +733,6 @@ use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/ground_7_1.res"
 bounds = Rect2(-44539, 14727, 10175, 9955)
-
-[node name="ground_7_10" type="MeshInstance2D" parent="City/Ground"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/ground_7_10.res"
-bounds = Rect2(44182, 14727, 9818, 9818)
 
 [node name="ground_7_2" type="MeshInstance2D" parent="City/Ground"]
 use_parent_material = true
@@ -811,6 +782,12 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/ground_7_9.res"
 bounds = Rect2(34364, 14727, 9818, 10206)
 
+[node name="ground_7_10" type="MeshInstance2D" parent="City/Ground"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/ground_7_10.res"
+bounds = Rect2(44182, 14727, 9818, 9818)
+
 [node name="ground_8_0" type="MeshInstance2D" parent="City/Ground"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
@@ -822,12 +799,6 @@ use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/ground_8_1.res"
 bounds = Rect2(-44182, 24207, 9818, 10157)
-
-[node name="ground_8_10" type="MeshInstance2D" parent="City/Ground"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/ground_8_10.res"
-bounds = Rect2(44182, 24545, 9818, 9818)
 
 [node name="ground_8_2" type="MeshInstance2D" parent="City/Ground"]
 use_parent_material = true
@@ -871,6 +842,12 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/ground_8_9.res"
 bounds = Rect2(34180, 24243, 10002, 10121)
 
+[node name="ground_8_10" type="MeshInstance2D" parent="City/Ground"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/ground_8_10.res"
+bounds = Rect2(44182, 24545, 9818, 9818)
+
 [node name="ground_9_0" type="MeshInstance2D" parent="City/Ground"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
@@ -882,12 +859,6 @@ use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/ground_9_1.res"
 bounds = Rect2(-44040, 34364, 9676, 9818)
-
-[node name="ground_9_10" type="MeshInstance2D" parent="City/Ground"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/ground_9_10.res"
-bounds = Rect2(44182, 34364, 9818, 9818)
 
 [node name="ground_9_2" type="MeshInstance2D" parent="City/Ground"]
 use_parent_material = true
@@ -925,6 +896,60 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/ground_9_9.res"
 bounds = Rect2(34364, 34364, 9818, 9818)
 
+[node name="ground_9_10" type="MeshInstance2D" parent="City/Ground"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/ground_9_10.res"
+bounds = Rect2(44182, 34364, 9818, 9818)
+
+[node name="ground_10_0" type="MeshInstance2D" parent="City/Ground"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/ground_10_0.res"
+bounds = Rect2(-53920, 44182, 9738, 9818)
+
+[node name="ground_10_1" type="MeshInstance2D" parent="City/Ground"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/ground_10_1.res"
+bounds = Rect2(-44182, 44182, 9818, 9818)
+
+[node name="ground_10_2" type="MeshInstance2D" parent="City/Ground"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/ground_10_2.res"
+bounds = Rect2(-34364, 44182, 9818, 9818)
+
+[node name="ground_10_3" type="MeshInstance2D" parent="City/Ground"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/ground_10_3.res"
+bounds = Rect2(-24545, 44182, 9818, 9818)
+
+[node name="ground_10_4" type="MeshInstance2D" parent="City/Ground"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/ground_10_4.res"
+bounds = Rect2(-14727, 44182, 9818, 9818)
+
+[node name="ground_10_5" type="MeshInstance2D" parent="City/Ground"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/ground_10_5.res"
+bounds = Rect2(-4909, 44182, 5970, 9818)
+
+[node name="ground_10_9" type="MeshInstance2D" parent="City/Ground"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/ground_10_9.res"
+bounds = Rect2(42224, 44182, 1958, 2738)
+
+[node name="ground_10_10" type="MeshInstance2D" parent="City/Ground"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/ground_10_10.res"
+bounds = Rect2(44182, 44182, 9818, 5548)
+
 [node name="groundlines_0_0" type="MeshInstance2D" parent="City/GroundLines"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
@@ -936,12 +961,6 @@ use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/groundlines_0_1.res"
 bounds = Rect2(-45683, -54006, 12212, 10324)
-
-[node name="groundlines_0_10" type="MeshInstance2D" parent="City/GroundLines"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/groundlines_0_10.res"
-bounds = Rect2(42068, -52510, 11934, 9008)
 
 [node name="groundlines_0_2" type="MeshInstance2D" parent="City/GroundLines"]
 use_parent_material = true
@@ -991,71 +1010,11 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/groundlines_0_9.res"
 bounds = Rect2(34099, -51452, 11661, 7422)
 
-[node name="groundlines_10_0" type="MeshInstance2D" parent="City/GroundLines"]
+[node name="groundlines_0_10" type="MeshInstance2D" parent="City/GroundLines"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/groundlines_10_0.res"
-bounds = Rect2(-51951, 44037, 8435, 9965)
-
-[node name="groundlines_10_1" type="MeshInstance2D" parent="City/GroundLines"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/groundlines_10_1.res"
-bounds = Rect2(-45116, 41769, 14711, 12233)
-
-[node name="groundlines_10_10" type="MeshInstance2D" parent="City/GroundLines"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/groundlines_10_10.res"
-bounds = Rect2(43530, 41959, 10472, 11556)
-
-[node name="groundlines_10_2" type="MeshInstance2D" parent="City/GroundLines"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/groundlines_10_2.res"
-bounds = Rect2(-37512, 39553, 14471, 14465)
-
-[node name="groundlines_10_3" type="MeshInstance2D" parent="City/GroundLines"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/groundlines_10_3.res"
-bounds = Rect2(-25459, 41771, 11759, 12248)
-
-[node name="groundlines_10_4" type="MeshInstance2D" parent="City/GroundLines"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/groundlines_10_4.res"
-bounds = Rect2(-16091, 42434, 12041, 11773)
-
-[node name="groundlines_10_5" type="MeshInstance2D" parent="City/GroundLines"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/groundlines_10_5.res"
-bounds = Rect2(-5924, 44115, 6988, 9887)
-
-[node name="groundlines_10_6" type="MeshInstance2D" parent="City/GroundLines"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/groundlines_10_6.res"
-bounds = Rect2(11768, 42446, 3600, 2800)
-
-[node name="groundlines_10_7" type="MeshInstance2D" parent="City/GroundLines"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/groundlines_10_7.res"
-bounds = Rect2(14250, 42446, 10634, 8538)
-
-[node name="groundlines_10_8" type="MeshInstance2D" parent="City/GroundLines"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/groundlines_10_8.res"
-bounds = Rect2(24245, 43374, 11019, 10136)
-
-[node name="groundlines_10_9" type="MeshInstance2D" parent="City/GroundLines"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/groundlines_10_9.res"
-bounds = Rect2(33455, 42421, 11729, 11089)
+mesh_path = "res://assets/maps/helwan/groundlines_0_10.res"
+bounds = Rect2(42068, -52510, 11934, 9008)
 
 [node name="groundlines_1_0" type="MeshInstance2D" parent="City/GroundLines"]
 use_parent_material = true
@@ -1068,12 +1027,6 @@ use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/groundlines_1_1.res"
 bounds = Rect2(-47367, -44764, 13368, 13494)
-
-[node name="groundlines_1_10" type="MeshInstance2D" parent="City/GroundLines"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/groundlines_1_10.res"
-bounds = Rect2(43974, -44873, 9510, 11319)
 
 [node name="groundlines_1_2" type="MeshInstance2D" parent="City/GroundLines"]
 use_parent_material = true
@@ -1123,6 +1076,12 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/groundlines_1_9.res"
 bounds = Rect2(33871, -44493, 10977, 10369)
 
+[node name="groundlines_1_10" type="MeshInstance2D" parent="City/GroundLines"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/groundlines_1_10.res"
+bounds = Rect2(43974, -44873, 9510, 11319)
+
 [node name="groundlines_2_0" type="MeshInstance2D" parent="City/GroundLines"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
@@ -1134,12 +1093,6 @@ use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/groundlines_2_1.res"
 bounds = Rect2(-45560, -36026, 12907, 12220)
-
-[node name="groundlines_2_10" type="MeshInstance2D" parent="City/GroundLines"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/groundlines_2_10.res"
-bounds = Rect2(43454, -34351, 10056, 7151)
 
 [node name="groundlines_2_2" type="MeshInstance2D" parent="City/GroundLines"]
 use_parent_material = true
@@ -1189,6 +1142,12 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/groundlines_2_9.res"
 bounds = Rect2(34065, -34481, 11049, 10280)
 
+[node name="groundlines_2_10" type="MeshInstance2D" parent="City/GroundLines"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/groundlines_2_10.res"
+bounds = Rect2(43454, -34351, 10056, 7151)
+
 [node name="groundlines_3_0" type="MeshInstance2D" parent="City/GroundLines"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
@@ -1200,12 +1159,6 @@ use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/groundlines_3_1.res"
 bounds = Rect2(-44557, -25733, 11841, 15894)
-
-[node name="groundlines_3_10" type="MeshInstance2D" parent="City/GroundLines"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/groundlines_3_10.res"
-bounds = Rect2(43920, -23680, 10133, 9669)
 
 [node name="groundlines_3_2" type="MeshInstance2D" parent="City/GroundLines"]
 use_parent_material = true
@@ -1255,6 +1208,12 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/groundlines_3_9.res"
 bounds = Rect2(32854, -24817, 11551, 10199)
 
+[node name="groundlines_3_10" type="MeshInstance2D" parent="City/GroundLines"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/groundlines_3_10.res"
+bounds = Rect2(43920, -23680, 10133, 9669)
+
 [node name="groundlines_4_0" type="MeshInstance2D" parent="City/GroundLines"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
@@ -1266,12 +1225,6 @@ use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/groundlines_4_1.res"
 bounds = Rect2(-47242, -18618, 14248, 14705)
-
-[node name="groundlines_4_10" type="MeshInstance2D" parent="City/GroundLines"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/groundlines_4_10.res"
-bounds = Rect2(43107, -15325, 10895, 12125)
 
 [node name="groundlines_4_2" type="MeshInstance2D" parent="City/GroundLines"]
 use_parent_material = true
@@ -1321,6 +1274,12 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/groundlines_4_9.res"
 bounds = Rect2(33319, -14821, 11422, 10396)
 
+[node name="groundlines_4_10" type="MeshInstance2D" parent="City/GroundLines"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/groundlines_4_10.res"
+bounds = Rect2(43107, -15325, 10895, 12125)
+
 [node name="groundlines_5_0" type="MeshInstance2D" parent="City/GroundLines"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
@@ -1332,12 +1291,6 @@ use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/groundlines_5_1.res"
 bounds = Rect2(-45362, -6860, 12001, 12870)
-
-[node name="groundlines_5_10" type="MeshInstance2D" parent="City/GroundLines"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/groundlines_5_10.res"
-bounds = Rect2(43145, -7933, 10857, 13113)
 
 [node name="groundlines_5_2" type="MeshInstance2D" parent="City/GroundLines"]
 use_parent_material = true
@@ -1387,6 +1340,12 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/groundlines_5_9.res"
 bounds = Rect2(31145, -5362, 13943, 10552)
 
+[node name="groundlines_5_10" type="MeshInstance2D" parent="City/GroundLines"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/groundlines_5_10.res"
+bounds = Rect2(43145, -7933, 10857, 13113)
+
 [node name="groundlines_6_0" type="MeshInstance2D" parent="City/GroundLines"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
@@ -1398,12 +1357,6 @@ use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/groundlines_6_1.res"
 bounds = Rect2(-45017, 3774, 12143, 12416)
-
-[node name="groundlines_6_10" type="MeshInstance2D" parent="City/GroundLines"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/groundlines_6_10.res"
-bounds = Rect2(41672, 4728, 12330, 10382)
 
 [node name="groundlines_6_2" type="MeshInstance2D" parent="City/GroundLines"]
 use_parent_material = true
@@ -1453,6 +1406,12 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/groundlines_6_9.res"
 bounds = Rect2(30915, 4427, 15097, 10724)
 
+[node name="groundlines_6_10" type="MeshInstance2D" parent="City/GroundLines"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/groundlines_6_10.res"
+bounds = Rect2(41672, 4728, 12330, 10382)
+
 [node name="groundlines_7_0" type="MeshInstance2D" parent="City/GroundLines"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
@@ -1464,12 +1423,6 @@ use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/groundlines_7_1.res"
 bounds = Rect2(-44539, 12396, 11815, 12901)
-
-[node name="groundlines_7_10" type="MeshInstance2D" parent="City/GroundLines"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/groundlines_7_10.res"
-bounds = Rect2(43116, 14363, 10886, 10369)
 
 [node name="groundlines_7_2" type="MeshInstance2D" parent="City/GroundLines"]
 use_parent_material = true
@@ -1519,6 +1472,12 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/groundlines_7_9.res"
 bounds = Rect2(33281, 14459, 11837, 10610)
 
+[node name="groundlines_7_10" type="MeshInstance2D" parent="City/GroundLines"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/groundlines_7_10.res"
+bounds = Rect2(43116, 14363, 10886, 10369)
+
 [node name="groundlines_8_0" type="MeshInstance2D" parent="City/GroundLines"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
@@ -1530,12 +1489,6 @@ use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/groundlines_8_1.res"
 bounds = Rect2(-44494, 21843, 11747, 15238)
-
-[node name="groundlines_8_10" type="MeshInstance2D" parent="City/GroundLines"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/groundlines_8_10.res"
-bounds = Rect2(43575, 24429, 10427, 11485)
 
 [node name="groundlines_8_2" type="MeshInstance2D" parent="City/GroundLines"]
 use_parent_material = true
@@ -1585,6 +1538,12 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/groundlines_8_9.res"
 bounds = Rect2(33046, 24156, 11446, 12205)
 
+[node name="groundlines_8_10" type="MeshInstance2D" parent="City/GroundLines"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/groundlines_8_10.res"
+bounds = Rect2(43575, 24429, 10427, 11485)
+
 [node name="groundlines_9_0" type="MeshInstance2D" parent="City/GroundLines"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
@@ -1596,12 +1555,6 @@ use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/groundlines_9_1.res"
 bounds = Rect2(-44993, 34046, 11475, 11906)
-
-[node name="groundlines_9_10" type="MeshInstance2D" parent="City/GroundLines"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/groundlines_9_10.res"
-bounds = Rect2(43035, 33378, 10972, 12285)
 
 [node name="groundlines_9_2" type="MeshInstance2D" parent="City/GroundLines"]
 use_parent_material = true
@@ -1650,6 +1603,78 @@ use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/groundlines_9_9.res"
 bounds = Rect2(33219, 33039, 12444, 12974)
+
+[node name="groundlines_9_10" type="MeshInstance2D" parent="City/GroundLines"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/groundlines_9_10.res"
+bounds = Rect2(43035, 33378, 10972, 12285)
+
+[node name="groundlines_10_0" type="MeshInstance2D" parent="City/GroundLines"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/groundlines_10_0.res"
+bounds = Rect2(-51951, 44037, 8435, 9965)
+
+[node name="groundlines_10_1" type="MeshInstance2D" parent="City/GroundLines"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/groundlines_10_1.res"
+bounds = Rect2(-45116, 41769, 14711, 12233)
+
+[node name="groundlines_10_2" type="MeshInstance2D" parent="City/GroundLines"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/groundlines_10_2.res"
+bounds = Rect2(-37512, 39553, 14471, 14465)
+
+[node name="groundlines_10_3" type="MeshInstance2D" parent="City/GroundLines"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/groundlines_10_3.res"
+bounds = Rect2(-25459, 41771, 11759, 12248)
+
+[node name="groundlines_10_4" type="MeshInstance2D" parent="City/GroundLines"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/groundlines_10_4.res"
+bounds = Rect2(-16091, 42434, 12041, 11773)
+
+[node name="groundlines_10_5" type="MeshInstance2D" parent="City/GroundLines"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/groundlines_10_5.res"
+bounds = Rect2(-5924, 44115, 6988, 9887)
+
+[node name="groundlines_10_6" type="MeshInstance2D" parent="City/GroundLines"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/groundlines_10_6.res"
+bounds = Rect2(11768, 42446, 3600, 2800)
+
+[node name="groundlines_10_7" type="MeshInstance2D" parent="City/GroundLines"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/groundlines_10_7.res"
+bounds = Rect2(14250, 42446, 10634, 8538)
+
+[node name="groundlines_10_8" type="MeshInstance2D" parent="City/GroundLines"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/groundlines_10_8.res"
+bounds = Rect2(24245, 43374, 11019, 10136)
+
+[node name="groundlines_10_9" type="MeshInstance2D" parent="City/GroundLines"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/groundlines_10_9.res"
+bounds = Rect2(33455, 42421, 11729, 11089)
+
+[node name="groundlines_10_10" type="MeshInstance2D" parent="City/GroundLines"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/groundlines_10_10.res"
+bounds = Rect2(43530, 41959, 10472, 11556)
 
 [node name="halos_0_0" type="MeshInstance2D" parent="City/Halos"]
 use_parent_material = true
@@ -1711,72 +1736,6 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/halos_0_9.res"
 bounds = Rect2(34188, -51489, 9730, 5504)
 
-[node name="halos_10_0" type="MeshInstance2D" parent="City/Halos"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/halos_10_0.res"
-bounds = Rect2(-46076, 48171, 2033, 5848)
-
-[node name="halos_10_1" type="MeshInstance2D" parent="City/Halos"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/halos_10_1.res"
-bounds = Rect2(-44391, 44061, 11275, 9976)
-
-[node name="halos_10_10" type="MeshInstance2D" parent="City/Halos"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/halos_10_10.res"
-bounds = Rect2(42998, 44061, 10833, 6073)
-
-[node name="halos_10_2" type="MeshInstance2D" parent="City/Halos"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/halos_10_2.res"
-bounds = Rect2(-36139, 43926, 11802, 10111)
-
-[node name="halos_10_3" type="MeshInstance2D" parent="City/Halos"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/halos_10_3.res"
-bounds = Rect2(-24759, 44004, 10124, 9966)
-
-[node name="halos_10_4" type="MeshInstance2D" parent="City/Halos"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/halos_10_4.res"
-bounds = Rect2(-14890, 43927, 10103, 9393)
-
-[node name="halos_10_5" type="MeshInstance2D" parent="City/Halos"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/halos_10_5.res"
-bounds = Rect2(-5004, 44099, 5815, 9927)
-
-[node name="halos_10_6" type="MeshInstance2D" parent="City/Halos"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/halos_10_6.res"
-bounds = Rect2(9617, 44616, 4886, 1986)
-
-[node name="halos_10_7" type="MeshInstance2D" parent="City/Halos"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/halos_10_7.res"
-bounds = Rect2(15423, 45496, 682, 657)
-
-[node name="halos_10_8" type="MeshInstance2D" parent="City/Halos"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/halos_10_8.res"
-bounds = Rect2(24565, 43212, 10153, 9946)
-
-[node name="halos_10_9" type="MeshInstance2D" parent="City/Halos"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/halos_10_9.res"
-bounds = Rect2(33863, 43351, 11031, 7847)
-
 [node name="halos_1_0" type="MeshInstance2D" parent="City/Halos"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
@@ -1788,12 +1747,6 @@ use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/halos_1_1.res"
 bounds = Rect2(-44427, -44483, 10255, 10510)
-
-[node name="halos_1_10" type="MeshInstance2D" parent="City/Halos"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/halos_1_10.res"
-bounds = Rect2(45208, -41902, 946, 2600)
 
 [node name="halos_1_2" type="MeshInstance2D" parent="City/Halos"]
 use_parent_material = true
@@ -1843,6 +1796,12 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/halos_1_9.res"
 bounds = Rect2(37761, -39980, 5525, 4894)
 
+[node name="halos_1_10" type="MeshInstance2D" parent="City/Halos"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/halos_1_10.res"
+bounds = Rect2(45208, -41902, 946, 2600)
+
 [node name="halos_2_0" type="MeshInstance2D" parent="City/Halos"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
@@ -1854,12 +1813,6 @@ use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/halos_2_1.res"
 bounds = Rect2(-44415, -34655, 10275, 10267)
-
-[node name="halos_2_10" type="MeshInstance2D" parent="City/Halos"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/halos_2_10.res"
-bounds = Rect2(44140, -28415, 1090, 3941)
 
 [node name="halos_2_2" type="MeshInstance2D" parent="City/Halos"]
 use_parent_material = true
@@ -1909,6 +1862,12 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/halos_2_9.res"
 bounds = Rect2(34088, -33169, 10354, 8872)
 
+[node name="halos_2_10" type="MeshInstance2D" parent="City/Halos"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/halos_2_10.res"
+bounds = Rect2(44140, -28415, 1090, 3941)
+
 [node name="halos_3_0" type="MeshInstance2D" parent="City/Halos"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
@@ -1920,12 +1879,6 @@ use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/halos_3_1.res"
 bounds = Rect2(-44491, -24708, 10349, 10171)
-
-[node name="halos_3_10" type="MeshInstance2D" parent="City/Halos"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/halos_3_10.res"
-bounds = Rect2(43904, -24548, 10196, 9971)
 
 [node name="halos_3_2" type="MeshInstance2D" parent="City/Halos"]
 use_parent_material = true
@@ -1975,6 +1928,12 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/halos_3_9.res"
 bounds = Rect2(33603, -24795, 10939, 10216)
 
+[node name="halos_3_10" type="MeshInstance2D" parent="City/Halos"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/halos_3_10.res"
+bounds = Rect2(43904, -24548, 10196, 9971)
+
 [node name="halos_4_0" type="MeshInstance2D" parent="City/Halos"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
@@ -1986,12 +1945,6 @@ use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/halos_4_1.res"
 bounds = Rect2(-45247, -14893, 11101, 8040)
-
-[node name="halos_4_10" type="MeshInstance2D" parent="City/Halos"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/halos_4_10.res"
-bounds = Rect2(44020, -14911, 10005, 10151)
 
 [node name="halos_4_2" type="MeshInstance2D" parent="City/Halos"]
 use_parent_material = true
@@ -2041,6 +1994,12 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/halos_4_9.res"
 bounds = Rect2(34137, -14917, 10202, 10148)
 
+[node name="halos_4_10" type="MeshInstance2D" parent="City/Halos"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/halos_4_10.res"
+bounds = Rect2(44020, -14911, 10005, 10151)
+
 [node name="halos_5_0" type="MeshInstance2D" parent="City/Halos"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
@@ -2052,12 +2011,6 @@ use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/halos_5_1.res"
 bounds = Rect2(-44485, -508, 10297, 5657)
-
-[node name="halos_5_10" type="MeshInstance2D" parent="City/Halos"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/halos_5_10.res"
-bounds = Rect2(43934, -5112, 10096, 10233)
 
 [node name="halos_5_2" type="MeshInstance2D" parent="City/Halos"]
 use_parent_material = true
@@ -2107,6 +2060,12 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/halos_5_9.res"
 bounds = Rect2(33677, -5321, 10767, 10451)
 
+[node name="halos_5_10" type="MeshInstance2D" parent="City/Halos"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/halos_5_10.res"
+bounds = Rect2(43934, -5112, 10096, 10233)
+
 [node name="halos_6_0" type="MeshInstance2D" parent="City/Halos"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
@@ -2118,12 +2077,6 @@ use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/halos_6_1.res"
 bounds = Rect2(-44431, 3734, 10728, 11154)
-
-[node name="halos_6_10" type="MeshInstance2D" parent="City/Halos"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/halos_6_10.res"
-bounds = Rect2(44035, 4648, 10065, 10253)
 
 [node name="halos_6_2" type="MeshInstance2D" parent="City/Halos"]
 use_parent_material = true
@@ -2173,6 +2126,12 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/halos_6_9.res"
 bounds = Rect2(34046, 4745, 10266, 10182)
 
+[node name="halos_6_10" type="MeshInstance2D" parent="City/Halos"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/halos_6_10.res"
+bounds = Rect2(44035, 4648, 10065, 10253)
+
 [node name="halos_7_0" type="MeshInstance2D" parent="City/Halos"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
@@ -2184,12 +2143,6 @@ use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/halos_7_1.res"
 bounds = Rect2(-44670, 14511, 10595, 14049)
-
-[node name="halos_7_10" type="MeshInstance2D" parent="City/Halos"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/halos_7_10.res"
-bounds = Rect2(43890, 14598, 10210, 10022)
 
 [node name="halos_7_2" type="MeshInstance2D" parent="City/Halos"]
 use_parent_material = true
@@ -2239,6 +2192,12 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/halos_7_9.res"
 bounds = Rect2(33274, 14441, 11177, 10713)
 
+[node name="halos_7_10" type="MeshInstance2D" parent="City/Halos"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/halos_7_10.res"
+bounds = Rect2(43890, 14598, 10210, 10022)
+
 [node name="halos_8_0" type="MeshInstance2D" parent="City/Halos"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
@@ -2250,12 +2209,6 @@ use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/halos_8_1.res"
 bounds = Rect2(-44670, 21067, 11125, 13472)
-
-[node name="halos_8_10" type="MeshInstance2D" parent="City/Halos"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/halos_8_10.res"
-bounds = Rect2(43921, 24420, 10179, 10359)
 
 [node name="halos_8_2" type="MeshInstance2D" parent="City/Halos"]
 use_parent_material = true
@@ -2299,17 +2252,17 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/halos_8_9.res"
 bounds = Rect2(33771, 24001, 10590, 10460)
 
+[node name="halos_8_10" type="MeshInstance2D" parent="City/Halos"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/halos_8_10.res"
+bounds = Rect2(43921, 24420, 10179, 10359)
+
 [node name="halos_9_1" type="MeshInstance2D" parent="City/Halos"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/halos_9_1.res"
 bounds = Rect2(-42181, 34220, 8197, 10112)
-
-[node name="halos_9_10" type="MeshInstance2D" parent="City/Halos"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/halos_9_10.res"
-bounds = Rect2(43660, 33573, 10440, 10697)
 
 [node name="halos_9_2" type="MeshInstance2D" parent="City/Halos"]
 use_parent_material = true
@@ -2352,6 +2305,78 @@ use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/halos_9_9.res"
 bounds = Rect2(33595, 34251, 11277, 10882)
+
+[node name="halos_9_10" type="MeshInstance2D" parent="City/Halos"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/halos_9_10.res"
+bounds = Rect2(43660, 33573, 10440, 10697)
+
+[node name="halos_10_0" type="MeshInstance2D" parent="City/Halos"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/halos_10_0.res"
+bounds = Rect2(-46076, 48171, 2033, 5848)
+
+[node name="halos_10_1" type="MeshInstance2D" parent="City/Halos"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/halos_10_1.res"
+bounds = Rect2(-44391, 44061, 11275, 9976)
+
+[node name="halos_10_2" type="MeshInstance2D" parent="City/Halos"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/halos_10_2.res"
+bounds = Rect2(-36139, 43926, 11802, 10111)
+
+[node name="halos_10_3" type="MeshInstance2D" parent="City/Halos"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/halos_10_3.res"
+bounds = Rect2(-24759, 44004, 10124, 9966)
+
+[node name="halos_10_4" type="MeshInstance2D" parent="City/Halos"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/halos_10_4.res"
+bounds = Rect2(-14890, 43927, 10103, 9393)
+
+[node name="halos_10_5" type="MeshInstance2D" parent="City/Halos"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/halos_10_5.res"
+bounds = Rect2(-5004, 44099, 5815, 9927)
+
+[node name="halos_10_6" type="MeshInstance2D" parent="City/Halos"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/halos_10_6.res"
+bounds = Rect2(9617, 44616, 4886, 1986)
+
+[node name="halos_10_7" type="MeshInstance2D" parent="City/Halos"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/halos_10_7.res"
+bounds = Rect2(15423, 45496, 682, 657)
+
+[node name="halos_10_8" type="MeshInstance2D" parent="City/Halos"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/halos_10_8.res"
+bounds = Rect2(24565, 43212, 10153, 9946)
+
+[node name="halos_10_9" type="MeshInstance2D" parent="City/Halos"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/halos_10_9.res"
+bounds = Rect2(33863, 43351, 11031, 7847)
+
+[node name="halos_10_10" type="MeshInstance2D" parent="City/Halos"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/halos_10_10.res"
+bounds = Rect2(42998, 44061, 10833, 6073)
 
 [node name="interiors_0_0" type="MeshInstance2D" parent="City/Interiors"]
 use_parent_material = true
@@ -2413,71 +2438,11 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/interiors_0_9.res"
 bounds = Rect2(34454, -51438, 9413, 5403)
 
-[node name="interiors_10_0" type="MeshInstance2D" parent="City/Interiors"]
+[node name="interiors_0_10" type="MeshInstance2D" parent="City/Interiors"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/interiors_10_0.res"
-bounds = Rect2(-46064, 48216, 2024, 5686)
-
-[node name="interiors_10_1" type="MeshInstance2D" parent="City/Interiors"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/interiors_10_1.res"
-bounds = Rect2(-44189, 43097, 11095, 10884)
-
-[node name="interiors_10_10" type="MeshInstance2D" parent="City/Interiors"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/interiors_10_10.res"
-bounds = Rect2(43664, 43893, 10120, 5974)
-
-[node name="interiors_10_2" type="MeshInstance2D" parent="City/Interiors"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/interiors_10_2.res"
-bounds = Rect2(-34979, 43670, 10967, 10321)
-
-[node name="interiors_10_3" type="MeshInstance2D" parent="City/Interiors"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/interiors_10_3.res"
-bounds = Rect2(-25297, 43524, 11315, 10476)
-
-[node name="interiors_10_4" type="MeshInstance2D" parent="City/Interiors"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/interiors_10_4.res"
-bounds = Rect2(-15980, 44172, 11128, 9015)
-
-[node name="interiors_10_5" type="MeshInstance2D" parent="City/Interiors"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/interiors_10_5.res"
-bounds = Rect2(-5140, 44160, 5890, 9818)
-
-[node name="interiors_10_6" type="MeshInstance2D" parent="City/Interiors"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/interiors_10_6.res"
-bounds = Rect2(9729, 42447, 5639, 4669)
-
-[node name="interiors_10_7" type="MeshInstance2D" parent="City/Interiors"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/interiors_10_7.res"
-bounds = Rect2(14354, 42447, 1610, 3566)
-
-[node name="interiors_10_8" type="MeshInstance2D" parent="City/Interiors"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/interiors_10_8.res"
-bounds = Rect2(24538, 43351, 11372, 9866)
-
-[node name="interiors_10_9" type="MeshInstance2D" parent="City/Interiors"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/interiors_10_9.res"
-bounds = Rect2(35206, 43671, 9549, 7476)
+mesh_path = "res://assets/maps/helwan/interiors_0_10.res"
+bounds = Rect2(45108, -48335, 4746, 1612)
 
 [node name="interiors_1_0" type="MeshInstance2D" parent="City/Interiors"]
 use_parent_material = true
@@ -2490,12 +2455,6 @@ use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/interiors_1_1.res"
 bounds = Rect2(-44306, -44318, 10050, 10409)
-
-[node name="interiors_1_10" type="MeshInstance2D" parent="City/Interiors"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/interiors_1_10.res"
-bounds = Rect2(43813, -41943, 4955, 7011)
 
 [node name="interiors_1_2" type="MeshInstance2D" parent="City/Interiors"]
 use_parent_material = true
@@ -2545,6 +2504,12 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/interiors_1_9.res"
 bounds = Rect2(33871, -40370, 10684, 5233)
 
+[node name="interiors_1_10" type="MeshInstance2D" parent="City/Interiors"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/interiors_1_10.res"
+bounds = Rect2(43813, -43709, 5677, 8777)
+
 [node name="interiors_2_0" type="MeshInstance2D" parent="City/Interiors"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
@@ -2556,12 +2521,6 @@ use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/interiors_2_1.res"
 bounds = Rect2(-44358, -34536, 10172, 10258)
-
-[node name="interiors_2_10" type="MeshInstance2D" parent="City/Interiors"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/interiors_2_10.res"
-bounds = Rect2(44188, -28367, 994, 1343)
 
 [node name="interiors_2_2" type="MeshInstance2D" parent="City/Interiors"]
 use_parent_material = true
@@ -2609,7 +2568,13 @@ bounds = Rect2(24404, -35218, 10196, 10822)
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/interiors_2_9.res"
-bounds = Rect2(34004, -33912, 10369, 9567)
+bounds = Rect2(34004, -34263, 10369, 9917)
+
+[node name="interiors_2_10" type="MeshInstance2D" parent="City/Interiors"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/interiors_2_10.res"
+bounds = Rect2(44188, -28367, 994, 1343)
 
 [node name="interiors_3_0" type="MeshInstance2D" parent="City/Interiors"]
 use_parent_material = true
@@ -2622,12 +2587,6 @@ use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/interiors_3_1.res"
 bounds = Rect2(-44304, -24655, 10118, 10073)
-
-[node name="interiors_3_10" type="MeshInstance2D" parent="City/Interiors"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/interiors_3_10.res"
-bounds = Rect2(43940, -23794, 10061, 9206)
 
 [node name="interiors_3_2" type="MeshInstance2D" parent="City/Interiors"]
 use_parent_material = true
@@ -2677,6 +2636,12 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/interiors_3_9.res"
 bounds = Rect2(34256, -24732, 10132, 10106)
 
+[node name="interiors_3_10" type="MeshInstance2D" parent="City/Interiors"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/interiors_3_10.res"
+bounds = Rect2(43940, -23794, 10061, 9206)
+
 [node name="interiors_4_0" type="MeshInstance2D" parent="City/Interiors"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
@@ -2687,13 +2652,7 @@ bounds = Rect2(-50924, -14851, 7492, 9970)
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/interiors_4_1.res"
-bounds = Rect2(-44595, -14843, 10367, 8766)
-
-[node name="interiors_4_10" type="MeshInstance2D" parent="City/Interiors"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/interiors_4_10.res"
-bounds = Rect2(43965, -14835, 10012, 10175)
+bounds = Rect2(-44595, -14843, 10367, 9806)
 
 [node name="interiors_4_2" type="MeshInstance2D" parent="City/Interiors"]
 use_parent_material = true
@@ -2743,6 +2702,12 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/interiors_4_9.res"
 bounds = Rect2(34238, -14821, 10130, 10154)
 
+[node name="interiors_4_10" type="MeshInstance2D" parent="City/Interiors"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/interiors_4_10.res"
+bounds = Rect2(43965, -14835, 10012, 10175)
+
 [node name="interiors_5_0" type="MeshInstance2D" parent="City/Interiors"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
@@ -2753,13 +2718,7 @@ bounds = Rect2(-48338, -4948, 4702, 9898)
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/interiors_5_1.res"
-bounds = Rect2(-44542, -2812, 10285, 7903)
-
-[node name="interiors_5_10" type="MeshInstance2D" parent="City/Interiors"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/interiors_5_10.res"
-bounds = Rect2(44020, -5163, 9961, 10240)
+bounds = Rect2(-44542, -4864, 10285, 9955)
 
 [node name="interiors_5_2" type="MeshInstance2D" parent="City/Interiors"]
 use_parent_material = true
@@ -2809,23 +2768,23 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/interiors_5_9.res"
 bounds = Rect2(33737, -5198, 10592, 10200)
 
+[node name="interiors_5_10" type="MeshInstance2D" parent="City/Interiors"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/interiors_5_10.res"
+bounds = Rect2(44020, -5163, 9961, 10240)
+
 [node name="interiors_6_0" type="MeshInstance2D" parent="City/Interiors"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/interiors_6_0.res"
-bounds = Rect2(-47692, 4807, 3643, 9870)
+bounds = Rect2(-47692, 4807, 3643, 9890)
 
 [node name="interiors_6_1" type="MeshInstance2D" parent="City/Interiors"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/interiors_6_1.res"
 bounds = Rect2(-44383, 3712, 10680, 11178)
-
-[node name="interiors_6_10" type="MeshInstance2D" parent="City/Interiors"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/interiors_6_10.res"
-bounds = Rect2(44062, 4772, 9938, 10080)
 
 [node name="interiors_6_2" type="MeshInstance2D" parent="City/Interiors"]
 use_parent_material = true
@@ -2875,23 +2834,23 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/interiors_6_9.res"
 bounds = Rect2(34252, 4781, 10017, 10095)
 
+[node name="interiors_6_10" type="MeshInstance2D" parent="City/Interiors"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/interiors_6_10.res"
+bounds = Rect2(44062, 4772, 9938, 10080)
+
 [node name="interiors_7_0" type="MeshInstance2D" parent="City/Interiors"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/interiors_7_0.res"
-bounds = Rect2(-50425, 14789, 6332, 8900)
+bounds = Rect2(-50425, 14781, 6332, 8908)
 
 [node name="interiors_7_1" type="MeshInstance2D" parent="City/Interiors"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/interiors_7_1.res"
 bounds = Rect2(-44132, 14542, 10338, 10695)
-
-[node name="interiors_7_10" type="MeshInstance2D" parent="City/Interiors"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/interiors_7_10.res"
-bounds = Rect2(44029, 14567, 9971, 10150)
 
 [node name="interiors_7_2" type="MeshInstance2D" parent="City/Interiors"]
 use_parent_material = true
@@ -2941,6 +2900,12 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/interiors_7_9.res"
 bounds = Rect2(33274, 14604, 11108, 10415)
 
+[node name="interiors_7_10" type="MeshInstance2D" parent="City/Interiors"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/interiors_7_10.res"
+bounds = Rect2(44029, 14567, 9971, 10150)
+
 [node name="interiors_8_0" type="MeshInstance2D" parent="City/Interiors"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
@@ -2952,12 +2917,6 @@ use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/interiors_8_1.res"
 bounds = Rect2(-44552, 21067, 11649, 13311)
-
-[node name="interiors_8_10" type="MeshInstance2D" parent="City/Interiors"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/interiors_8_10.res"
-bounds = Rect2(44120, 24468, 9881, 10311)
 
 [node name="interiors_8_2" type="MeshInstance2D" parent="City/Interiors"]
 use_parent_material = true
@@ -3007,6 +2966,12 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/interiors_8_9.res"
 bounds = Rect2(34044, 24537, 10299, 10437)
 
+[node name="interiors_8_10" type="MeshInstance2D" parent="City/Interiors"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/interiors_8_10.res"
+bounds = Rect2(44120, 24468, 9881, 10311)
+
 [node name="interiors_9_0" type="MeshInstance2D" parent="City/Interiors"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
@@ -3018,12 +2983,6 @@ use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/interiors_9_1.res"
 bounds = Rect2(-42133, 34122, 8568, 11214)
-
-[node name="interiors_9_10" type="MeshInstance2D" parent="City/Interiors"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/interiors_9_10.res"
-bounds = Rect2(43151, 33503, 10849, 10978)
 
 [node name="interiors_9_2" type="MeshInstance2D" parent="City/Interiors"]
 use_parent_material = true
@@ -3073,107 +3032,1451 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/interiors_9_9.res"
 bounds = Rect2(33334, 33503, 12321, 11101)
 
+[node name="interiors_9_10" type="MeshInstance2D" parent="City/Interiors"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/interiors_9_10.res"
+bounds = Rect2(43151, 33503, 10849, 10978)
+
+[node name="interiors_10_0" type="MeshInstance2D" parent="City/Interiors"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/interiors_10_0.res"
+bounds = Rect2(-46064, 48216, 2024, 5686)
+
+[node name="interiors_10_1" type="MeshInstance2D" parent="City/Interiors"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/interiors_10_1.res"
+bounds = Rect2(-44189, 43097, 11095, 10884)
+
+[node name="interiors_10_2" type="MeshInstance2D" parent="City/Interiors"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/interiors_10_2.res"
+bounds = Rect2(-34979, 43670, 10967, 10321)
+
+[node name="interiors_10_3" type="MeshInstance2D" parent="City/Interiors"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/interiors_10_3.res"
+bounds = Rect2(-25297, 43524, 11315, 10476)
+
+[node name="interiors_10_4" type="MeshInstance2D" parent="City/Interiors"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/interiors_10_4.res"
+bounds = Rect2(-15980, 44172, 11128, 9015)
+
+[node name="interiors_10_5" type="MeshInstance2D" parent="City/Interiors"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/interiors_10_5.res"
+bounds = Rect2(-5140, 44160, 5890, 9818)
+
+[node name="interiors_10_6" type="MeshInstance2D" parent="City/Interiors"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/interiors_10_6.res"
+bounds = Rect2(9729, 42447, 5639, 4669)
+
+[node name="interiors_10_7" type="MeshInstance2D" parent="City/Interiors"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/interiors_10_7.res"
+bounds = Rect2(14354, 42447, 1610, 3566)
+
+[node name="interiors_10_8" type="MeshInstance2D" parent="City/Interiors"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/interiors_10_8.res"
+bounds = Rect2(24538, 43351, 11372, 9866)
+
+[node name="interiors_10_9" type="MeshInstance2D" parent="City/Interiors"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/interiors_10_9.res"
+bounds = Rect2(35206, 43671, 9549, 7476)
+
+[node name="interiors_10_10" type="MeshInstance2D" parent="City/Interiors"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/interiors_10_10.res"
+bounds = Rect2(43664, 43893, 10120, 5974)
+
+[node name="walls_0_0" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_0_0.res"
+bounds = Rect2(-53983, -53937, 9845, 9819)
+
+[node name="walls_0_1" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_0_1.res"
+bounds = Rect2(-45000, -53970, 10754, 9894)
+
+[node name="walls_0_2" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_0_2.res"
+bounds = Rect2(-35100, -53983, 10677, 9907)
+
+[node name="walls_0_3" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_0_3.res"
+bounds = Rect2(-25232, -54000, 11252, 9944)
+
+[node name="walls_0_4" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_0_4.res"
+bounds = Rect2(-15735, -54000, 10731, 10287)
+
+[node name="walls_0_5" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_0_5.res"
+bounds = Rect2(-5811, -54000, 10883, 10020)
+
+[node name="walls_0_6" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_0_6.res"
+bounds = Rect2(3904, -53980, 10898, 9870)
+
+[node name="walls_0_7" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_0_7.res"
+bounds = Rect2(14255, -54000, 10276, 8448)
+
+[node name="walls_0_8" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_0_8.res"
+bounds = Rect2(23996, -53980, 10445, 9695)
+
+[node name="walls_0_9" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_0_9.res"
+bounds = Rect2(34180, -51110, 8502, 5074)
+
+[node name="walls_1_0" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_1_0.res"
+bounds = Rect2(-53977, -44432, 9874, 10125)
+
+[node name="walls_1_1" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_1_1.res"
+bounds = Rect2(-45190, -44678, 10925, 10768)
+
+[node name="walls_1_2" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_1_2.res"
+bounds = Rect2(-34861, -44809, 10392, 10588)
+
+[node name="walls_1_3" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_1_3.res"
+bounds = Rect2(-25777, -44756, 11137, 10542)
+
+[node name="walls_1_4" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_1_4.res"
+bounds = Rect2(-15657, -44544, 10868, 10268)
+
+[node name="walls_1_5" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_1_5.res"
+bounds = Rect2(-5559, -44848, 10743, 10637)
+
+[node name="walls_1_6" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_1_6.res"
+bounds = Rect2(4382, -44308, 10105, 10145)
+
+[node name="walls_1_7" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_1_7.res"
+bounds = Rect2(14073, -42370, 2816, 7946)
+
+[node name="walls_1_8" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_1_8.res"
+bounds = Rect2(24604, -43801, 9340, 9292)
+
+[node name="walls_1_9" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_1_9.res"
+bounds = Rect2(37812, -39929, 5408, 4793)
+
+[node name="walls_1_10" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_1_10.res"
+bounds = Rect2(45347, -41802, 669, 2361)
+
+[node name="walls_2_0" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_2_0.res"
+bounds = Rect2(-51817, -35159, 7733, 10653)
+
+[node name="walls_2_1" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_2_1.res"
+bounds = Rect2(-44949, -35012, 10682, 10581)
+
+[node name="walls_2_2" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_2_2.res"
+bounds = Rect2(-35111, -35123, 10652, 10620)
+
+[node name="walls_2_3" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_2_3.res"
+bounds = Rect2(-25217, -35155, 10583, 10758)
+
+[node name="walls_2_4" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_2_4.res"
+bounds = Rect2(-15327, -34960, 10518, 10547)
+
+[node name="walls_2_5" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_2_5.res"
+bounds = Rect2(-5341, -35308, 10326, 10860)
+
+[node name="walls_2_6" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_2_6.res"
+bounds = Rect2(4484, -35465, 10241, 11016)
+
+[node name="walls_2_7" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_2_7.res"
+bounds = Rect2(14421, -34959, 10142, 10482)
+
+[node name="walls_2_8" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_2_8.res"
+bounds = Rect2(23683, -34423, 10792, 10028)
+
+[node name="walls_2_9" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_2_9.res"
+bounds = Rect2(33537, -33118, 10639, 8730)
+
+[node name="walls_2_10" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_2_10.res"
+bounds = Rect2(43229, -28367, 1952, 1397)
+
+[node name="walls_3_0" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_3_0.res"
+bounds = Rect2(-51814, -25319, 7768, 10637)
+
+[node name="walls_3_1" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_3_1.res"
+bounds = Rect2(-44647, -25809, 10436, 11164)
+
+[node name="walls_3_2" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_3_2.res"
+bounds = Rect2(-34995, -25413, 10498, 10830)
+
+[node name="walls_3_3" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_3_3.res"
+bounds = Rect2(-25361, -25209, 10736, 10549)
+
+[node name="walls_3_4" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_3_4.res"
+bounds = Rect2(-15546, -25356, 10756, 11380)
+
+[node name="walls_3_5" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_3_5.res"
+bounds = Rect2(-5511, -25385, 10501, 10731)
+
+[node name="walls_3_6" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_3_6.res"
+bounds = Rect2(4499, -25124, 10371, 10423)
+
+[node name="walls_3_7" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_3_7.res"
+bounds = Rect2(13723, -25137, 11019, 10579)
+
+[node name="walls_3_8" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_3_8.res"
+bounds = Rect2(23845, -25011, 11169, 10508)
+
+[node name="walls_3_9" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_3_9.res"
+bounds = Rect2(33981, -25263, 10407, 10637)
+
+[node name="walls_3_10" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_3_10.res"
+bounds = Rect2(43664, -23882, 10215, 9223)
+
+[node name="walls_4_0" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_4_0.res"
+bounds = Rect2(-50924, -15348, 6712, 10467)
+
+[node name="walls_4_1" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_4_1.res"
+bounds = Rect2(-44994, -15354, 10705, 6510)
+
+[node name="walls_4_2" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_4_2.res"
+bounds = Rect2(-34753, -15766, 10249, 10823)
+
+[node name="walls_4_3" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_4_3.res"
+bounds = Rect2(-25242, -15813, 10646, 10942)
+
+[node name="walls_4_4" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_4_4.res"
+bounds = Rect2(-15294, -15490, 10538, 10636)
+
+[node name="walls_4_5" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_4_5.res"
+bounds = Rect2(-6109, -15589, 11100, 10747)
+
+[node name="walls_4_6" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_4_6.res"
+bounds = Rect2(4066, -15955, 10773, 11069)
+
+[node name="walls_4_7" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_4_7.res"
+bounds = Rect2(13838, -15333, 10802, 10510)
+
+[node name="walls_4_8" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_4_8.res"
+bounds = Rect2(23459, -15238, 11215, 10404)
+
+[node name="walls_4_9" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_4_9.res"
+bounds = Rect2(33725, -15360, 10490, 10552)
+
+[node name="walls_4_10" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_4_10.res"
+bounds = Rect2(43335, -15268, 10643, 10609)
+
+[node name="walls_5_0" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_5_0.res"
+bounds = Rect2(-48338, -4948, 4201, 9898)
+
+[node name="walls_5_1" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_5_1.res"
+bounds = Rect2(-45180, -108, 8713, 4797)
+
+[node name="walls_5_2" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_5_2.res"
+bounds = Rect2(-34240, -5535, 9779, 10505)
+
+[node name="walls_5_3" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_5_3.res"
+bounds = Rect2(-25204, -5302, 10576, 10206)
+
+[node name="walls_5_4" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_5_4.res"
+bounds = Rect2(-15113, -5478, 10302, 10476)
+
+[node name="walls_5_5" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_5_5.res"
+bounds = Rect2(-5464, -5675, 10499, 10613)
+
+[node name="walls_5_6" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_5_6.res"
+bounds = Rect2(3641, -5757, 11179, 10957)
+
+[node name="walls_5_7" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_5_7.res"
+bounds = Rect2(13519, -5722, 10767, 10611)
+
+[node name="walls_5_8" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_5_8.res"
+bounds = Rect2(24028, -5394, 10292, 10467)
+
+[node name="walls_5_9" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_5_9.res"
+bounds = Rect2(33109, -5675, 11221, 10621)
+
+[node name="walls_5_10" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_5_10.res"
+bounds = Rect2(43403, -5723, 10579, 10749)
+
+[node name="walls_6_0" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_6_0.res"
+bounds = Rect2(-47692, 4421, 3594, 10243)
+
+[node name="walls_6_1" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_6_1.res"
+bounds = Rect2(-44851, 4417, 10562, 10420)
+
+[node name="walls_6_2" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_6_2.res"
+bounds = Rect2(-35252, 4001, 10813, 10914)
+
+[node name="walls_6_3" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_6_3.res"
+bounds = Rect2(-25054, 4289, 10330, 10485)
+
+[node name="walls_6_4" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_6_4.res"
+bounds = Rect2(-15609, 4161, 10838, 10950)
+
+[node name="walls_6_5" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_6_5.res"
+bounds = Rect2(-5598, 4360, 10687, 10268)
+
+[node name="walls_6_6" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_6_6.res"
+bounds = Rect2(3847, 4315, 11134, 10426)
+
+[node name="walls_6_7" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_6_7.res"
+bounds = Rect2(12537, 4403, 12152, 8399)
+
+[node name="walls_6_8" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_6_8.res"
+bounds = Rect2(24024, 4327, 10447, 10458)
+
+[node name="walls_6_9" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_6_9.res"
+bounds = Rect2(33435, 4118, 10484, 10159)
+
+[node name="walls_6_10" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_6_10.res"
+bounds = Rect2(43787, 3868, 10213, 10962)
+
+[node name="walls_7_0" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_7_0.res"
+bounds = Rect2(-50353, 14164, 5943, 9472)
+
+[node name="walls_7_1" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_7_1.res"
+bounds = Rect2(-44911, 14269, 10848, 10419)
+
+[node name="walls_7_2" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_7_2.res"
+bounds = Rect2(-35515, 14150, 10930, 10454)
+
+[node name="walls_7_3" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_7_3.res"
+bounds = Rect2(-24741, 13645, 10153, 11059)
+
+[node name="walls_7_4" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_7_4.res"
+bounds = Rect2(-15250, 13754, 10282, 10856)
+
+[node name="walls_7_5" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_7_5.res"
+bounds = Rect2(-4978, 14039, 7542, 10598)
+
+[node name="walls_7_6" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_7_6.res"
+bounds = Rect2(7264, 10206, 4252, 7372)
+
+[node name="walls_7_7" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_7_7.res"
+bounds = Rect2(23814, 15902, 347, 7862)
+
+[node name="walls_7_8" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_7_8.res"
+bounds = Rect2(24252, 14731, 9971, 9239)
+
+[node name="walls_7_9" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_7_9.res"
+bounds = Rect2(33677, 14494, 10568, 9277)
+
+[node name="walls_7_10" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_7_10.res"
+bounds = Rect2(43354, 14186, 10646, 10531)
+
+[node name="walls_8_0" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_8_0.res"
+bounds = Rect2(-46608, 31364, 109, 135)
+
+[node name="walls_8_1" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_8_1.res"
+bounds = Rect2(-44552, 21067, 10899, 13280)
+
+[node name="walls_8_2" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_8_2.res"
+bounds = Rect2(-34726, 24280, 10305, 10195)
+
+[node name="walls_8_3" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_8_3.res"
+bounds = Rect2(-24840, 23860, 10106, 10541)
+
+[node name="walls_8_4" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_8_4.res"
+bounds = Rect2(-14885, 24171, 10029, 9870)
+
+[node name="walls_8_5" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_8_5.res"
+bounds = Rect2(-5035, 24173, 4009, 2326)
+
+[node name="walls_8_7" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_8_7.res"
+bounds = Rect2(18075, 25041, 113, 191)
+
+[node name="walls_8_8" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_8_8.res"
+bounds = Rect2(24799, 24820, 9433, 7517)
+
+[node name="walls_8_9" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_8_9.res"
+bounds = Rect2(34044, 24603, 10299, 9810)
+
+[node name="walls_8_10" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_8_10.res"
+bounds = Rect2(43688, 24468, 10312, 10311)
+
+[node name="walls_9_1" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_9_1.res"
+bounds = Rect2(-42133, 33880, 7923, 10301)
+
+[node name="walls_9_2" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_9_2.res"
+bounds = Rect2(-35230, 33891, 10656, 10357)
+
+[node name="walls_9_3" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_9_3.res"
+bounds = Rect2(-25407, 33995, 10857, 10332)
+
+[node name="walls_9_4" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_9_4.res"
+bounds = Rect2(-14899, 34512, 2626, 9675)
+
+[node name="walls_9_5" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_9_5.res"
+bounds = Rect2(-4592, 38176, 5261, 6034)
+
+[node name="walls_9_6" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_9_6.res"
+bounds = Rect2(7440, 42539, 5717, 846)
+
+[node name="walls_9_8" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_9_8.res"
+bounds = Rect2(32073, 35288, 2321, 2450)
+
+[node name="walls_9_9" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_9_9.res"
+bounds = Rect2(33595, 34346, 10681, 9863)
+
+[node name="walls_9_10" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_9_10.res"
+bounds = Rect2(43677, 34100, 10323, 10137)
+
+[node name="walls_10_0" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_10_0.res"
+bounds = Rect2(-46010, 48237, 1920, 5665)
+
+[node name="walls_10_1" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_10_1.res"
+bounds = Rect2(-44674, 44041, 11580, 9940)
+
+[node name="walls_10_2" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_10_2.res"
+bounds = Rect2(-34979, 43578, 10530, 10404)
+
+[node name="walls_10_3" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_10_3.res"
+bounds = Rect2(-25301, 44049, 10639, 9867)
+
+[node name="walls_10_4" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_10_4.res"
+bounds = Rect2(-14897, 43927, 10045, 9260)
+
+[node name="walls_10_5" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_10_5.res"
+bounds = Rect2(-5140, 44031, 5890, 9947)
+
+[node name="walls_10_6" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_10_6.res"
+bounds = Rect2(9729, 44728, 4639, 1759)
+
+[node name="walls_10_7" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_10_7.res"
+bounds = Rect2(15563, 45636, 402, 377)
+
+[node name="walls_10_8" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_10_8.res"
+bounds = Rect2(24617, 43351, 11293, 9766)
+
+[node name="walls_10_9" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_10_9.res"
+bounds = Rect2(35285, 44028, 9469, 7119)
+
+[node name="walls_10_10" type="MeshInstance2D" parent="City/Walls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/walls_10_10.res"
+bounds = Rect2(44095, 44061, 9689, 5805)
+
 [node name="roofs_0_0" type="MeshInstance2D" parent="City/Roofs"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/roofs_0_0.res"
-bounds = Rect2(-53986, -53941, 9900, 9827)
+bounds = Rect2(-53986, -53941, 9852, 9827)
 
 [node name="roofs_0_1" type="MeshInstance2D" parent="City/Roofs"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/roofs_0_1.res"
-bounds = Rect2(-44436, -53974, 10252, 10003)
+bounds = Rect2(-45004, -53974, 10762, 9902)
 
 [node name="roofs_0_2" type="MeshInstance2D" parent="City/Roofs"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/roofs_0_2.res"
-bounds = Rect2(-34557, -53986, 10139, 9980)
+bounds = Rect2(-35104, -53986, 10686, 9915)
 
 [node name="roofs_0_3" type="MeshInstance2D" parent="City/Roofs"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/roofs_0_3.res"
-bounds = Rect2(-24754, -54004, 10779, 10299)
+bounds = Rect2(-25237, -54004, 11262, 9954)
 
 [node name="roofs_0_4" type="MeshInstance2D" parent="City/Roofs"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/roofs_0_4.res"
-bounds = Rect2(-15233, -54004, 10598, 9916)
+bounds = Rect2(-15740, -54004, 10742, 10299)
 
 [node name="roofs_0_5" type="MeshInstance2D" parent="City/Roofs"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/roofs_0_5.res"
-bounds = Rect2(-5543, -54005, 10619, 10029)
+bounds = Rect2(-5816, -54005, 10892, 10029)
 
 [node name="roofs_0_6" type="MeshInstance2D" parent="City/Roofs"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/roofs_0_6.res"
-bounds = Rect2(4722, -53983, 10084, 9878)
+bounds = Rect2(3899, -53983, 10907, 9878)
 
 [node name="roofs_0_7" type="MeshInstance2D" parent="City/Roofs"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/roofs_0_7.res"
-bounds = Rect2(14471, -54004, 10642, 11148)
+bounds = Rect2(14252, -54004, 10862, 11148)
 
 [node name="roofs_0_8" type="MeshInstance2D" parent="City/Roofs"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/roofs_0_8.res"
-bounds = Rect2(24423, -53984, 10064, 9905)
+bounds = Rect2(23992, -53984, 10452, 9905)
 
 [node name="roofs_0_9" type="MeshInstance2D" parent="City/Roofs"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/roofs_0_9.res"
-bounds = Rect2(34450, -51442, 9421, 5410)
+bounds = Rect2(34176, -51442, 9695, 5410)
+
+[node name="roofs_1_0" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_1_0.res"
+bounds = Rect2(-53980, -44435, 9881, 10132)
+
+[node name="roofs_1_1" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_1_1.res"
+bounds = Rect2(-45194, -44682, 10933, 10777)
+
+[node name="roofs_1_2" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_1_2.res"
+bounds = Rect2(-34866, -44813, 10402, 10597)
+
+[node name="roofs_1_3" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_1_3.res"
+bounds = Rect2(-25781, -44761, 11146, 10551)
+
+[node name="roofs_1_4" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_1_4.res"
+bounds = Rect2(-15661, -44549, 10877, 10276)
+
+[node name="roofs_1_5" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_1_5.res"
+bounds = Rect2(-5563, -44858, 10751, 10650)
+
+[node name="roofs_1_6" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_1_6.res"
+bounds = Rect2(4378, -44312, 10471, 10153)
+
+[node name="roofs_1_7" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_1_7.res"
+bounds = Rect2(14069, -42718, 10495, 8475)
+
+[node name="roofs_1_8" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_1_8.res"
+bounds = Rect2(24595, -44149, 9354, 9643)
+
+[node name="roofs_1_9" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_1_9.res"
+bounds = Rect2(37808, -39933, 5416, 4800)
+
+[node name="roofs_1_10" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_1_10.res"
+bounds = Rect2(45341, -41805, 680, 2370)
+
+[node name="roofs_2_0" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_2_0.res"
+bounds = Rect2(-51821, -35162, 7740, 10661)
+
+[node name="roofs_2_1" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_2_1.res"
+bounds = Rect2(-44952, -35017, 10689, 10590)
+
+[node name="roofs_2_2" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_2_2.res"
+bounds = Rect2(-35115, -35127, 10660, 10628)
+
+[node name="roofs_2_3" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_2_3.res"
+bounds = Rect2(-25221, -35159, 10591, 10766)
+
+[node name="roofs_2_4" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_2_4.res"
+bounds = Rect2(-15332, -34964, 10527, 10555)
+
+[node name="roofs_2_5" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_2_5.res"
+bounds = Rect2(-5346, -35312, 10334, 10868)
+
+[node name="roofs_2_6" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_2_6.res"
+bounds = Rect2(4480, -35469, 10248, 11024)
+
+[node name="roofs_2_7" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_2_7.res"
+bounds = Rect2(14418, -34963, 10206, 10491)
+
+[node name="roofs_2_8" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_2_8.res"
+bounds = Rect2(23680, -35223, 10800, 10832)
+
+[node name="roofs_2_9" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_2_9.res"
+bounds = Rect2(33534, -33122, 10646, 8737)
+
+[node name="roofs_2_10" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_2_10.res"
+bounds = Rect2(43225, -28371, 1960, 1405)
+
+[node name="roofs_3_0" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_3_0.res"
+bounds = Rect2(-51818, -25323, 7777, 10646)
+
+[node name="roofs_3_1" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_3_1.res"
+bounds = Rect2(-44651, -25813, 10444, 11172)
+
+[node name="roofs_3_2" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_3_2.res"
+bounds = Rect2(-34999, -25416, 10506, 10838)
+
+[node name="roofs_3_3" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_3_3.res"
+bounds = Rect2(-25365, -25213, 10744, 10556)
+
+[node name="roofs_3_4" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_3_4.res"
+bounds = Rect2(-15550, -25359, 10764, 11389)
+
+[node name="roofs_3_5" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_3_5.res"
+bounds = Rect2(-5514, -25388, 10508, 10738)
+
+[node name="roofs_3_6" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_3_6.res"
+bounds = Rect2(4495, -25128, 10378, 10555)
+
+[node name="roofs_3_7" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_3_7.res"
+bounds = Rect2(13719, -25140, 11026, 10586)
+
+[node name="roofs_3_8" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_3_8.res"
+bounds = Rect2(23842, -25015, 11177, 10515)
+
+[node name="roofs_3_9" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_3_9.res"
+bounds = Rect2(33978, -25267, 10414, 10644)
+
+[node name="roofs_3_10" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_3_10.res"
+bounds = Rect2(43660, -23885, 10345, 9255)
+
+[node name="roofs_4_0" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_4_0.res"
+bounds = Rect2(-50927, -15352, 7319, 10474)
+
+[node name="roofs_4_1" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_4_1.res"
+bounds = Rect2(-44998, -15358, 10714, 8429)
+
+[node name="roofs_4_2" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_4_2.res"
+bounds = Rect2(-34757, -15770, 10257, 11133)
+
+[node name="roofs_4_3" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_4_3.res"
+bounds = Rect2(-25246, -15816, 10653, 10950)
+
+[node name="roofs_4_4" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_4_4.res"
+bounds = Rect2(-15298, -15494, 10546, 10643)
+
+[node name="roofs_4_5" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_4_5.res"
+bounds = Rect2(-6112, -15593, 11107, 10755)
+
+[node name="roofs_4_6" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_4_6.res"
+bounds = Rect2(4063, -15958, 10780, 11076)
+
+[node name="roofs_4_7" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_4_7.res"
+bounds = Rect2(13834, -15337, 10993, 10545)
+
+[node name="roofs_4_8" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_4_8.res"
+bounds = Rect2(23455, -15242, 11222, 10498)
+
+[node name="roofs_4_9" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_4_9.res"
+bounds = Rect2(33721, -15364, 10497, 10559)
+
+[node name="roofs_4_10" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_4_10.res"
+bounds = Rect2(43331, -15272, 10652, 10616)
+
+[node name="roofs_5_0" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_5_0.res"
+bounds = Rect2(-48341, -4958, 4331, 9912)
+
+[node name="roofs_5_1" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_5_1.res"
+bounds = Rect2(-45184, -449, 10932, 5449)
+
+[node name="roofs_5_2" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_5_2.res"
+bounds = Rect2(-34450, -5540, 9993, 10529)
+
+[node name="roofs_5_3" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_5_3.res"
+bounds = Rect2(-25208, -5307, 10585, 10214)
+
+[node name="roofs_5_4" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_5_4.res"
+bounds = Rect2(-15116, -5482, 10309, 10484)
+
+[node name="roofs_5_5" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_5_5.res"
+bounds = Rect2(-5468, -5679, 10506, 10620)
+
+[node name="roofs_5_6" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_5_6.res"
+bounds = Rect2(3638, -5760, 11188, 10965)
+
+[node name="roofs_5_7" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_5_7.res"
+bounds = Rect2(13515, -5726, 11133, 10647)
+
+[node name="roofs_5_8" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_5_8.res"
+bounds = Rect2(24023, -5398, 10300, 10474)
+
+[node name="roofs_5_9" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_5_9.res"
+bounds = Rect2(33107, -5679, 11226, 10628)
+
+[node name="roofs_5_10" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_5_10.res"
+bounds = Rect2(43399, -5726, 10586, 10756)
+
+[node name="roofs_6_0" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_6_0.res"
+bounds = Rect2(-47695, 4417, 3651, 10250)
+
+[node name="roofs_6_1" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_6_1.res"
+bounds = Rect2(-44854, 3831, 11125, 11009)
+
+[node name="roofs_6_2" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_6_2.res"
+bounds = Rect2(-35256, 3997, 10821, 10922)
+
+[node name="roofs_6_3" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_6_3.res"
+bounds = Rect2(-25057, 4286, 10337, 10493)
+
+[node name="roofs_6_4" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_6_4.res"
+bounds = Rect2(-15613, 4156, 10846, 10958)
+
+[node name="roofs_6_5" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_6_5.res"
+bounds = Rect2(-5601, 4356, 10696, 10275)
+
+[node name="roofs_6_6" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_6_6.res"
+bounds = Rect2(3842, 4312, 11145, 10604)
+
+[node name="roofs_6_7" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_6_7.res"
+bounds = Rect2(12531, 4399, 12433, 10866)
+
+[node name="roofs_6_8" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_6_8.res"
+bounds = Rect2(23671, 4323, 10854, 10489)
+
+[node name="roofs_6_9" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_6_9.res"
+bounds = Rect2(33432, 4114, 10841, 10765)
+
+[node name="roofs_6_10" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_6_10.res"
+bounds = Rect2(43783, 3864, 10221, 10969)
+
+[node name="roofs_7_0" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_7_0.res"
+bounds = Rect2(-50356, 14161, 5950, 9479)
+
+[node name="roofs_7_1" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_7_1.res"
+bounds = Rect2(-44914, 14265, 10855, 10427)
+
+[node name="roofs_7_2" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_7_2.res"
+bounds = Rect2(-35517, 14146, 10937, 10462)
+
+[node name="roofs_7_3" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_7_3.res"
+bounds = Rect2(-24744, 13636, 10161, 11078)
+
+[node name="roofs_7_4" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_7_4.res"
+bounds = Rect2(-15254, 13751, 10290, 10864)
+
+[node name="roofs_7_5" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_7_5.res"
+bounds = Rect2(-4981, 14034, 8696, 10606)
+
+[node name="roofs_7_6" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_7_6.res"
+bounds = Rect2(6066, 10200, 9857, 9464)
+
+[node name="roofs_7_7" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_7_7.res"
+bounds = Rect2(15007, 14743, 9636, 10349)
+
+[node name="roofs_7_8" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_7_8.res"
+bounds = Rect2(24249, 14647, 10213, 11269)
+
+[node name="roofs_7_9" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_7_9.res"
+bounds = Rect2(33266, 14490, 10982, 10533)
+
+[node name="roofs_7_10" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_7_10.res"
+bounds = Rect2(43351, 14182, 10654, 10541)
+
+[node name="roofs_8_0" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_8_0.res"
+bounds = Rect2(-46612, 31360, 118, 143)
+
+[node name="roofs_8_1" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_8_1.res"
+bounds = Rect2(-44558, 21062, 10909, 13290)
+
+[node name="roofs_8_2" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_8_2.res"
+bounds = Rect2(-34730, 24277, 10314, 10203)
+
+[node name="roofs_8_3" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_8_3.res"
+bounds = Rect2(-24843, 23855, 10114, 10550)
+
+[node name="roofs_8_4" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_8_4.res"
+bounds = Rect2(-14891, 24167, 10038, 9878)
+
+[node name="roofs_8_5" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_8_5.res"
+bounds = Rect2(-5038, 24170, 4016, 2335)
+
+[node name="roofs_8_7" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_8_7.res"
+bounds = Rect2(17853, 23512, 3534, 2251)
+
+[node name="roofs_8_8" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_8_8.res"
+bounds = Rect2(24793, 24815, 9527, 7811)
+
+[node name="roofs_8_9" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_8_9.res"
+bounds = Rect2(34037, 24600, 10310, 9817)
+
+[node name="roofs_8_10" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_8_10.res"
+bounds = Rect2(43684, 24464, 10321, 10321)
+
+[node name="roofs_9_1" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_9_1.res"
+bounds = Rect2(-42137, 33876, 7931, 10308)
+
+[node name="roofs_9_2" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_9_2.res"
+bounds = Rect2(-35232, 33886, 10663, 10367)
+
+[node name="roofs_9_3" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_9_3.res"
+bounds = Rect2(-25413, 33989, 10867, 10342)
+
+[node name="roofs_9_4" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_9_4.res"
+bounds = Rect2(-14902, 34508, 2633, 9683)
+
+[node name="roofs_9_5" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_9_5.res"
+bounds = Rect2(-4596, 38171, 5268, 6042)
+
+[node name="roofs_9_6" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_9_6.res"
+bounds = Rect2(7435, 42534, 5725, 856)
+
+[node name="roofs_9_8" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_9_8.res"
+bounds = Rect2(32070, 35281, 2328, 2463)
+
+[node name="roofs_9_9" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_9_9.res"
+bounds = Rect2(33589, 34344, 10693, 9868)
+
+[node name="roofs_9_10" type="MeshInstance2D" parent="City/Roofs"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/roofs_9_10.res"
+bounds = Rect2(43671, 34096, 10333, 10145)
 
 [node name="roofs_10_0" type="MeshInstance2D" parent="City/Roofs"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/roofs_10_0.res"
-bounds = Rect2(-46015, 48232, 1980, 5680)
+bounds = Rect2(-46015, 48232, 1928, 5680)
 
 [node name="roofs_10_1" type="MeshInstance2D" parent="City/Roofs"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/roofs_10_1.res"
-bounds = Rect2(-44194, 44036, 11105, 9949)
-
-[node name="roofs_10_10" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_10_10.res"
-bounds = Rect2(44090, 44056, 9697, 5814)
+bounds = Rect2(-44677, 44036, 11589, 9949)
 
 [node name="roofs_10_2" type="MeshInstance2D" parent="City/Roofs"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/roofs_10_2.res"
-bounds = Rect2(-34984, 44014, 10592, 9971)
+bounds = Rect2(-34984, 43574, 10540, 10412)
 
 [node name="roofs_10_3" type="MeshInstance2D" parent="City/Roofs"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/roofs_10_3.res"
-bounds = Rect2(-24756, 44044, 10099, 9876)
+bounds = Rect2(-25306, 44044, 10649, 9876)
 
 [node name="roofs_10_4" type="MeshInstance2D" parent="City/Roofs"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/roofs_10_4.res"
-bounds = Rect2(-14902, 44168, 10055, 9024)
+bounds = Rect2(-14902, 43922, 10055, 9269)
 
 [node name="roofs_10_5" type="MeshInstance2D" parent="City/Roofs"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/roofs_10_5.res"
-bounds = Rect2(-5144, 44155, 5899, 9826)
+bounds = Rect2(-5144, 44027, 5899, 9954)
 
 [node name="roofs_10_6" type="MeshInstance2D" parent="City/Roofs"]
 use_parent_material = true
@@ -3197,583 +4500,13 @@ bounds = Rect2(24613, 43345, 11303, 9775)
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/roofs_10_9.res"
-bounds = Rect2(35282, 44219, 9479, 6931)
+bounds = Rect2(35282, 44024, 9479, 7126)
 
-[node name="roofs_1_0" type="MeshInstance2D" parent="City/Roofs"]
+[node name="roofs_10_10" type="MeshInstance2D" parent="City/Roofs"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_1_0.res"
-bounds = Rect2(-53704, -44253, 9708, 9950)
-
-[node name="roofs_1_1" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_1_1.res"
-bounds = Rect2(-44264, -44322, 10012, 10418)
-
-[node name="roofs_1_10" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_1_10.res"
-bounds = Rect2(45341, -41805, 680, 2370)
-
-[node name="roofs_1_2" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_1_2.res"
-bounds = Rect2(-34523, -44309, 10099, 10096)
-
-[node name="roofs_1_3" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_1_3.res"
-bounds = Rect2(-24784, -44348, 10239, 10171)
-
-[node name="roofs_1_4" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_1_4.res"
-bounds = Rect2(-14918, -44331, 10133, 10128)
-
-[node name="roofs_1_5" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_1_5.res"
-bounds = Rect2(-5021, -44391, 10208, 10279)
-
-[node name="roofs_1_6" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_1_6.res"
-bounds = Rect2(4619, -44312, 10257, 10153)
-
-[node name="roofs_1_7" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_1_7.res"
-bounds = Rect2(14134, -42718, 10430, 8480)
-
-[node name="roofs_1_8" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_1_8.res"
-bounds = Rect2(24595, -44149, 9354, 9643)
-
-[node name="roofs_1_9" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_1_9.res"
-bounds = Rect2(37808, -39933, 5416, 4800)
-
-[node name="roofs_2_0" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_2_0.res"
-bounds = Rect2(-51582, -34416, 7525, 9969)
-
-[node name="roofs_2_1" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_2_1.res"
-bounds = Rect2(-44362, -34485, 10180, 10211)
-
-[node name="roofs_2_10" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_2_10.res"
-bounds = Rect2(44184, -28371, 1000, 1349)
-
-[node name="roofs_2_2" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_2_2.res"
-bounds = Rect2(-34563, -34674, 10149, 10277)
-
-[node name="roofs_2_3" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_2_3.res"
-bounds = Rect2(-24687, -34522, 10101, 10178)
-
-[node name="roofs_2_4" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_2_4.res"
-bounds = Rect2(-15045, -34571, 10294, 10161)
-
-[node name="roofs_2_5" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_2_5.res"
-bounds = Rect2(-5039, -34498, 10027, 10054)
-
-[node name="roofs_2_6" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_2_6.res"
-bounds = Rect2(4589, -34495, 10222, 10049)
-
-[node name="roofs_2_7" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_2_7.res"
-bounds = Rect2(14607, -34503, 10051, 10048)
-
-[node name="roofs_2_8" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_2_8.res"
-bounds = Rect2(24400, -35223, 10079, 10832)
-
-[node name="roofs_2_9" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_2_9.res"
-bounds = Rect2(33998, -33122, 10380, 8780)
-
-[node name="roofs_3_0" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_3_0.res"
-bounds = Rect2(-51818, -24685, 7813, 10137)
-
-[node name="roofs_3_1" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_3_1.res"
-bounds = Rect2(-44308, -24659, 10126, 10080)
-
-[node name="roofs_3_10" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_3_10.res"
-bounds = Rect2(43934, -23797, 10071, 9213)
-
-[node name="roofs_3_2" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_3_2.res"
-bounds = Rect2(-34476, -24777, 10063, 10245)
-
-[node name="roofs_3_3" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_3_3.res"
-bounds = Rect2(-24721, -24742, 10157, 10205)
-
-[node name="roofs_3_4" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_3_4.res"
-bounds = Rect2(-14939, -24660, 10153, 10689)
-
-[node name="roofs_3_5" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_3_5.res"
-bounds = Rect2(-5096, -24730, 10206, 10093)
-
-[node name="roofs_3_6" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_3_6.res"
-bounds = Rect2(4782, -24647, 10148, 10176)
-
-[node name="roofs_3_7" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_3_7.res"
-bounds = Rect2(14570, -24746, 10175, 10213)
-
-[node name="roofs_3_8" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_3_8.res"
-bounds = Rect2(24433, -24700, 10586, 10200)
-
-[node name="roofs_3_9" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_3_9.res"
-bounds = Rect2(34252, -24736, 10139, 10113)
-
-[node name="roofs_4_0" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_4_0.res"
-bounds = Rect2(-50927, -14854, 7319, 9977)
-
-[node name="roofs_4_1" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_4_1.res"
-bounds = Rect2(-44350, -14847, 10126, 7917)
-
-[node name="roofs_4_10" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_4_10.res"
-bounds = Rect2(43962, -14839, 10020, 10183)
-
-[node name="roofs_4_2" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_4_2.res"
-bounds = Rect2(-34509, -14886, 10090, 10250)
-
-[node name="roofs_4_3" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_4_3.res"
-bounds = Rect2(-24743, -14875, 10449, 10085)
-
-[node name="roofs_4_4" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_4_4.res"
-bounds = Rect2(-14867, -14833, 10180, 10075)
-
-[node name="roofs_4_5" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_4_5.res"
-bounds = Rect2(-5000, -14965, 10087, 10126)
-
-[node name="roofs_4_6" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_4_6.res"
-bounds = Rect2(4704, -14878, 10197, 10207)
-
-[node name="roofs_4_7" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_4_7.res"
-bounds = Rect2(14567, -15005, 10260, 10214)
-
-[node name="roofs_4_8" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_4_8.res"
-bounds = Rect2(24347, -14962, 10330, 10218)
-
-[node name="roofs_4_9" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_4_9.res"
-bounds = Rect2(34234, -14825, 10137, 10162)
-
-[node name="roofs_5_0" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_5_0.res"
-bounds = Rect2(-48341, -4958, 4342, 9912)
-
-[node name="roofs_5_1" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_5_1.res"
-bounds = Rect2(-44321, -449, 10070, 5449)
-
-[node name="roofs_5_10" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_5_10.res"
-bounds = Rect2(44017, -5166, 9968, 10247)
-
-[node name="roofs_5_2" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_5_2.res"
-bounds = Rect2(-34450, -5052, 10048, 10076)
-
-[node name="roofs_5_3" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_5_3.res"
-bounds = Rect2(-24805, -4981, 10208, 10031)
-
-[node name="roofs_5_4" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_5_4.res"
-bounds = Rect2(-14875, -5031, 10111, 10079)
-
-[node name="roofs_5_5" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_5_5.res"
-bounds = Rect2(-4983, -5011, 10022, 10141)
-
-[node name="roofs_5_6" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_5_6.res"
-bounds = Rect2(4772, -5009, 10182, 10214)
-
-[node name="roofs_5_7" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_5_7.res"
-bounds = Rect2(14573, -5100, 10076, 10201)
-
-[node name="roofs_5_8" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_5_8.res"
-bounds = Rect2(24377, -4975, 10043, 10085)
-
-[node name="roofs_5_9" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_5_9.res"
-bounds = Rect2(33733, -5204, 10600, 10209)
-
-[node name="roofs_6_0" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_6_0.res"
-bounds = Rect2(-47695, 4803, 3651, 9877)
-
-[node name="roofs_6_1" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_6_1.res"
-bounds = Rect2(-44387, 3831, 10658, 11062)
-
-[node name="roofs_6_10" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_6_10.res"
-bounds = Rect2(44059, 4767, 9945, 10088)
-
-[node name="roofs_6_2" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_6_2.res"
-bounds = Rect2(-34540, 4715, 10105, 10204)
-
-[node name="roofs_6_3" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_6_3.res"
-bounds = Rect2(-24643, 4888, 9982, 10098)
-
-[node name="roofs_6_4" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_6_4.res"
-bounds = Rect2(-14873, 4595, 10160, 10519)
-
-[node name="roofs_6_5" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_6_5.res"
-bounds = Rect2(-5019, 4793, 10520, 10042)
-
-[node name="roofs_6_6" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_6_6.res"
-bounds = Rect2(4251, 4823, 11593, 10190)
-
-[node name="roofs_6_7" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_6_7.res"
-bounds = Rect2(14343, 4474, 10620, 10790)
-
-[node name="roofs_6_8" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_6_8.res"
-bounds = Rect2(23671, 4819, 10854, 9993)
-
-[node name="roofs_6_9" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_6_9.res"
-bounds = Rect2(34248, 4778, 10024, 10101)
-
-[node name="roofs_7_0" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_7_0.res"
-bounds = Rect2(-50356, 14785, 6267, 8854)
-
-[node name="roofs_7_1" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_7_1.res"
-bounds = Rect2(-44136, 14538, 10077, 10154)
-
-[node name="roofs_7_10" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_7_10.res"
-bounds = Rect2(44026, 14563, 9979, 10160)
-
-[node name="roofs_7_2" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_7_2.res"
-bounds = Rect2(-34626, 14490, 10177, 10212)
-
-[node name="roofs_7_3" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_7_3.res"
-bounds = Rect2(-24703, 14591, 10123, 10123)
-
-[node name="roofs_7_4" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_7_4.res"
-bounds = Rect2(-14923, 14598, 10109, 10047)
-
-[node name="roofs_7_5" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_7_5.res"
-bounds = Rect2(-4981, 14420, 8696, 10224)
-
-[node name="roofs_7_6" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_7_6.res"
-bounds = Rect2(6066, 14593, 9857, 5072)
-
-[node name="roofs_7_7" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_7_7.res"
-bounds = Rect2(15007, 14743, 9665, 10349)
-
-[node name="roofs_7_8" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_7_8.res"
-bounds = Rect2(24474, 14647, 9988, 11269)
-
-[node name="roofs_7_9" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_7_9.res"
-bounds = Rect2(33266, 14600, 11120, 10424)
-
-[node name="roofs_8_0" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_8_0.res"
-bounds = Rect2(-46612, 31360, 118, 143)
-
-[node name="roofs_8_1" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_8_1.res"
-bounds = Rect2(-44558, 21062, 10909, 13320)
-
-[node name="roofs_8_10" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_8_10.res"
-bounds = Rect2(44116, 24464, 9889, 10321)
-
-[node name="roofs_8_2" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_8_2.res"
-bounds = Rect2(-34519, 24362, 10103, 10117)
-
-[node name="roofs_8_3" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_8_3.res"
-bounds = Rect2(-24489, 23855, 9759, 10550)
-
-[node name="roofs_8_4" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_8_4.res"
-bounds = Rect2(-14891, 24500, 10038, 9545)
-
-[node name="roofs_8_5" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_8_5.res"
-bounds = Rect2(-4839, 24379, 3817, 2126)
-
-[node name="roofs_8_7" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_8_7.res"
-bounds = Rect2(17853, 23512, 3534, 2251)
-
-[node name="roofs_8_8" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_8_8.res"
-bounds = Rect2(24793, 24815, 9631, 7811)
-
-[node name="roofs_8_9" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_8_9.res"
-bounds = Rect2(34037, 24600, 10310, 9817)
-
-[node name="roofs_9_1" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_9_1.res"
-bounds = Rect2(-42137, 34264, 7931, 9920)
-
-[node name="roofs_9_10" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_9_10.res"
-bounds = Rect2(43671, 34263, 10333, 9978)
-
-[node name="roofs_9_2" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_9_2.res"
-bounds = Rect2(-34493, 33886, 10449, 10414)
-
-[node name="roofs_9_3" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_9_3.res"
-bounds = Rect2(-24591, 33989, 10045, 10342)
-
-[node name="roofs_9_4" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_9_4.res"
-bounds = Rect2(-14862, 34508, 2594, 9860)
-
-[node name="roofs_9_5" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_9_5.res"
-bounds = Rect2(-4596, 38171, 5268, 6116)
-
-[node name="roofs_9_6" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_9_6.res"
-bounds = Rect2(7435, 42534, 5725, 856)
-
-[node name="roofs_9_8" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_9_8.res"
-bounds = Rect2(32070, 35281, 2328, 2463)
-
-[node name="roofs_9_9" type="MeshInstance2D" parent="City/Roofs"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/roofs_9_9.res"
-bounds = Rect2(33589, 34344, 10693, 9870)
+mesh_path = "res://assets/maps/helwan/roofs_10_10.res"
+bounds = Rect2(44090, 44056, 9697, 5814)
 
 [node name="overheads_0_2" type="MeshInstance2D" parent="City/Overheads"]
 use_parent_material = true
@@ -3805,53 +4538,11 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/overheads_0_7.res"
 bounds = Rect2(17026, -52705, 5929, 8687)
 
-[node name="overheads_10_1" type="MeshInstance2D" parent="City/Overheads"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/overheads_10_1.res"
-bounds = Rect2(-39219, 44677, 4871, 7321)
-
-[node name="overheads_10_10" type="MeshInstance2D" parent="City/Overheads"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/overheads_10_10.res"
-bounds = Rect2(43913, 44150, 2925, 3623)
-
-[node name="overheads_10_2" type="MeshInstance2D" parent="City/Overheads"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/overheads_10_2.res"
-bounds = Rect2(-34499, 43864, 10107, 10082)
-
-[node name="overheads_10_3" type="MeshInstance2D" parent="City/Overheads"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/overheads_10_3.res"
-bounds = Rect2(-24831, 43884, 10369, 10077)
-
-[node name="overheads_10_4" type="MeshInstance2D" parent="City/Overheads"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/overheads_10_4.res"
-bounds = Rect2(-14936, 45859, 1244, 7399)
-
-[node name="overheads_10_9" type="MeshInstance2D" parent="City/Overheads"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/overheads_10_9.res"
-bounds = Rect2(42545, 44128, 1850, 2647)
-
 [node name="overheads_1_1" type="MeshInstance2D" parent="City/Overheads"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/overheads_1_1.res"
 bounds = Rect2(-41135, -42848, 354, 641)
-
-[node name="overheads_1_10" type="MeshInstance2D" parent="City/Overheads"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/overheads_1_10.res"
-bounds = Rect2(44410, -39610, 1059, 836)
 
 [node name="overheads_1_3" type="MeshInstance2D" parent="City/Overheads"]
 use_parent_material = true
@@ -3883,6 +4574,12 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/overheads_1_8.res"
 bounds = Rect2(25592, -40504, 2086, 5486)
 
+[node name="overheads_1_10" type="MeshInstance2D" parent="City/Overheads"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/overheads_1_10.res"
+bounds = Rect2(44410, -39610, 1059, 836)
+
 [node name="overheads_2_5" type="MeshInstance2D" parent="City/Overheads"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
@@ -3900,6 +4597,12 @@ use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/overheads_2_8.res"
 bounds = Rect2(27822, -33421, 4442, 3676)
+
+[node name="overheads_3_0" type="MeshInstance2D" parent="City/Overheads"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/overheads_3_0.res"
+bounds = Rect2(-44933, -18697, 599, 1114)
 
 [node name="overheads_3_4" type="MeshInstance2D" parent="City/Overheads"]
 use_parent_material = true
@@ -4105,12 +4808,6 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/overheads_9_1.res"
 bounds = Rect2(-38437, 37230, 2588, 876)
 
-[node name="overheads_9_10" type="MeshInstance2D" parent="City/Overheads"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/overheads_9_10.res"
-bounds = Rect2(43946, 34939, 4135, 9313)
-
 [node name="overheads_9_2" type="MeshInstance2D" parent="City/Overheads"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
@@ -4135,6 +4832,48 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/overheads_9_9.res"
 bounds = Rect2(35434, 34157, 8891, 10151)
 
+[node name="overheads_9_10" type="MeshInstance2D" parent="City/Overheads"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/overheads_9_10.res"
+bounds = Rect2(43946, 34939, 4135, 9313)
+
+[node name="overheads_10_1" type="MeshInstance2D" parent="City/Overheads"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/overheads_10_1.res"
+bounds = Rect2(-39219, 44677, 4871, 7321)
+
+[node name="overheads_10_2" type="MeshInstance2D" parent="City/Overheads"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/overheads_10_2.res"
+bounds = Rect2(-34499, 43864, 10107, 10082)
+
+[node name="overheads_10_3" type="MeshInstance2D" parent="City/Overheads"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/overheads_10_3.res"
+bounds = Rect2(-24831, 43884, 10369, 10077)
+
+[node name="overheads_10_4" type="MeshInstance2D" parent="City/Overheads"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/overheads_10_4.res"
+bounds = Rect2(-14936, 45859, 1244, 7399)
+
+[node name="overheads_10_9" type="MeshInstance2D" parent="City/Overheads"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/overheads_10_9.res"
+bounds = Rect2(42545, 44128, 1850, 2647)
+
+[node name="overheads_10_10" type="MeshInstance2D" parent="City/Overheads"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/overheads_10_10.res"
+bounds = Rect2(43913, 44150, 2925, 3623)
+
 [node name="talls_0_0" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
@@ -4145,31 +4884,31 @@ bounds = Rect2(-53693, -53253, 9396, 6461)
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_0_1.res"
-bounds = Rect2(-43847, -53548, 8830, 8146)
+bounds = Rect2(-44158, -53548, 9679, 9347)
 
 [node name="talls_0_2" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_0_2.res"
-bounds = Rect2(-34042, -53703, 9212, 9354)
+bounds = Rect2(-34305, -53703, 9759, 9515)
 
 [node name="talls_0_3" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_0_3.res"
-bounds = Rect2(-24077, -51345, 6888, 6882)
+bounds = Rect2(-24532, -51345, 9820, 7196)
 
 [node name="talls_0_4" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_0_4.res"
-bounds = Rect2(-13859, -53596, 8283, 8972)
+bounds = Rect2(-14379, -53596, 8803, 9081)
 
 [node name="talls_0_5" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_0_5.res"
-bounds = Rect2(-1484, -53946, 6291, 8494)
+bounds = Rect2(-3467, -53946, 8280, 9711)
 
 [node name="talls_0_6" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
@@ -4193,103 +4932,61 @@ bounds = Rect2(26590, -54036, 6188, 8890)
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_0_9.res"
-bounds = Rect2(41017, -49629, 118, 118)
+bounds = Rect2(35740, -49629, 6706, 2892)
 
-[node name="talls_10_0" type="MeshInstance2D" parent="City/Talls"]
+[node name="talls_0_10" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/talls_10_0.res"
-bounds = Rect2(-44603, 52005, 423, 1482)
-
-[node name="talls_10_1" type="MeshInstance2D" parent="City/Talls"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/talls_10_1.res"
-bounds = Rect2(-43832, 48293, 8686, 5529)
-
-[node name="talls_10_2" type="MeshInstance2D" parent="City/Talls"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/talls_10_2.res"
-bounds = Rect2(-31410, 46740, 5551, 6494)
-
-[node name="talls_10_3" type="MeshInstance2D" parent="City/Talls"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/talls_10_3.res"
-bounds = Rect2(-23149, 50256, 84, 80)
-
-[node name="talls_10_4" type="MeshInstance2D" parent="City/Talls"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/talls_10_4.res"
-bounds = Rect2(-13252, 44638, 5380, 7272)
-
-[node name="talls_10_5" type="MeshInstance2D" parent="City/Talls"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/talls_10_5.res"
-bounds = Rect2(-5093, 49142, 5609, 4455)
-
-[node name="talls_10_6" type="MeshInstance2D" parent="City/Talls"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/talls_10_6.res"
-bounds = Rect2(11922, 46945, 306, 7090)
+mesh_path = "res://assets/maps/helwan/talls_0_10.res"
+bounds = Rect2(45110, -48333, 4767, 1605)
 
 [node name="talls_1_0" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_1_0.res"
-bounds = Rect2(-52648, -41892, 8496, 6867)
+bounds = Rect2(-52648, -43687, 8496, 9163)
 
 [node name="talls_1_1" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_1_1.res"
-bounds = Rect2(-44295, -44045, 9691, 9475)
-
-[node name="talls_1_10" type="MeshInstance2D" parent="City/Talls"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/talls_1_10.res"
-bounds = Rect2(42825, -35178, 11211, 1354)
+bounds = Rect2(-44295, -44149, 9964, 9781)
 
 [node name="talls_1_2" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_1_2.res"
-bounds = Rect2(-34328, -44043, 9395, 9603)
+bounds = Rect2(-34377, -44210, 9800, 9850)
 
 [node name="talls_1_3" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_1_3.res"
-bounds = Rect2(-24599, -44247, 9772, 9661)
+bounds = Rect2(-24599, -44247, 9887, 9837)
 
 [node name="talls_1_4" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_1_4.res"
-bounds = Rect2(-14520, -43074, 8646, 8474)
+bounds = Rect2(-14697, -44159, 9827, 9773)
 
 [node name="talls_1_5" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_1_5.res"
-bounds = Rect2(-3990, -42976, 8929, 9133)
+bounds = Rect2(-4912, -44186, 9851, 10343)
 
 [node name="talls_1_6" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_1_6.res"
-bounds = Rect2(5833, -43873, 9000, 9251)
+bounds = Rect2(5115, -44163, 9718, 9782)
 
 [node name="talls_1_7" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_1_7.res"
-bounds = Rect2(14723, -43985, 6183, 9903)
+bounds = Rect2(14711, -43985, 6195, 9903)
 
 [node name="talls_1_8" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
@@ -4301,313 +4998,313 @@ bounds = Rect2(25837, -45235, 8590, 8659)
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_1_9.res"
-bounds = Rect2(34309, -37424, 8519, 3752)
+bounds = Rect2(34309, -40294, 9766, 6622)
+
+[node name="talls_1_10" type="MeshInstance2D" parent="City/Talls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/talls_1_10.res"
+bounds = Rect2(42825, -43648, 11211, 9824)
 
 [node name="talls_2_0" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_2_0.res"
-bounds = Rect2(-50859, -34118, 6069, 9653)
+bounds = Rect2(-50859, -34147, 6683, 9682)
 
 [node name="talls_2_1" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_2_1.res"
-bounds = Rect2(-44209, -34195, 9128, 9725)
-
-[node name="talls_2_10" type="MeshInstance2D" parent="City/Talls"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/talls_2_10.res"
-bounds = Rect2(42822, -34907, 5869, 1235)
+bounds = Rect2(-44209, -34371, 9878, 9901)
 
 [node name="talls_2_2" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_2_2.res"
-bounds = Rect2(-33988, -34127, 9366, 8764)
+bounds = Rect2(-34379, -34336, 9802, 9800)
 
 [node name="talls_2_3" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_2_3.res"
-bounds = Rect2(-24603, -34329, 9787, 9882)
+bounds = Rect2(-24603, -34329, 9878, 9882)
 
 [node name="talls_2_4" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_2_4.res"
-bounds = Rect2(-14467, -33739, 9618, 8288)
+bounds = Rect2(-14749, -34292, 9900, 9686)
 
 [node name="talls_2_5" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_2_5.res"
-bounds = Rect2(-4639, -34258, 8953, 9597)
+bounds = Rect2(-4842, -34280, 9618, 9633)
 
 [node name="talls_2_6" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_2_6.res"
-bounds = Rect2(4994, -34369, 7873, 9819)
+bounds = Rect2(4994, -34369, 9583, 9853)
 
 [node name="talls_2_7" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_2_7.res"
-bounds = Rect2(15191, -34164, 9174, 9530)
+bounds = Rect2(14971, -34360, 9577, 9827)
 
 [node name="talls_2_8" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_2_8.res"
-bounds = Rect2(24250, -29604, 8031, 5110)
+bounds = Rect2(24250, -32237, 9931, 7744)
 
 [node name="talls_2_9" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_2_9.res"
-bounds = Rect2(36050, -33977, 6851, 8236)
+bounds = Rect2(34688, -34262, 9252, 9534)
+
+[node name="talls_2_10" type="MeshInstance2D" parent="City/Talls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/talls_2_10.res"
+bounds = Rect2(42822, -34907, 5869, 7218)
 
 [node name="talls_3_0" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_3_0.res"
-bounds = Rect2(-50673, -24027, 5623, 7270)
+bounds = Rect2(-50673, -24490, 6470, 9758)
 
 [node name="talls_3_1" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_3_1.res"
-bounds = Rect2(-43530, -24331, 7987, 8743)
-
-[node name="talls_3_10" type="MeshInstance2D" parent="City/Talls"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/talls_3_10.res"
-bounds = Rect2(46050, -15893, 3964, 549)
+bounds = Rect2(-44206, -24576, 9783, 9854)
 
 [node name="talls_3_2" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_3_2.res"
-bounds = Rect2(-32794, -24577, 7661, 9808)
+bounds = Rect2(-34354, -24577, 9827, 9847)
 
 [node name="talls_3_3" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_3_3.res"
-bounds = Rect2(-24322, -24418, 9539, 9638)
+bounds = Rect2(-24562, -24444, 9820, 9663)
 
 [node name="talls_3_4" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_3_4.res"
-bounds = Rect2(-14617, -24199, 9790, 9340)
+bounds = Rect2(-14703, -24545, 9875, 9810)
 
 [node name="talls_3_5" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_3_5.res"
-bounds = Rect2(-4968, -24278, 9838, 9528)
+bounds = Rect2(-4968, -24568, 9898, 9819)
 
 [node name="talls_3_6" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_3_6.res"
-bounds = Rect2(4860, -24549, 9863, 8067)
+bounds = Rect2(4860, -24578, 9863, 9773)
 
 [node name="talls_3_7" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_3_7.res"
-bounds = Rect2(15328, -24434, 9241, 9516)
+bounds = Rect2(14958, -24539, 9611, 9621)
 
 [node name="talls_3_8" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_3_8.res"
-bounds = Rect2(24682, -24652, 9449, 9707)
+bounds = Rect2(24573, -24652, 9769, 9869)
 
 [node name="talls_3_9" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_3_9.res"
-bounds = Rect2(34398, -24421, 9434, 9021)
+bounds = Rect2(34366, -24423, 9638, 9237)
+
+[node name="talls_3_10" type="MeshInstance2D" parent="City/Talls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/talls_3_10.res"
+bounds = Rect2(44445, -15893, 5569, 853)
 
 [node name="talls_4_0" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_4_0.res"
-bounds = Rect2(-49161, -18421, 4924, 12384)
+bounds = Rect2(-49355, -18421, 5118, 13490)
 
 [node name="talls_4_1" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_4_1.res"
-bounds = Rect2(-37617, -14321, 2866, 7466)
-
-[node name="talls_4_10" type="MeshInstance2D" parent="City/Talls"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/talls_4_10.res"
-bounds = Rect2(45030, -13168, 8391, 8099)
+bounds = Rect2(-44218, -14696, 9767, 9653)
 
 [node name="talls_4_2" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_4_2.res"
-bounds = Rect2(-32894, -13991, 8200, 8373)
+bounds = Rect2(-34366, -14578, 9822, 9609)
 
 [node name="talls_4_3" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_4_3.res"
-bounds = Rect2(-24163, -14531, 8982, 8213)
+bounds = Rect2(-24533, -14713, 9771, 9664)
 
 [node name="talls_4_4" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_4_4.res"
-bounds = Rect2(-14345, -14689, 9281, 9111)
+bounds = Rect2(-14702, -14743, 9777, 9834)
 
 [node name="talls_4_5" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_4_5.res"
-bounds = Rect2(-4702, -13993, 9124, 9007)
+bounds = Rect2(-4831, -14669, 9702, 9684)
 
 [node name="talls_4_6" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_4_6.res"
-bounds = Rect2(5183, -13555, 9377, 8561)
+bounds = Rect2(4919, -14609, 9697, 9635)
 
 [node name="talls_4_7" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_4_7.res"
-bounds = Rect2(14888, -14708, 9622, 8851)
+bounds = Rect2(14791, -14715, 9723, 9779)
 
 [node name="talls_4_8" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_4_8.res"
-bounds = Rect2(24590, -14653, 9537, 8890)
+bounds = Rect2(24590, -14694, 9637, 9793)
 
 [node name="talls_4_9" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_4_9.res"
-bounds = Rect2(34279, -14140, 9922, 8520)
+bounds = Rect2(34279, -14753, 9922, 9847)
+
+[node name="talls_4_10" type="MeshInstance2D" parent="City/Talls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/talls_4_10.res"
+bounds = Rect2(44320, -14657, 9101, 9736)
 
 [node name="talls_5_0" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_5_0.res"
-bounds = Rect2(-47482, -2650, 3063, 7294)
+bounds = Rect2(-47706, -4849, 3523, 9732)
 
 [node name="talls_5_1" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_5_1.res"
-bounds = Rect2(-44236, -1489, 7054, 4520)
-
-[node name="talls_5_10" type="MeshInstance2D" parent="City/Talls"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/talls_5_10.res"
-bounds = Rect2(44394, -3583, 9115, 8037)
+bounds = Rect2(-44236, -4863, 9870, 9650)
 
 [node name="talls_5_2" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_5_2.res"
-bounds = Rect2(-34230, -4406, 9315, 9162)
+bounds = Rect2(-34364, -4884, 9736, 9821)
 
 [node name="talls_5_3" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_5_3.res"
-bounds = Rect2(-24370, -1646, 9321, 5090)
+bounds = Rect2(-24547, -4853, 9710, 9637)
 
 [node name="talls_5_4" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_5_4.res"
-bounds = Rect2(-15633, -4794, 12894, 9612)
+bounds = Rect2(-15633, -4794, 12894, 9706)
 
 [node name="talls_5_5" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_5_5.res"
-bounds = Rect2(-4679, -4694, 9358, 9064)
+bounds = Rect2(-4897, -4905, 9797, 9752)
 
 [node name="talls_5_6" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_5_6.res"
-bounds = Rect2(5192, -4801, 6605, 8894)
+bounds = Rect2(4883, -4801, 9707, 8894)
 
 [node name="talls_5_7" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_5_7.res"
-bounds = Rect2(15411, -2781, 6086, 7406)
+bounds = Rect2(15035, -4869, 9236, 9494)
 
 [node name="talls_5_8" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_5_8.res"
-bounds = Rect2(25913, -4307, 6812, 8747)
+bounds = Rect2(24882, -4903, 9463, 9636)
 
 [node name="talls_5_9" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_5_9.res"
-bounds = Rect2(34620, -4808, 9567, 7555)
+bounds = Rect2(34620, -4863, 9567, 9742)
+
+[node name="talls_5_10" type="MeshInstance2D" parent="City/Talls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/talls_5_10.res"
+bounds = Rect2(44218, -4900, 9292, 9738)
 
 [node name="talls_6_0" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_6_0.res"
-bounds = Rect2(-47571, 5339, 2880, 3105)
+bounds = Rect2(-47571, 4933, 3416, 9792)
 
 [node name="talls_6_1" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_6_1.res"
-bounds = Rect2(-43448, 5199, 9027, 9032)
-
-[node name="talls_6_10" type="MeshInstance2D" parent="City/Talls"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/talls_6_10.res"
-bounds = Rect2(50203, 7282, 3619, 7347)
+bounds = Rect2(-44171, 5021, 9804, 9732)
 
 [node name="talls_6_2" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_6_2.res"
-bounds = Rect2(-34331, 8332, 8689, 5642)
+bounds = Rect2(-34357, 4916, 9467, 9772)
 
 [node name="talls_6_3" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_6_3.res"
-bounds = Rect2(-23464, 6593, 8560, 7697)
+bounds = Rect2(-24290, 5175, 9499, 9521)
 
 [node name="talls_6_4" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_6_4.res"
-bounds = Rect2(-14639, 5928, 9329, 7523)
+bounds = Rect2(-14639, 4913, 9744, 9814)
 
 [node name="talls_6_5" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_6_5.res"
-bounds = Rect2(-4603, 4955, 4289, 9116)
+bounds = Rect2(-4898, 4858, 4584, 9473)
 
 [node name="talls_6_6" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
@@ -4619,49 +5316,55 @@ bounds = Rect2(7746, 7458, 6044, 7274)
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_6_7.res"
-bounds = Rect2(16264, 5442, 1566, 2550)
+bounds = Rect2(16264, 5079, 8206, 9586)
 
 [node name="talls_6_8" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_6_8.res"
-bounds = Rect2(28276, 5614, 4768, 8681)
+bounds = Rect2(24645, 5037, 9581, 9619)
 
 [node name="talls_6_9" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_6_9.res"
-bounds = Rect2(34449, 4941, 9024, 9661)
+bounds = Rect2(34408, 4939, 9700, 9730)
+
+[node name="talls_6_10" type="MeshInstance2D" parent="City/Talls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/talls_6_10.res"
+bounds = Rect2(44305, 4924, 9517, 9734)
+
+[node name="talls_7_0" type="MeshInstance2D" parent="City/Talls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/talls_7_0.res"
+bounds = Rect2(-44482, 14748, 126, 194)
 
 [node name="talls_7_1" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_7_1.res"
-bounds = Rect2(-40770, 14825, 6171, 8012)
-
-[node name="talls_7_10" type="MeshInstance2D" parent="City/Talls"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/talls_7_10.res"
-bounds = Rect2(44265, 15181, 8980, 9345)
+bounds = Rect2(-43731, 14746, 9298, 9763)
 
 [node name="talls_7_2" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_7_2.res"
-bounds = Rect2(-34428, 14846, 7308, 9758)
+bounds = Rect2(-34428, 14735, 7308, 9869)
 
 [node name="talls_7_3" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_7_3.res"
-bounds = Rect2(-24228, 14729, 6719, 5251)
+bounds = Rect2(-24228, 14729, 9410, 9508)
 
 [node name="talls_7_4" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_7_4.res"
-bounds = Rect2(-14849, 15128, 9699, 9400)
+bounds = Rect2(-14849, 14732, 9758, 9796)
 
 [node name="talls_7_6" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
@@ -4673,49 +5376,49 @@ bounds = Rect2(5555, 14662, 7883, 9894)
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_7_7.res"
-bounds = Rect2(17077, 16268, 4507, 6541)
+bounds = Rect2(17077, 14773, 7416, 8036)
 
 [node name="talls_7_8" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_7_8.res"
-bounds = Rect2(26589, 16425, 96, 96)
+bounds = Rect2(24942, 14728, 9113, 4956)
 
 [node name="talls_7_9" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_7_9.res"
-bounds = Rect2(36461, 14762, 6508, 6819)
+bounds = Rect2(34396, 14762, 9732, 9710)
+
+[node name="talls_7_10" type="MeshInstance2D" parent="City/Talls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/talls_7_10.res"
+bounds = Rect2(44244, 14937, 9001, 9589)
 
 [node name="talls_8_1" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_8_1.res"
-bounds = Rect2(-40751, 25110, 4118, 8865)
-
-[node name="talls_8_10" type="MeshInstance2D" parent="City/Talls"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/talls_8_10.res"
-bounds = Rect2(45170, 24841, 7266, 9439)
+bounds = Rect2(-41706, 24552, 7041, 9836)
 
 [node name="talls_8_2" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_8_2.res"
-bounds = Rect2(-31630, 24487, 6699, 9566)
+bounds = Rect2(-34359, 24487, 9673, 9786)
 
 [node name="talls_8_3" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_8_3.res"
-bounds = Rect2(-23385, 25112, 8359, 9303)
+bounds = Rect2(-24369, 25112, 9344, 9303)
 
 [node name="talls_8_4" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_8_4.res"
-bounds = Rect2(-13594, 31563, 8672, 2896)
+bounds = Rect2(-13937, 24956, 9014, 9502)
 
 [node name="talls_8_5" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
@@ -4745,25 +5448,25 @@ bounds = Rect2(24515, 30505, 767, 960)
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_8_9.res"
-bounds = Rect2(36459, 24899, 7654, 9692)
+bounds = Rect2(36468, 24881, 7708, 9710)
+
+[node name="talls_8_10" type="MeshInstance2D" parent="City/Talls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/talls_8_10.res"
+bounds = Rect2(44228, 24767, 8208, 9592)
 
 [node name="talls_9_1" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_9_1.res"
-bounds = Rect2(-37997, 37383, 3633, 3857)
-
-[node name="talls_9_10" type="MeshInstance2D" parent="City/Talls"]
-use_parent_material = true
-script = ExtResource("chunk_mesh")
-mesh_path = "res://assets/maps/helwan/talls_9_10.res"
-bounds = Rect2(44173, 35458, 9548, 7396)
+bounds = Rect2(-40986, 34360, 6622, 9671)
 
 [node name="talls_9_2" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_9_2.res"
-bounds = Rect2(-34388, 34679, 8774, 9341)
+bounds = Rect2(-34388, 34423, 8774, 9597)
 
 [node name="talls_9_3" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
@@ -4775,7 +5478,7 @@ bounds = Rect2(-22699, 34315, 3416, 8585)
 use_parent_material = true
 script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_9_4.res"
-bounds = Rect2(-6563, 34324, 261, 123)
+bounds = Rect2(-13773, 34324, 7472, 9451)
 
 [node name="talls_9_5" type="MeshInstance2D" parent="City/Talls"]
 use_parent_material = true
@@ -4795,8 +5498,56 @@ script = ExtResource("chunk_mesh")
 mesh_path = "res://assets/maps/helwan/talls_9_9.res"
 bounds = Rect2(41316, 35735, 2931, 6145)
 
+[node name="talls_9_10" type="MeshInstance2D" parent="City/Talls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/talls_9_10.res"
+bounds = Rect2(44173, 34358, 9548, 8497)
+
+[node name="talls_10_0" type="MeshInstance2D" parent="City/Talls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/talls_10_0.res"
+bounds = Rect2(-44603, 52005, 423, 1482)
+
+[node name="talls_10_1" type="MeshInstance2D" parent="City/Talls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/talls_10_1.res"
+bounds = Rect2(-43832, 44429, 9473, 9393)
+
+[node name="talls_10_2" type="MeshInstance2D" parent="City/Talls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/talls_10_2.res"
+bounds = Rect2(-34179, 44195, 9600, 9039)
+
+[node name="talls_10_3" type="MeshInstance2D" parent="City/Talls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/talls_10_3.res"
+bounds = Rect2(-24437, 48456, 1372, 1880)
+
+[node name="talls_10_4" type="MeshInstance2D" parent="City/Talls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/talls_10_4.res"
+bounds = Rect2(-13421, 44435, 5548, 7475)
+
+[node name="talls_10_5" type="MeshInstance2D" parent="City/Talls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/talls_10_5.res"
+bounds = Rect2(-5093, 49142, 5609, 4455)
+
+[node name="talls_10_6" type="MeshInstance2D" parent="City/Talls"]
+use_parent_material = true
+script = ExtResource("chunk_mesh")
+mesh_path = "res://assets/maps/helwan/talls_10_6.res"
+bounds = Rect2(11922, 46945, 306, 7090)
+
 ; The prop sprite layers draw the spawn points of the PropSpawner in
-; helwan_master.tscn (three levels up once this scene is instanced there).
+; the master scene (three levels up once this scene is instanced there).
 ; Parked and abandoned vehicles, at ground level (below mechas and roofs).
 ; Wrecks use the car sprites, drawn darker.
 [node name="Vehicles" type="Node2D" parent="."]
@@ -4843,9 +5594,9 @@ layer_path = NodePath("../Stalls")
 script = ExtResource("sprite_layer")
 spawner_path = NodePath("../../../PropSpawner")
 kinds = PackedStringArray("clutter")
-textures = {"clutter": [ExtResource("spr_clutter_drums"), ExtResource("spr_clutter_pallets"), ExtResource("spr_clutter_reel"), ExtResource("spr_clutter_cylinders"), ExtResource("spr_clutter_cabinet"), ExtResource("spr_clutter_hydrant"), ExtResource("spr_clutter_sleepers"), ExtResource("spr_clutter_skid"), ExtResource("spr_clutter_rubbish"), ExtResource("spr_clutter_tyres"), ExtResource("spr_clutter_crates"), ExtResource("spr_clutter_sacks"), ExtResource("spr_clutter_tarp"), ExtResource("spr_clutter_washing"), ExtResource("spr_clutter_genset"), ExtResource("spr_clutter_haystack"), ExtResource("spr_clutter_cart"), ExtResource("spr_clutter_jerrycans"), ExtResource("spr_clutter_sandbags"), ExtResource("spr_clutter_fuel_pump"), ExtResource("spr_clutter_air_post"), ExtResource("spr_clutter_tyre_stack"), ExtResource("spr_clutter_engine")]}
-spans = {"clutter": PackedFloat32Array(0.833, 0.833, 0.881, 0.929, 0.938, 0.629, 0.961, 0.928, 0.857, 0.797, 0.797, 0.724, 0.911, 0.954, 0.812, 0.88, 0.775, 0.804, 0.927, 0.881, 0.759, 0.906, 0.875)}
-shadow_heights = {"clutter": PackedFloat32Array(0.9, 1.0, 1.5, 0.5, 1.9, 0.8, 0.5, 1.0, 0.6, 0.8, 1.0, 0.6, 0.8, 1.8, 1.3, 1.8, 1.0, 0.5, 0.8, 1.9, 1.2, 0.9, 0.8)}
+textures = {"clutter": [ExtResource("spr_clutter_drums"), ExtResource("spr_clutter_pallets"), ExtResource("spr_clutter_reel"), ExtResource("spr_clutter_cylinders"), ExtResource("spr_clutter_cabinet"), ExtResource("spr_clutter_hydrant"), ExtResource("spr_clutter_sleepers"), ExtResource("spr_clutter_skid"), ExtResource("spr_clutter_rubbish"), ExtResource("spr_clutter_tyres"), ExtResource("spr_clutter_crates"), ExtResource("spr_clutter_sacks"), ExtResource("spr_clutter_tarp"), ExtResource("spr_clutter_washing"), ExtResource("spr_clutter_genset"), ExtResource("spr_clutter_haystack"), ExtResource("spr_clutter_cart"), ExtResource("spr_clutter_jerrycans"), ExtResource("spr_clutter_sandbags"), ExtResource("spr_clutter_fuel_pump"), ExtResource("spr_clutter_air_post"), ExtResource("spr_clutter_tyre_stack"), ExtResource("spr_clutter_engine"), ExtResource("spr_clutter_junction"), ExtResource("spr_clutter_bin"), ExtResource("spr_clutter_dumpster"), ExtResource("spr_clutter_bench"), ExtResource("spr_clutter_planter")]}
+spans = {"clutter": PackedFloat32Array(0.833, 0.833, 0.881, 0.929, 0.938, 0.629, 0.961, 0.928, 0.857, 0.797, 0.797, 0.724, 0.911, 0.954, 0.812, 0.88, 0.775, 0.804, 0.927, 0.881, 0.759, 0.906, 0.875, 0.911, 0.828, 0.953, 0.938, 0.938)}
+shadow_heights = {"clutter": PackedFloat32Array(0.9, 1.0, 1.5, 0.5, 1.9, 0.8, 0.5, 1.0, 0.6, 0.8, 1.0, 0.6, 0.8, 1.8, 1.3, 1.8, 1.0, 0.5, 0.8, 1.9, 1.2, 0.9, 0.8, 1.4, 0.9, 1.3, 0.8, 0.7)}
 tone_jitter = 0.12
 
 ; Industrial huts and cabins. They break like market stalls (a second
@@ -4890,13 +5641,15 @@ script = ExtResource("obstacle_field")
 obstacles = ExtResource("obstacles")
 
 ; Makes the generated buildings enterable, gives them walls that stop shots
-; and block sight, and fades the roofs round the player. Ruin states and
-; districts come with the footprints and the district grid.
+; and block sight, fades the roofs round the player and stands the buildings
+; up. Ruin states, districts, heights and wall styles come with the
+; footprints and the district grid.
 [node name="BuildingField" type="Node2D" parent="."]
 script = ExtResource("field")
 footprints = ExtResource("footprints")
 districts = ExtResource("districts")
 roof_material = SubResource("Mat_roofs")
+wall_material = SubResource("Mat_walls")
 
 ; Salvage sources (buses, roof AC boxes, solar panels, pumps ...): searched
 ; by the player; vehicle sources follow their VehicleField vehicle, rooftop

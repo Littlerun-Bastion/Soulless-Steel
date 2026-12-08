@@ -33,6 +33,16 @@ func _process(dt):
 		else:
 			sound_tick += dt
 
+func _start_loading(scene_path: String) -> bool:
+	return ResourceLoader.exists(scene_path) and ResourceLoader.load_threaded_request(scene_path) == OK
+
+
+func _loaded_scene(scene_path: String, started: bool) -> PackedScene:
+	if not started:
+		return null
+	return ResourceLoader.load_threaded_get(scene_path) as PackedScene
+
+
 func transition_to(scene_path: String, command_line_text: String):
 	if capture_only:
 		captured.append(scene_path)
@@ -41,6 +51,7 @@ func transition_to(scene_path: String, command_line_text: String):
 		#push_warning("Already has an active transition, aborting " + str(scene_path))
 		return
 	active = true
+	var loading := _start_loading(scene_path)
 	
 	MechOS.close_all()
 	BlockScreen.show()
@@ -56,8 +67,11 @@ func transition_to(scene_path: String, command_line_text: String):
 	
 	await CommandLine.finished
 	
-	# warning-ignore:return_value_discarded
-	get_tree().change_scene_to_file(scene_path)
+	var packed := _loaded_scene(scene_path, loading)
+	if packed != null:
+		get_tree().change_scene_to_packed(packed)
+	else:
+		get_tree().change_scene_to_file(scene_path)
 	AudioManager.play_sfx("low_tone")
 	
 	await get_tree().process_frame

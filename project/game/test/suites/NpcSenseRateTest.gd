@@ -38,6 +38,7 @@ func _init() -> void:
 func run_tests() -> void:
 	await case("a near NPC senses every other frame, its memory ageing as before", _test_near)
 	await case("a far NPC senses on every thinking frame", _test_far)
+	await case("off screen, only an NPC within THINK_FULL_DISTANCE runs at the full rate", _test_full_rate_distance)
 	await case("cached wall rays too old to use are dropped", _test_sight_cache_pruned)
 
 
@@ -115,6 +116,21 @@ func _test_far() -> void:
 		all_sensing = all_sensing and npc.is_sensing_frame()
 		await get_tree().physics_frame
 	check(all_sensing, "every frame it thinks on is a sensing frame")
+
+
+func _test_full_rate_distance() -> void:
+	_player(Vector2(20000, 0))
+	var close := _npc(Vector2(21500, 0))
+	var off := _npc(Vector2(23000, 0))
+	await wait_frames(3)
+	check(not close.is_on_screen() and not off.is_on_screen(), "(both off screen)")
+	check_eq(close.lod_tier(), 0, "1500 px from the player: full rate")
+	check(off.lod_tier() > 0, "3000 px from the player: a far tier (%d)" % off.lod_tier())
+	off.valid_target = _arena.player
+	check_eq(off.lod_tier(), 0, "unless the player is its target")
+	off.valid_target = false
+	off.current_target = _arena.player
+	check_eq(off.lod_tier(), 0, "either kind of target")
 
 
 func _test_sight_cache_pruned() -> void:

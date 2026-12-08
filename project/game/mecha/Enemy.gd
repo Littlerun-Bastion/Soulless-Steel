@@ -1941,7 +1941,7 @@ func _on_NavigationAgent2D_target_reached():
 # motion stays smooth. Between thinks the NPC coasts with its last velocity;
 # aiming, decisions and shooting wait for the next think. With no player on
 # the map (tests, benches) every NPC is near. Placeholders.
-const THINK_FULL_DISTANCE := 4000.0
+const THINK_FULL_DISTANCE := 2000.0
 const VERY_FAR_DISTANCE := 8000.0
 const FAR_STEP_INTERVAL := 2
 const FAR_THINK_STEPS := 2
@@ -1982,7 +1982,7 @@ func lod_tier() -> int:
 		var sight: float = p.sight_radius()
 		if d <= sight * sight:
 			return 0
-	if d < THINK_FULL_DISTANCE * THINK_FULL_DISTANCE:
+	if d < THINK_FULL_DISTANCE * THINK_FULL_DISTANCE or is_same(valid_target, p) or is_same(current_target, p):
 		return 0
 	return 1 if d < VERY_FAR_DISTANCE * VERY_FAR_DISTANCE else 2
 

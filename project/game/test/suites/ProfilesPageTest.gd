@@ -15,7 +15,10 @@ func run_tests() -> void:
 	await case("loading a slot that never finished the onboarding goes to it", _test_load_unfinished)
 	await case("renaming a slot from the page", _test_rename)
 	await case("deleting a slot asks first", _test_delete)
+	await case("a slot that can't be read can only be deleted", _test_damaged)
 	await case("back to the hub only with a profile loaded", _test_back)
+	await case("back goes to the hub with the onboarding still to do", _test_back_unfinished)
+	await case("the game can be quit from the page", _test_quit)
 
 
 func before_each() -> void:
@@ -193,3 +196,43 @@ func _test_back() -> void:
 	check_eq(TransitionManager.captured, [HUB_PATH], "back to the hub")
 	await _close(page)
 
+
+
+func _test_damaged() -> void:
+	_create_done(1, "Kestrel")
+	_create_done(2, "Wren")
+	var file := FileAccess.open(FileManager.slot_dir(1) + "profile.save", FileAccess.WRITE)
+	file.store_string("{\"version\": \"v0")
+	file.close()
+	var page = await _open()
+	var card = page.cards[0]
+	check_eq(card.callsign_label.text, "DAMAGED", "it says so, not that it's empty")
+	check(not card.new_button.visible and not card.load_button.visible and not card.rename_button.visible,
+			"no new pilot, nothing to load or rename")
+	check(card.delete_button.visible, "only deleting")
+	card.load_requested.emit(1)
+	card.create_requested.emit(1, "Heron")
+	check(TransitionManager.captured.is_empty(), "asked anyway, it stays on the page")
+	check(FileManager.slot == 2 and FileManager.is_slot_damaged(1), "and changes nothing")
+	card.delete_button.pressed.emit()
+	card.confirm_delete_button.pressed.emit()
+	check_eq(card.callsign_label.text, "EMPTY", "deleted, the slot is empty")
+	check(card.new_button.visible, "and takes a new pilot")
+	await _close(page)
+
+
+func _test_back_unfinished() -> void:
+	FileManager.create_slot(1, "Kestrel")
+	StoryDirector.set_flag(Onboarding.DONE_FLAG, false, false)
+	var page = await _open()
+	page.back_button.pressed.emit()
+	check_eq(TransitionManager.captured, [HUB_PATH], "to the hub it was opened from")
+	await _close(page)
+
+
+func _test_quit() -> void:
+	var page = await _open()
+	check(not page.quit_button.disabled, "even with no profile")
+	page.quit_button.pressed.emit()
+	check_eq(TransitionManager.captured, ["res://game/start_menu/Exiting.tscn"], "it closes the game")
+	await _close(page)

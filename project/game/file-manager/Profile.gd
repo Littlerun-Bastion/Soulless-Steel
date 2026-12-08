@@ -129,7 +129,12 @@ func set_save_data(data):
 	_apply_settings()
 
 
-func reset() -> void:
+# Puts everything that belongs to a profile back to a new one's, with what
+# only lasts the session (the store's cart, the messenger, the log), so
+# nothing of one pilot reaches the next. apply_settings: off when a save is
+# loaded right after, which applies its own (the window would go fullscreen
+# and back).
+func reset(apply_settings := true) -> void:
 	options = _default_options.duplicate(true)
 	controls = _default_controls.duplicate(true)
 	leaderboards = _default_leaderboards.duplicate(true)
@@ -137,7 +142,11 @@ func reset() -> void:
 	PlayerProgress.reset()
 	PilotNet.reset(false)
 	StoryDirector.reset(false)
-	_apply_settings()
+	Store.reset()
+	Messenger.reset()
+	MechLog.clear()  # last: the resets above can write to it
+	if apply_settings:
+		_apply_settings()
 
 
 func _apply_settings() -> void:

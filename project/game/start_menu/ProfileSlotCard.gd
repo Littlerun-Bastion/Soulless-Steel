@@ -105,16 +105,22 @@ func _ready() -> void:
 func refresh() -> void:
 	var summary := FileManager.slot_summary(slot)
 	var filled := not summary.is_empty()
+	# Its save can't be read: it can only be deleted, which archives it.
+	var damaged := not filled and FileManager.is_slot_damaged(slot)
 	var in_use := filled and slot == FileManager.slot and FileManager.profile_loaded
-	callsign_label.text = summary.callsign if filled else "EMPTY"
-	details_label.text = _details(summary) if filled else "No pilot"
+	if filled:
+		callsign_label.text = summary.callsign
+		details_label.text = _details(summary)
+	else:
+		callsign_label.text = "DAMAGED" if damaged else "EMPTY"
+		details_label.text = "This save can't be read" if damaged else "No pilot"
 	image.modulate.a = 1.0 if filled else 0.3
 	in_use_label.visible = in_use
 	_actions.visible = mode == Mode.IDLE
 	load_button.visible = filled and not in_use
-	new_button.visible = not filled
+	new_button.visible = not filled and not damaged
 	rename_button.visible = filled
-	delete_button.visible = filled
+	delete_button.visible = filled or damaged
 	_prompt.visible = mode != Mode.IDLE
 	name_edit.visible = mode == Mode.NAMING or mode == Mode.RENAMING
 	confirm_button.visible = name_edit.visible

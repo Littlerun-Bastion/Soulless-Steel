@@ -20,6 +20,9 @@ func run_tests() -> void:
 	await case("a newer backup is recovered", _test_newer_backup)
 	await case("an older backup is archived", _test_older_backup)
 	await case("a backup without its profile becomes the profile", _test_backup_only)
+	await case("a damaged profile is replaced by its backup", _test_damaged_profile)
+	await case("a damaged backup doesn't stop the profile loading", _test_damaged_backup)
+	await case("files that can't be read are left alone, and nothing saves over them", _test_unreadable)
 	await case("an expedition left running is lost on the next boot", _test_abandoned_on_boot)
 	await case("cleaning up test files that aren't there is no error", _test_clean_missing)
 	await case("the real profile was never touched", func():
@@ -148,6 +151,60 @@ func _test_backup_only() -> void:
 	check_eq(PlayerProgress.get_money(), 500.0, "the backup's progress was loaded")
 	check(FileAccess.file_exists(FileManager.profile_path) and not FileAccess.file_exists(FileManager.backup_path),
 			"the backup was renamed to the profile")
+
+
+# What an interrupted write leaves: nothing yet, or the first half.
+func _damaged_texts() -> Array:
+	var text := JSON.stringify(_profile_with(999, 2040))
+	return ["", text.left(text.length() / 2)]
+
+
+func _write_text(path: String, text: String) -> void:
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
+
+
+func _test_damaged_profile() -> void:
+	for text in _damaged_texts():
+		before_each()
+		_write_text(FileManager.profile_path, text)
+		_write(FileManager.backup_path, _profile_with(600, 2030))
+		FileManager.load_profile()
+		check(FileManager.profile_loaded, "loaded (%d characters left)" % text.length())
+		check_eq(PlayerProgress.get_money(), 600.0, "the backup's progress")
+		check_eq(_read(FileManager.profile_path).get("progress", {}).get("money"), 600.0, "the backup became the profile")
+		check(not FileAccess.file_exists(FileManager.backup_path), "and is gone")
+		check_eq(_archived_files().size(), 1, "the damaged profile was archived")
+
+
+func _test_damaged_backup() -> void:
+	for text in _damaged_texts():
+		before_each()
+		_write(FileManager.profile_path, _profile_with(700, 2030))
+		_write_text(FileManager.backup_path, text)
+		FileManager.load_profile()
+		check(FileManager.profile_loaded, "loaded (%d characters left)" % text.length())
+		check_eq(PlayerProgress.get_money(), 700.0, "the profile's progress")
+		check(not FileAccess.file_exists(FileManager.backup_path), "the damaged backup was cleared")
+		check_eq(_archived_files().size(), 1, "and archived")
+
+
+func _test_unreadable() -> void:
+	for text in _damaged_texts():
+		for paths in [[FileManager.profile_path], [FileManager.backup_path], [FileManager.profile_path, FileManager.backup_path]]:
+			before_each()
+			for path in paths:
+				_write_text(path, text)
+			FileManager.profile_loaded = true  # as when another profile was in use
+			FileManager.load_profile()
+			check(not FileManager.profile_loaded, "nothing loaded")
+			FileManager.save_profile()
+			for path in [FileManager.profile_path, FileManager.backup_path]:
+				check_eq(FileAccess.file_exists(path), path in paths, "%s there or not as before" % path.get_file())
+				if path in paths:
+					check_eq(FileAccess.get_file_as_string(path), text, "%s as it was" % path.get_file())
 
 
 func _test_abandoned_on_boot() -> void:

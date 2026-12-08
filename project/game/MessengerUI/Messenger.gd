@@ -17,7 +17,7 @@ extends Node
 ## applies its "story_effects". Replies with "requires" stay hidden until
 ## StoryDirector.meets() them.
 
-signal contacts_changed               # a contact was added
+signal contacts_changed               # a contact was added, or all removed
 signal contact_updated(contact)       # messages, replies or unread changed
 signal unread_changed(total: int)
 
@@ -51,6 +51,13 @@ func add_contact(contact: ContactData) -> void:
 	contacts.append(contact)
 	if contact.unread > 0:
 		MechLog.write("MSG", "New message from %s" % contact.name)
+	contacts_changed.emit()
+	_update_badge()
+
+
+## Another profile: no contacts (the hub adds its own again).
+func reset() -> void:
+	contacts.clear()
 	contacts_changed.emit()
 	_update_badge()
 

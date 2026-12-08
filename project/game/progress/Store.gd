@@ -252,6 +252,13 @@ static func clear_cart() -> void:
 	feed.cart_changed.emit()
 
 
+## Another profile: no cart, no receipt, order numbers from the first.
+static func reset() -> void:
+	last_order = {}
+	_orders = 0
+	clear_cart()
+
+
 static func cart_total() -> int:
 	var total := 0
 	for entry in cart:

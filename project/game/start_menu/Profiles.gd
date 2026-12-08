@@ -10,6 +10,7 @@ const INTRO := preload("res://game/start_menu/Intro.gd")
 
 var cards: Array[ProfileSlotCard] = []
 var back_button := Button.new()
+var quit_button := Button.new()
 
 
 func _ready() -> void:
@@ -41,11 +42,18 @@ func _ready() -> void:
 		row.add_child(card)
 		cards.append(card)
 
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 12)
+	layout.add_child(buttons)
 	back_button.text = "Back"
 	back_button.theme = BUTTONS_THEME
-	back_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	back_button.pressed.connect(_on_back_pressed)
-	layout.add_child(back_button)
+	buttons.add_child(back_button)
+	quit_button.text = "Quit"
+	quit_button.theme = BUTTONS_THEME
+	quit_button.pressed.connect(_on_quit_pressed)
+	buttons.add_child(quit_button)
 	_refresh()
 
 
@@ -56,21 +64,32 @@ func _refresh() -> void:
 
 
 func _on_load_requested(n: int) -> void:
-	FileManager.use_slot(n)
+	if not FileManager.use_slot(n):
+		_refresh()
+		return
 	_leave()
 
 
 func _on_create_requested(n: int, callsign: String) -> void:
-	FileManager.create_slot(n, callsign)
+	if not FileManager.create_slot(n, callsign):
+		_refresh()
+		return
 	StoryDirector.set_flag(Onboarding.DONE_FLAG, false)
 	_leave()
 
 
+# With a profile loaded the page was opened from the hub, so it goes back
+# there, even with the onboarding still to do.
 func _on_back_pressed() -> void:
 	if not FileManager.profile_loaded:
 		return
 	AudioManager.play_sfx("back")
-	TransitionManager.transition_to(INTRO.first_scene(), "Returning to main system...")
+	TransitionManager.transition_to(Home.SCENE_PATH, "Returning to main system...")
+
+
+func _on_quit_pressed() -> void:
+	AudioManager.play_sfx("back")
+	FileManager.save_and_quit()
 
 
 func _leave() -> void:

@@ -34,12 +34,11 @@ func save_game():
 func load_game():
 	_move_legacy_save()
 	var last := last_slot()
-	if has_slot(last):
-		use_slot(last)
-	else:
-		slot = 0
-		profile_loaded = false
-		profile_created = false
+	if has_slot(last) and use_slot(last):
+		return
+	slot = 0
+	profile_loaded = false
+	profile_created = false
 
 
 # The single profile saved before there were slots becomes slot 1.
@@ -64,35 +63,58 @@ func slot_dir(n: int) -> String:
 	return root_dir + "profiles/slot_%d/" % n
 
 
+# Whether slot n has any save file, readable or not (is_slot_damaged).
 func has_slot(n: int) -> bool:
 	if n < 1 or n > SLOT_COUNT:
 		return false
 	return FileAccess.file_exists(slot_dir(n) + "profile.save") or FileAccess.file_exists(slot_dir(n) + "profile.backup")
 
 
-func use_slot(n: int) -> void:
+# Slot n has save files, but neither the save nor its backup can be read.
+func is_slot_damaged(n: int) -> bool:
+	return has_slot(n) and _slot_save_path(n) == ""
+
+
+# Loads slot n. False when its save can't be read, with its files left as they
+# are and the profile in use still in use, or when a backup found there can't
+# be put in place (then no profile is loaded).
+func use_slot(n: int) -> bool:
+	if is_slot_damaged(n):
+		push_warning("[FileManager] Can't load slot %d: its save can't be read" % n)
+		return false
 	_select_slot(n)
-	Profile.reset()
+	Profile.reset(false)  # loading applies the settings
 	load_profile()
+	if not profile_loaded:
+		slot = 0
+		Profile.reset()
+		return false
 	# A run still marked as in progress means the game closed mid-expedition.
 	PlayerProgress.resolve_abandoned_expedition()
 	_remember_slot(n)
+	return true
 
 
-func create_slot(n: int, callsign: String) -> void:
+# Starts a new profile in slot n. False when the slot has any save file, even
+# one that can't be read: delete_slot archives it first.
+func create_slot(n: int, callsign: String) -> bool:
+	if has_slot(n):
+		push_warning("[FileManager] Slot %d already has a save" % n)
+		return false
 	_select_slot(n)
 	Profile.reset()
 	_start_new_profile()
 	PlayerProgress.set_callsign(callsign, false)
 	save_profile()
 	_remember_slot(n)
+	return true
 
 
 func slot_summary(n: int) -> Dictionary:
 	if not has_slot(n):
 		return {}
-	var data = _read_json(_slot_save_path(n))
-	if not data is Dictionary:
+	var data := _read_save(_slot_save_path(n))
+	if data.is_empty():
 		return {}
 	var progress = data.get("progress", {})
 	if not progress is Dictionary:
@@ -104,13 +126,15 @@ func slot_summary(n: int) -> Dictionary:
 	}
 
 
-func delete_slot(n: int) -> void:
+# Archives slot n's save and empties the slot. False, with nothing deleted,
+# when a file can't be archived.
+func delete_slot(n: int) -> bool:
 	if not has_slot(n):
-		return
+		return false
 	for file_name in ["profile.save", "profile.backup"]:
 		var path: String = slot_dir(n) + file_name
-		if FileAccess.file_exists(path):
-			archive_file(path, true, "slot_%d_%s" % [n, file_name])
+		if FileAccess.file_exists(path) and not archive_file(path, true, "slot_%d_%s" % [n, file_name]):
+			return false
 	_remove_dir(slot_dir(n))
 	if n == slot:
 		Profile.reset()
@@ -118,6 +142,7 @@ func delete_slot(n: int) -> void:
 		slot = 0
 	if last_slot() == n:
 		_remember_slot(0)
+	return true
 
 
 func rename_slot(n: int, callsign: String) -> void:
@@ -128,18 +153,18 @@ func rename_slot(n: int, callsign: String) -> void:
 		PlayerProgress.set_callsign(callsign, false)
 		save_profile()
 		return
-	var path := _slot_save_path(n)
-	var data = _read_json(path)
-	if not data is Dictionary or not data.get("progress") is Dictionary:
+	var save_path := slot_dir(n) + "profile.save"
+	var slot_backup_path := slot_dir(n) + "profile.backup"
+	# First, so writing the backup can't overwrite the only good copy.
+	if not _recover_save(save_path, slot_backup_path):
+		push_warning("[FileManager] Can't rename slot %d: its save can't be read" % n)
+		return
+	var data := _read_save(save_path)
+	if not data.get("progress") is Dictionary:
 		push_warning("[FileManager] Can't rename slot %d: its save has no progress" % n)
 		return
 	data["progress"]["callsign"] = callsign
-	var file := FileAccess.open(path, FileAccess.WRITE)
-	if not file:
-		push_error("Error trying to rename a profile slot: " + str(FileAccess.get_open_error()))
-		return
-	file.store_line(JSON.stringify(data))
-	file.close()
+	_write_save(data, save_path, slot_backup_path)
 
 
 func last_slot() -> int:
@@ -147,7 +172,10 @@ func last_slot() -> int:
 	return int(data.get("last_slot", 0)) if data is Dictionary else 0
 
 
+# Nothing is loaded from here until the slot's profile is: a save in between
+# would write the profile before it, or a blank one, over the slot's.
 func _select_slot(n: int) -> void:
+	profile_loaded = false
 	slot = n
 	DirAccess.make_dir_recursive_absolute(slot_dir(n))
 	profile_path = slot_dir(n) + "profile.save"
@@ -163,9 +191,9 @@ func _remember_slot(n: int) -> void:
 	file.close()
 
 
+# The file loading slot n would use, "" when there is none that can be read.
 func _slot_save_path(n: int) -> String:
-	var path := slot_dir(n) + "profile.save"
-	return path if FileAccess.file_exists(path) else slot_dir(n) + "profile.backup"
+	return _best_save(slot_dir(n) + "profile.save", slot_dir(n) + "profile.backup")
 
 
 func _remove_dir(path: String) -> void:
@@ -180,15 +208,69 @@ func _slots_path() -> String:
 	return root_dir + "profiles.json"
 
 
+# The first line of a file as JSON, null when the file is missing or damaged.
 func _read_json(path: String):
 	if not FileAccess.file_exists(path):
 		return null
 	var file := FileAccess.open(path, FileAccess.READ)
 	if not file:
 		return null
-	var data = JSON.parse_string(file.get_line())
+	var text := file.get_line()
 	file.close()
-	return data
+	# Not JSON.parse_string: a damaged file is expected here, not an error.
+	var json := JSON.new()
+	return json.data if json.parse(text) == OK else null
+
+
+# A save's data, {} when the file is missing, empty or cut off (the game
+# closed while writing it).
+func _read_save(path: String) -> Dictionary:
+	var data = _read_json(path)
+	return data if data is Dictionary and data.has("version") else {}
+
+
+# Which of a save and its backup to load: the one that can be read, or the
+# newer when both can. "" when neither can.
+func _best_save(save_path: String, save_backup_path: String) -> String:
+	var save_data := _read_save(save_path)
+	var backup_data := _read_save(save_backup_path)
+	if backup_data.is_empty():
+		return save_path if not save_data.is_empty() else ""
+	if save_data.is_empty() or is_later(_save_time(backup_data), _save_time(save_data)):
+		return save_backup_path
+	return save_path
+
+
+static func _save_time(data: Dictionary) -> Dictionary:
+	var time = data.get("time")
+	return time if time is Dictionary else {}
+
+
+# A backup is only left behind when a save was interrupted. Makes the better
+# of the two (_best_save) the save and archives the other. False, with both
+# files left as they are, when neither can be read or a save about to be
+# replaced can't be archived.
+func _recover_save(save_path: String, save_backup_path: String) -> bool:
+	var best := _best_save(save_path, save_backup_path)
+	if best == "":
+		return false
+	if not FileAccess.file_exists(save_backup_path):
+		return true
+	push_warning("Something went wrong with profile in a previous session, trying to fix it")
+	if best == save_path:
+		push_warning("Using the original profile... archiving backup")
+		if archive_file(save_backup_path):
+			DirAccess.remove_absolute(save_backup_path)
+	else:
+		push_warning("Using the backup... archiving the original profile, if any")
+		if FileAccess.file_exists(save_path) and not archive_file(save_path):
+			return false
+		var err := DirAccess.rename_absolute(save_backup_path, save_path)
+		if err != OK:
+			push_error("Error trying to put the backup profile in place: " + str(err))
+			return false
+	print("[FileManager] Profile recovery complete")
+	return true
 
 
 func _start_new_profile() -> void:
@@ -198,77 +280,25 @@ func _start_new_profile() -> void:
 	profile_created = true
 
 
+# Loads the profile at profile_path, or starts one when there is no file. One
+# that can't be read is left alone and profile_loaded stays false, so nothing
+# saves over it.
 func load_profile():
 	profile_created = false
-	var profile_file
-	if FileAccess.file_exists(backup_path):
-		push_warning("Something went wrong with profile in a previous sessions, trying to fix it")
-		if not FileAccess.file_exists(profile_path):
-			push_warning("No original profile found")
-			#If there isn't an official profile, just rename the backup
-			DirAccess.rename_absolute(backup_path, profile_path)
-		else:
-			var backup_data
-			profile_file = FileAccess.open(backup_path, FileAccess.READ)
-			if not profile_file:
-				push_error("Error trying to open debug profile whilst fixing errors:" + str(FileAccess.get_open_error()))
-				return
-			while profile_file.get_position() < profile_file.get_length():
-				# Get the saved dictionary from the next line in the save file
-				var test_json_conv = JSON.new()
-				test_json_conv.parse(profile_file.get_line())
-				backup_data = test_json_conv.get_data()
-			profile_file.close()
-			if backup_data.has("time"):
-				var profile_data
-				profile_file = FileAccess.open(profile_path, FileAccess.READ)
-				if not profile_file:
-					push_error("Error trying to open original profile whilst fixing errors:" + str(FileAccess.get_open_error()))
-					return
-				while profile_file.get_position() < profile_file.get_length():
-					# Get the saved dictionary from the next line in the save file
-					var test_json_conv = JSON.new()
-					test_json_conv.parse(profile_file.get_line())
-					profile_data = test_json_conv.get_data()
-				profile_file.close()
-				if profile_data.has("time"):
-					if is_later(backup_data.time, profile_data.time):
-						push_warning("Backup data is more recent... using backup")
-						archive_file(profile_path)
-						DirAccess.rename_absolute(backup_path, profile_path)
-					else:
-						push_warning("Original profile data is more recent... archiving backup")
-						archive_file(backup_path)
-						DirAccess.remove_absolute(backup_path)
-				else:
-					push_warning("Profile data has no time information... using backup")
-					archive_file(profile_path)
-					DirAccess.rename_absolute(backup_path, profile_path)
-			else:
-				push_warning("Backup data has no time information; using backup as fallback")
-				archive_file(backup_path)
-				
-		print("[FileManager] Profile recovery complete")
-
-
-	if not FileAccess.file_exists(profile_path):
+	profile_loaded = false
+	if not FileAccess.file_exists(profile_path) and not FileAccess.file_exists(backup_path):
 		print("[FileManager] No profile found, starting new")
 		_start_new_profile()
 		save_profile()
-		
-	profile_file = FileAccess.open(profile_path, FileAccess.READ)
-	if not profile_file:
-		push_error("Error trying to open profile whilst loading:" + str(FileAccess.get_open_error()))
+	elif not _recover_save(profile_path, backup_path):
+		push_warning("[FileManager] The profile can't be read, leaving its files as they are")
 		return
-	while profile_file.get_position() < profile_file.get_length():
-		# Get the saved dictionary from the next line in the save file
-		var test_json_conv = JSON.new()
-		test_json_conv.parse(profile_file.get_line())
-		var data = test_json_conv.get_data()
-		Profile.set_save_data(data)
-		break
 
-	profile_file.close()
+	var data := _read_save(profile_path)
+	if data.is_empty():
+		push_error("Error trying to read the profile whilst loading")
+		return
+	Profile.set_save_data(data)
 	profile_loaded = true
 
 
@@ -276,29 +306,29 @@ func save_profile():
 	if not profile_loaded:
 		push_warning("[FileManager] Not saving: no profile loaded (scene run without the Intro?)")
 		return
-	var profile_data = Profile.get_save_data()
-	
 	DirAccess.make_dir_recursive_absolute(profile_path.get_base_dir())
+	_write_save(Profile.get_save_data(), profile_path, backup_path)
+
+
+func _write_save(data: Dictionary, save_path: String, save_backup_path: String) -> void:
 	#First save on a separate file as to avoid corruption
-	var backup_file
-	backup_file = FileAccess.open(backup_path, FileAccess.WRITE)
+	var backup_file := FileAccess.open(save_backup_path, FileAccess.WRITE)
 	if not backup_file:
 		push_error("Error trying to open backup profile whilst saving:" + str(FileAccess.get_open_error()))
 		return
-	backup_file.store_line(JSON.stringify(profile_data))
+	backup_file.store_line(JSON.stringify(data))
 	backup_file.close()
 	
 	#Now save directly on official profile.save
-	var profile_file
-	profile_file = FileAccess.open(profile_path, FileAccess.WRITE)
+	var profile_file := FileAccess.open(save_path, FileAccess.WRITE)
 	if not profile_file:
 		push_error("Error trying to open profile whilst saving:" + str(FileAccess.get_open_error()))
 		return
-	profile_file.store_line(JSON.stringify(profile_data))
+	profile_file.store_line(JSON.stringify(data))
 	profile_file.close()
 	
 	#If reached here, everything should be okay, lets delete the backup
-	var err = DirAccess.remove_absolute(backup_path)
+	var err := DirAccess.remove_absolute(save_backup_path)
 	if err != OK:
 		push_error("Error trying to delete backup profile whilst saving:" + str(err))
 
@@ -376,7 +406,8 @@ func get_all_mecha_design_names():
 	return designs
 
 
-func archive_file(path, use_warning := true, archived_name := ""):
+# Copies a file into the archive. False when it couldn't.
+func archive_file(path, use_warning := true, archived_name := "") -> bool:
 	if not DirAccess.dir_exists_absolute(archive_dir):
 		print("[FileManager] Creating archive directory")
 		DirAccess.make_dir_absolute(archive_dir)
@@ -387,11 +418,13 @@ func archive_file(path, use_warning := true, archived_name := ""):
 	var err =  DirAccess.copy_absolute(path, archive_dir + "/" + archive_filename)
 	if err != OK:
 		push_error("Error trying to duplicate file whilst archiving:" + str(err))
-	
+		return false
+
 	if use_warning:
 		print("[FileManager] Archived: ", archive_filename)
 	else:
 		print("Archived file: " + str(archive_filename))
+	return true
 
 
 # Whether datetime a (Time.get_datetime_dict_from_system, as saved in the

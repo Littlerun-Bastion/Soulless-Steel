@@ -26,6 +26,8 @@ func run_tests() -> void:
 
 
 func before_each() -> void:
+	remove_test_files()
+	DirAccess.make_dir_recursive_absolute(TEST_DIR)
 	PlayerProgress.reset()
 	StoryDirector.reset(false)
 	TransitionManager.captured.clear()

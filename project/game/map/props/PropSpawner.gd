@@ -126,6 +126,10 @@ func _ensure_built() -> void:
 		_rebuild()
 
 
+func content_hash() -> int:
+	return hash([_kind_names, _s_kind, _s_pos, _s_rot, _s_size, _s_variant])
+
+
 func spawn_count() -> int:
 	_ensure_built()
 	return _s_pos.size()

@@ -162,6 +162,7 @@ var _r_hidden := PackedByteArray()
 var _r_next := PackedInt32Array()
 var _spawn_first := PackedInt32Array()
 var _groups: Array[MultiMesh] = []
+var _group_buffers: Array[PackedFloat32Array] = []
 var _group_tex: Array[Texture2D] = []
 # Cell -> record ids.
 var _cells := {}
@@ -180,6 +181,10 @@ var _wall_check_timer := 0.0
 # This frame's shadows, as _update_shadows collected them.
 var _frame_shadows := {}
 static var _shadow_material: ShaderMaterial
+
+const MAX_CACHED_BUILDS := 32
+static var _build_cache := {}
+static var cache_hits := 0
 
 
 func _ready() -> void:
@@ -336,6 +341,7 @@ func _clear_records() -> void:
 	_r_next = PackedInt32Array()
 	_spawn_first = PackedInt32Array()
 	_groups.clear()
+	_group_buffers.clear()
 	_group_tex.clear()
 	_cells.clear()
 	_fading.clear()
@@ -357,6 +363,12 @@ func _rebuild() -> void:
 		return
 	if _quad == null:
 		_quad = _make_quad()
+	var key := 0 if Engine.is_editor_hint() else _build_key()
+	if _build_cache.has(key):
+		cache_hits += 1
+		_restore_build(_build_cache[key])
+		rebuilt.emit()
+		return
 	var n := spawner.spawn_count()
 	_spawn_first.resize(n)
 	_spawn_first.fill(-1)
@@ -397,7 +409,82 @@ func _rebuild() -> void:
 				_casts_shadows = true
 			for chunk in groups[kind][variant]:
 				_build_group(kinds.find(kind), tex, span, height, groups[kind][variant][chunk])
+	if key != 0:
+		_store_build(key)
 	rebuilt.emit()
+
+
+func _build_key() -> int:
+	var texture_keys := {}
+	for kind in textures:
+		texture_keys[kind] = textures[kind].map(func(t): return t.resource_path if t.resource_path != "" else t.get_instance_id())
+	return hash([spawner.content_hash(), kinds, texture_keys, spans, layers, tones, tone_jitter, shadow_heights])
+
+
+func _store_build(key: int) -> void:
+	if _build_cache.size() >= MAX_CACHED_BUILDS:
+		_build_cache.erase(_build_cache.keys()[0])
+	_build_cache[key] = {
+		"records": [_r_group, _r_index, _r_pos, _r_radius, _r_kind, _r_tone, _r_base_tone, _r_size,
+				_r_rot_off, _r_rot, _r_height, _r_hidden, _r_next, _spawn_first].map(func(a): return a.duplicate()),
+		"cells": _copy_cells(_cells),
+		"groups": range(_groups.size()).map(func(g): return [_groups[g].instance_count, _group_buffers[g]]),
+		"textures": _group_tex.duplicate(),
+		"shadows": _casts_shadows,
+	}
+
+
+func _restore_build(build: Dictionary) -> void:
+	var r: Array = build.records.map(func(a): return a.duplicate())
+	_r_group = r[0]
+	_r_index = r[1]
+	_r_pos = r[2]
+	_r_radius = r[3]
+	_r_kind = r[4]
+	_r_tone = r[5]
+	_r_base_tone = r[6]
+	_r_size = r[7]
+	_r_rot_off = r[8]
+	_r_rot = r[9]
+	_r_height = r[10]
+	_r_hidden = r[11]
+	_r_next = r[12]
+	_spawn_first = r[13]
+	_cells = _copy_cells(build.cells)
+	_casts_shadows = build.shadows
+	for g in build.groups.size():
+		var mm := _new_multimesh(build.groups[g][0])
+		mm.buffer = build.groups[g][1]
+		_groups.append(mm)
+		_group_buffers.append(build.groups[g][1])
+		_group_tex.append(build.textures[g])
+		_add_group_node(mm, build.textures[g])
+
+
+static func _copy_cells(cells: Dictionary) -> Dictionary:
+	var copy := {}
+	for key in cells:
+		copy[key] = cells[key].duplicate()
+	return copy
+
+
+func _new_multimesh(count: int) -> MultiMesh:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_2D
+	mm.use_colors = true
+	mm.mesh = _quad
+	mm.instance_count = count
+	return mm
+
+
+func _add_group_node(mm: MultiMesh, tex: Texture2D) -> void:
+	var node := MultiMeshInstance2D.new()
+	node.multimesh = mm
+	node.texture = tex
+	node.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	node.light_mask = light_mask
+	add_child(node, false, Node.INTERNAL_MODE_BACK)
+	_nodes.append(node)
 
 
 # The variants a spawn draws: one, or several different ones for kinds in
@@ -426,14 +513,12 @@ const SPRITE_STRIDE := 8
 func _build_group(kind_index: int, tex: Texture2D, span: float, height: float, list: Array) -> void:
 	@warning_ignore("integer_division")
 	var count := list.size() / SPRITE_STRIDE
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_2D
-	mm.use_colors = true
-	mm.mesh = _quad
-	mm.instance_count = count
+	var mm := _new_multimesh(count)
 	var group := _groups.size()
 	_groups.append(mm)
 	_group_tex.append(tex)
+	var buffer := PackedFloat32Array()
+	buffer.resize(count * BUFFER_STRIDE)
 	var aspect := float(tex.get_height()) / float(tex.get_width())
 	for i in count:
 		var o := i * SPRITE_STRIDE
@@ -441,8 +526,7 @@ func _build_group(kind_index: int, tex: Texture2D, span: float, height: float, l
 		var w: float = float(list[o + 3]) / maxf(span, 0.05)
 		var size := Vector2(w, w * aspect)
 		var tone: float = list[o + 4]
-		mm.set_instance_transform_2d(i, Transform2D(float(list[o + 2]), size, 0.0, pos))
-		mm.set_instance_color(i, Color(tone, tone, tone, 1.0))
+		_write_instance(buffer, i, Transform2D(float(list[o + 2]), size, 0.0, pos), tone)
 		var r := _r_pos.size()
 		var si := int(list[o + 6])
 		_r_group.append(group)
@@ -472,13 +556,26 @@ func _build_group(kind_index: int, tex: Texture2D, span: float, height: float, l
 		if not _cells.has(key):
 			_cells[key] = PackedInt32Array()
 		_cells[key].append(r)
-	var node := MultiMeshInstance2D.new()
-	node.multimesh = mm
-	node.texture = tex
-	node.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	node.light_mask = light_mask
-	add_child(node, false, Node.INTERNAL_MODE_BACK)
-	_nodes.append(node)
+	mm.buffer = buffer
+	_group_buffers.append(buffer)
+	_add_group_node(mm, tex)
+
+
+const BUFFER_STRIDE := 12
+
+
+static func _write_instance(buffer: PackedFloat32Array, i: int, t: Transform2D, tone: float) -> void:
+	var o := i * BUFFER_STRIDE
+	buffer[o] = t.x.x
+	buffer[o + 1] = t.y.x
+	buffer[o + 3] = t.origin.x
+	buffer[o + 4] = t.x.y
+	buffer[o + 5] = t.y.y
+	buffer[o + 7] = t.origin.y
+	buffer[o + 8] = tone
+	buffer[o + 9] = tone
+	buffer[o + 10] = tone
+	buffer[o + 11] = 1.0
 
 
 func _update_fades(player, delta: float) -> void:

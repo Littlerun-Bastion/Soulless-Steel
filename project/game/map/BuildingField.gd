@@ -172,6 +172,11 @@ var _fade := {}
 var _fade_image: Image
 var _fade_texture: ImageTexture
 var _wall_bodies: Array[RID] = []
+
+const MAX_CACHED_LAYOUTS := 2
+static var _layout_cache := {}
+static var layout_hits := 0
+var _layout := {}
 var _wall_shapes: Array[RID] = []
 var _route_grid: RouteGrid = null
 var _route_task := -1
@@ -265,26 +270,11 @@ func _ready() -> void:
 	if footprints.count() > FADE_TEX_SIZE * FADE_TEX_SIZE:
 		push_warning("BuildingField: more buildings than the fade texture holds.")
 	var reach := maxf(maxf(perimeter, inside_margin), reveal_radius)
-	_states.resize(footprints.count())
-	for i in footprints.count():
-		var poly := footprints.polygon(i)
-		var rect := Rect2(poly[0], Vector2.ZERO)
-		for p in poly:
-			rect = rect.expand(p)
-		_polys.append(poly)
-		_rects.append(rect)
-		_states[i] = footprints.state_of(i)
-		if _states[i] == BuildingFootprints.COLLAPSED:
-			continue
-		var grown := rect.grow(reach)
-		var c0 := _cell_of(grown.position)
-		var c1 := _cell_of(grown.end)
-		for cx in range(c0.x, c1.x + 1):
-			for cy in range(c0.y, c1.y + 1):
-				var key := Vector2i(cx, cy)
-				if not _cells.has(key):
-					_cells[key] = PackedInt32Array()
-				_cells[key].append(i)
+	_layout = _cached_layout(reach)
+	_polys = _layout.polys.duplicate()
+	_rects = _layout.rects.duplicate()
+	_states = _layout.states.duplicate()
+	_cells = _layout.cells.duplicate()
 	if not Engine.is_editor_hint():
 		_build_walls()
 		_start_route_build.call_deferred()
@@ -311,7 +301,9 @@ func height_of(i: int) -> float:
 
 
 func _setup_heights() -> void:
-	var info := ImageTexture.create_from_image(footprints.info_image())
+	if not _layout.has("info"):
+		_layout["info"] = footprints.info_image()
+	var info := ImageTexture.create_from_image(_layout.info)
 	_height_mats = [roof_material]
 	if wall_material != null:
 		_height_mats.append(wall_material)
@@ -400,21 +392,68 @@ func local_rect(i: int) -> Rect2:
 	return _rects[i]
 
 
-func _build_walls() -> void:
-	var space := get_world_2d().space
-	var xform := global_transform
-	# Cell -> wall segments (pairs of points) of the buildings centred in it.
+func _cached_layout(reach: float) -> Dictionary:
+	var source = footprints.resource_path if footprints.resource_path != "" else footprints.get_instance_id()
+	var key := hash([source, footprints.count(), reach])
+	if _layout_cache.has(key):
+		layout_hits += 1
+		return _layout_cache[key]
+	var layout := _lay_out(reach)
+	if _layout_cache.size() >= MAX_CACHED_LAYOUTS:
+		_layout_cache.erase(_layout_cache.keys()[0])
+	_layout_cache[key] = layout
+	return layout
+
+
+func _lay_out(reach: float) -> Dictionary:
+	var polys: Array[PackedVector2Array] = []
+	var rects: Array[Rect2] = []
+	var states := PackedByteArray()
 	var cells := {}
-	for i in _polys.size():
-		if _states[i] == BuildingFootprints.COLLAPSED:
+	states.resize(footprints.count())
+	for i in footprints.count():
+		var poly := footprints.polygon(i)
+		var rect := Rect2(poly[0], Vector2.ZERO)
+		for p in poly:
+			rect = rect.expand(p)
+		polys.append(poly)
+		rects.append(rect)
+		states[i] = footprints.state_of(i)
+		if states[i] == BuildingFootprints.COLLAPSED:
 			continue
-		var poly := _polys[i]
-		var key := Vector2i((_rects[i].get_center() / WALL_CELL_SIZE).floor())
+		var grown := rect.grow(reach)
+		var c0 := _cell_of(grown.position)
+		var c1 := _cell_of(grown.end)
+		for cx in range(c0.x, c1.x + 1):
+			for cy in range(c0.y, c1.y + 1):
+				var key := Vector2i(cx, cy)
+				if not cells.has(key):
+					cells[key] = PackedInt32Array()
+				cells[key].append(i)
+	return {"polys": polys, "rects": rects, "states": states, "cells": cells,
+			"walls": _wall_segments(polys, rects, states)}
+
+
+# Cell -> wall segments (pairs of points) of the buildings centred in it.
+static func _wall_segments(polys: Array[PackedVector2Array], rects: Array[Rect2], states: PackedByteArray) -> Dictionary:
+	var cells := {}
+	for i in polys.size():
+		if states[i] == BuildingFootprints.COLLAPSED:
+			continue
+		var poly := polys[i]
+		var key := Vector2i((rects[i].get_center() / WALL_CELL_SIZE).floor())
 		var segments: PackedVector2Array = cells.get(key, PackedVector2Array())
 		for k in poly.size():
 			segments.append(poly[k])
 			segments.append(poly[(k + 1) % poly.size()])
 		cells[key] = segments
+	return cells
+
+
+func _build_walls() -> void:
+	var space := get_world_2d().space
+	var xform := global_transform
+	var cells: Dictionary = _layout.walls
 	for key in cells:
 		var segments: PackedVector2Array = cells[key]
 		var shape := PhysicsServer2D.concave_polygon_shape_create()

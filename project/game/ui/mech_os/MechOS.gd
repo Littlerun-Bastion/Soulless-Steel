@@ -32,7 +32,7 @@ var recycling_enabled: bool = false
 
 ## The apps of home, on the sidebar only there (the hub, and the Hangar
 ## screen for some): set_home_apps.
-const HOME_APPS := ["materials", "fabricator", "facilities", "net", "stash", "simulator"]
+const HOME_APPS := ["materials", "fabricator", "facilities", "net", "stash", "simulator", "pilots"]
 
 signal deployment_changed
 
@@ -153,6 +153,9 @@ func _register_apps() -> void:
 	# Home only: the other modes (test arena, observer, the onboarding again).
 	register_app("simulator", preload("res://game/ui/mech_os/windows/SimulatorWindow.tscn"), "SIM", preload(ICONS + "sim.svg"), "Simulator")
 	set_app_available("simulator", false)
+	register_app("pilots", null, "PLT", preload(ICONS + "plt.svg"), "Pilots")
+	app_openers["pilots"] = open_profiles
+	set_app_available("pilots", false)
 	register_app("log", preload("res://game/ui/mech_os/windows/LogWindow.tscn"), "LOG", preload(ICONS + "log.svg"), "Log")
 	register_app("local", preload("res://game/ui/mech_os/windows/LocalWindow.tscn"), "LOC", preload(ICONS + "loc.svg"), "Local")
 	register_app("system", preload("res://game/ui/mech_os/windows/SystemWindow.tscn"), "SYS", preload(ICONS + "sys.svg"), "System", true)
@@ -162,6 +165,10 @@ func _register_apps() -> void:
 	set_app_available("net", false)
 	# No sidebar tile: opened by "Compare to..." on a part (open_compare).
 	register_app("compare", preload("res://game/ui/mech_os/windows/CompareWindow.tscn"))
+
+
+func open_profiles() -> void:
+	TransitionManager.transition_to(Profiles.SCENE_PATH, "Loading Pilot Profiles...")
 
 
 func register_app(app_id: String, scene: PackedScene, code: String = "",

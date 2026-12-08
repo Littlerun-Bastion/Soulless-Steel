@@ -45,6 +45,7 @@ func run_tests() -> void:
 	await case("the pilot arrives where Home.go said", _test_arrival)
 	await case("a lost expedition is reported once", _test_loss_notice)
 	await case("the Simulator leads to the other modes", _test_simulator)
+	await case("PILOTS opens the pilot profiles", _test_pilots)
 	await case("leaving the hub puts Mech OS back", _test_leaving)
 
 
@@ -467,6 +468,14 @@ func _test_loss_notice() -> void:
 
 	hub = await _open_hub()
 	check(not hub.has_node("Notices/LossNotice"), "only once")
+
+
+func _test_pilots() -> void:
+	await _open_hub()
+	check(MechOS.is_app_available("pilots"), "PILOTS is on the sidebar")
+	TransitionManager.captured.clear()
+	MechOS.toggle_app("pilots")
+	check_eq(TransitionManager.captured, [Profiles.SCENE_PATH], "and opens the pilot profiles")
 
 
 func _test_simulator() -> void:

@@ -196,10 +196,36 @@ Test saves go to `user://test/` (deleted after each suite); FileManager is
 pointed there for every suite, so the real `user://profile.save` can't be
 read or written by a test.
 
+## Probes
+
+`probes/` holds measuring tools, not tests: they never fail, never run with the
+suites, and print what they measure (with `--out=<file>`, they also write it
+to a file). Each loads the real Expedition (Helwan) with no profile loaded, so
+nothing is saved. Run one from the repo's `project` folder:
+
+    godot --path . res://game/test/probes/CombatFrameProbe.tscn -- --near=4 --out=combat.txt
+
+Add `--headless` for script and physics time only; leave it out (with
+`--windowed --screen 1` to keep it off the main monitor) for render and GPU time.
+
+| Probe | Measures | Options |
+|---|---|---|
+| CombatFrameProbe | 30 s of NPCs fighting round the player: frame time (mean, median, 95th and 99th percentile, worst), process, physics, render CPU/GPU, physics steps per frame, effects made, the worst frames and the FrameProfiler's breakdown by system | `--near=N` NPCs in the ring (12), `--ring=min,max` its distance in px (350,900) |
+| MapLoadProbe | Helwan loaded three times: the read, instantiate, `_ready` (and the nodes whose `_ready` took over 20 ms), the first frame, routes ready, the next frames' worst and the memory | `--scene=expedition` or `hub` |
+| TransitionProbe | a real transition to Helwan: the time to playable and the longest frame | |
+| MapVisualProbe | a screenshot of the start after a fresh load and after a cached one, to compare (needs a window) | `--out=<folder>` |
+| PropLayerDrawProbe | every prop sprite's drawn transform and colour against its layer's records, fresh and cached (needs a window) | |
+
+For an exported (release) build, which can't open a scene from the command
+line: set the main scene to `res://game/test/probes/ProbeLauncher.tscn`,
+export, put the main scene back, and run the export with
+`-- --probe=CombatFrameProbe` and the probe's options.
+
 ## Files
 
 - `framework/TestSuite.gd`: base class (checks, cases, waiting, state safety)
 - `framework/TestSession.gd`: runs suites, prints the report, options
 - `framework/TestErrorWatch.gd`: turns Godot errors into failures
 - `framework/TestRunner.gd` + `RunAllTests.tscn`: run everything
+- `probes/`: measuring tools (see Probes)
 - `run_tests.bat` (repo root)

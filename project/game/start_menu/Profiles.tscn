@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/start_menu/Profiles.gd" id="1_page"]
+[ext_resource type="Texture2D" path="res://assets/images/profiles/slot_1.png" id="2_slot1"]
+[ext_resource type="Texture2D" path="res://assets/images/profiles/slot_2.png" id="3_slot2"]
+[ext_resource type="Texture2D" path="res://assets/images/profiles/slot_3.png" id="4_slot3"]
+[ext_resource type="Texture2D" path="res://assets/images/ui/menu/grid.png" id="5_grid"]
+
+[node name="Profiles" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_page")
+slot_images = Array[Texture2D]([ExtResource("2_slot1"), ExtResource("3_slot2"), ExtResource("4_slot3")])
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Grid" type="TextureRect" parent="."]
+modulate = Color(1, 1, 1, 0.35)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("5_grid")
+stretch_mode = 1

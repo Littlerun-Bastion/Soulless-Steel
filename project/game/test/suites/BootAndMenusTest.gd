@@ -18,7 +18,6 @@ const START_MENU := preload("res://game/start_menu/StartMenu.tscn")
 
 func run_tests() -> void:
 	await case("boot loads the profile and opens the hub", _test_boot)
-	await case("a brand new profile boots into the onboarding", _test_new_profile_onboards)
 	await case("a profile that never finished the onboarding goes back to it", _test_unfinished_onboarding)
 	await case("the menu has a button for the onboarding", _test_onboarding_button)
 	await case("main menu buttons go where they should", _test_buttons)
@@ -49,8 +48,8 @@ func _open_menu() -> Node:
 
 
 func _test_boot() -> void:
+	FileManager.create_slot(1, "Tester")
 	PlayerProgress.add_money(777, false)
-	FileManager.profile_loaded = true
 	FileManager.save_profile()
 	FileManager.profile_loaded = false
 	PlayerProgress.reset()
@@ -61,24 +60,14 @@ func _test_boot() -> void:
 	check(moved_on, "the intro moves on")
 	check_eq(TransitionManager.captured, [Home.SCENE_PATH], "to the hub")
 	check(FileManager.profile_loaded, "the profile was loaded")
-	check_eq(PlayerProgress.get_money(), 777.0, "with the saved progress")
+	check_eq(PlayerProgress.get_money(), PlayerProgress.STARTING_MONEY + 777.0, "with the saved progress")
 	intro.queue_free()
 	await wait_frames()
 
 
-func _test_new_profile_onboards() -> void:
-	for path in [FileManager.profile_path, FileManager.backup_path]:
-		if FileAccess.file_exists(path):
-			DirAccess.remove_absolute(path)
-	FileManager.profile_loaded = false
-
-	check_eq(await _boot(), [Onboarding.SCENE_PATH], "a first boot goes to the onboarding")
-	check(StoryDirector.get_flag(Onboarding.DONE_FLAG) == false, "the new profile has it still to do")
-
-
 func _test_unfinished_onboarding() -> void:
+	FileManager.create_slot(1, "Tester")
 	StoryDirector.set_flag(Onboarding.DONE_FLAG, false, false)
-	FileManager.profile_loaded = true
 	FileManager.save_profile()
 	FileManager.profile_loaded = false
 	StoryDirector.reset(false)

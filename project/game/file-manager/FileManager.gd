@@ -34,7 +34,12 @@ func save_game():
 func load_game():
 	_move_legacy_save()
 	var last := last_slot()
-	use_slot(last if has_slot(last) else 1)
+	if has_slot(last):
+		use_slot(last)
+	else:
+		slot = 0
+		profile_loaded = false
+		profile_created = false
 
 
 # The single profile saved before there were slots becomes slot 1.

@@ -151,12 +151,12 @@ func _test_backup_only() -> void:
 
 
 func _test_abandoned_on_boot() -> void:
+	FileManager.create_slot(1, "Tester")
 	var cargo := Inventory.new()
 	cargo.initialize_grid(6, 8)
 	cargo.add_stack_anywhere(item_stack.from_generic(load("res://database/items/salvage/control_cabinet.tres")))
 	PlayerProgress.set_mech_inventory(cargo)
 	PlayerProgress.begin_expedition()
-	FileManager.profile_loaded = true
 	FileManager.save_profile()  # as if the game closed mid-run
 	check(_read(FileManager.profile_path)["progress"]["in_expedition"], "the save says a run was in progress")
 

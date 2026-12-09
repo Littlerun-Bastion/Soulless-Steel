@@ -78,6 +78,7 @@ func _start_expedition() -> void:
 	# The director populates the world after the FX prewarm.
 	var populated := await wait_until(func(): return _enemies().size() > 0, 20.0)
 	check(populated, "enemies spawned")
+	check(await wait_until(func(): return not _scene.mechas_blocked, 5.0), "the intro let everyone go")
 	_scene.ExpeditionDirector.set_process(false)
 	# NPCs are held still before the camps wake and right after (the camps'
 	# own NPCs): an NPC's scouting sweep in the frames before _freeze_world

@@ -28,8 +28,8 @@ func run_tests() -> void:
 	await case("twelve NPCs walk Helwan's streets: the cost of steering alone", _test_walk)
 
 
-# The real Expedition with NPC_COUNT NPCs, the director stopped, half of the
-# NPCs round the player, and the player safe from harm.
+# The real Expedition with NPC_COUNT NPCs, the director and its camps
+# stopped, half of the NPCs round the player, and the player safe from harm.
 func _start() -> void:
 	Debug.debug_settings["skip_intro"] = true
 	Debug.debug_settings["ai_log"] = true
@@ -42,6 +42,11 @@ func _start() -> void:
 	var populated := await wait_until(func(): return _enemies().size() > 0, 20.0)
 	check(populated, "enemies spawned")
 	_scene.ExpeditionDirector.set_process(false)
+	# Its camps run on their own: a dormant roamer an NPC comes near would join
+	# the map, past NPC_COUNT. Held too, the population stays as counted.
+	var camps: CampField = _scene.ExpeditionDirector.camps
+	if camps != null:
+		camps.set_process(false)
 	await wait_frames(2)
 	var n := 0
 	while _enemies().size() < NPC_COUNT and n < NPC_COUNT:

@@ -739,10 +739,10 @@ func _physics_step(dt):
 			speed_modifier = min(speed_modifier + SPEED_MOD_CORRECTION*dt, 1.0)
 	FrameProfiler.add("    anim (in mecha)", anim_start)
 
-	# --- Movement Heat ---
-	if build.thruster and moving and not is_dead:
-		if is_sprinting and not has_status("freezing"):
-			increase_heat(build.thruster.sprinting_heat * dt)
+	# Movement heat, walking and sprinting alike, is charged in apply_movement,
+	# for the time the mecha is driven. Not here as well: that charged the
+	# sprint twice, and went on charging it while `moving` and `is_sprinting`
+	# were left set by the last drive (an NPC standing still between moves).
 
 	#Locking mechanic
 	if is_player():

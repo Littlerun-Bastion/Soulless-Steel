@@ -59,14 +59,6 @@ func add_app_button(app_id: String, code: String, icon: Texture2D = null,
 	_refresh_code(app_id)
 
 
-func remove_app_button(app_id: String) -> void:
-	if not buttons.has(app_id):
-		return
-	buttons[app_id].queue_free()
-	buttons.erase(app_id)
-	badges.erase(app_id)
-
-
 func set_app_button_visible(app_id: String, shown: bool) -> void:
 	if buttons.has(app_id):
 		buttons[app_id].visible = shown

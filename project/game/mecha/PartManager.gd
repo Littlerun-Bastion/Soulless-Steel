@@ -98,11 +98,6 @@ func get_part(type, part_name):
 	return table[part_name]
 
 
-func get_random_part_name(type):
-	var table = get_parts(type)
-	return table.keys()[randi()%table.keys().size()]
-
-
 func get_max_stat_value(stat_name):
 	var max_value = 0.0
 	var categories = [ARM_WEAPONS, SHOULDER_WEAPONS, SHOULDERS, CORES, HEADS, CHASSIS, GENERATORS, CHIPSETS, THRUSTERS, INTERNALS]

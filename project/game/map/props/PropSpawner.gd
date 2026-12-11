@@ -139,12 +139,6 @@ func spawn_kind(i: int) -> String:
 	return _kind_names[_s_kind[i]]
 
 
-## The kind's id (spawn_kind_id compares with it), or -1 if no spawn has it.
-func kind_id(kind: String) -> int:
-	_ensure_built()
-	return _kind_ids.get(kind, -1)
-
-
 func spawn_kind_id(i: int) -> int:
 	return _s_kind[i]
 

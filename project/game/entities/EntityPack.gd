@@ -85,10 +85,6 @@ func release_token(member: Node2D, cooldown: float) -> void:
 		_token_cooldown = cooldown
 
 
-func holds_token(member: Node2D) -> bool:
-	return _attacker == member
-
-
 # After fleeing, the survivors are a pack of their own size again.
 func regroup() -> void:
 	broken = false

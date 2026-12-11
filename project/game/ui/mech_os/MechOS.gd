@@ -20,7 +20,6 @@ var open_windows: Dictionary = {}
 
 var is_active: bool = true
 var drag_manager: DragManager = null
-var mouse_over_window: bool = false
 var player_ref: Node = null
 
 # Whether the equipment window lets parts be swapped. Expedition turns this
@@ -85,17 +84,6 @@ func _ready() -> void:
 	field_mode = FieldMode.new()
 	add_child(field_mode)
 
-#func _process(_delta: float) -> void:
-#	if not is_active:
-#		return
-#	
-#	var was_over := mouse_over_window
-##	mouse_over_window = _is_mouse_over_any_window()
-	
-#	if mouse_over_window and not was_over:
-##		MouseManager.show_cursor()
-#	elif not mouse_over_window and was_over:
-#		MouseManager.hide_cursor()
 
 # Item tooltips: only while the mouse belongs to Mech OS and no menu is up.
 func _process(_delta: float) -> void:
@@ -265,40 +253,13 @@ func focus_window(window: MechWindow) -> void:
 func is_app_open(app_id: String) -> bool:
 	return open_windows.has(app_id)
 
-func set_active(active: bool) -> void:
-	is_active = active
-	visible = active
-	if not active:
-		close_all()
-		#if mouse_over_window:
-		#	mouse_over_window = false
-		#	MouseManager.hide_cursor()
-
 
 func close_all() -> void:
 	context_menu.close()
 	drag_manager.cancel_drag()
 	for app_id in open_windows.keys():
 		close_app(app_id)
-	#if mouse_over_window:
-	#	mouse_over_window = false
-	#	MouseManager.hide_cursor()
-		
 
-func _is_mouse_over_any_window() -> bool:
-	var mouse_pos := get_viewport().get_mouse_position()
-	
-	# Check taskbar
-	if taskbar.get_global_rect().has_point(mouse_pos):
-		return true
-	
-	# Check open windows
-	for app_id in open_windows:
-		var window: MechWindow = open_windows[app_id]
-		if window.visible and window.get_global_rect().has_point(mouse_pos):
-			return true
-	
-	return false
 
 func _on_window_closed(window: MechWindow) -> void:
 	context_menu.close()

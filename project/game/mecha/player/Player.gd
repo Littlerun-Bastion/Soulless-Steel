@@ -1120,13 +1120,6 @@ func can_see_point(point: Vector2, on_roof := false, margin := 0.0) -> bool:
 	return not MapSenses.sight_blocked(get_world_2d(), global_position, point)
 
 
-# Whether `point` is inside the light cone (angle and reach only, no walls).
-# Never while the illuminator is off. What the player sees there is decided
-# by what the cone lights (Illumination.is_lit), walls and all.
-func in_view_cone(point: Vector2) -> bool:
-	return illuminator_on and Illumination.in_cone(Light, point)
-
-
 func get_view_reach() -> float:
 	return Illumination.reach(Light)
 

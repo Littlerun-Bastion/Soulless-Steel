@@ -121,14 +121,6 @@ func is_broken(i: int) -> bool:
 	return _broken[i] == 1
 
 
-func stall_position(i: int) -> Vector2:
-	return _pos[i]
-
-
-func stall_size(i: int) -> Vector2:
-	return _size[i]
-
-
 func break_along(from: Vector2, to: Vector2) -> void:
 	var r := Rect2(from, Vector2.ZERO).expand(to)
 	var dir := (to - from).normalized()

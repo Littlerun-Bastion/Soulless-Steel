@@ -217,15 +217,6 @@ func mark_dirty() -> void:
 	_dirty = true
 
 
-# The variant a spawn's (first) sprite uses, or -1 if its kind has no
-# textures here. `s` has the spawn's kind, position and variant.
-func variant_of(s: Dictionary) -> int:
-	var count: int = textures.get(s.kind, []).size()
-	if count == 0:
-		return -1
-	return _pick_variants(s.kind, int(s.get("variant", -1)), count, absi(hash(s.position)))[0]
-
-
 # The same, for the spawner's spawn `spawn_index`.
 func variant_of_spawn(spawn_index: int) -> int:
 	var kind := spawner.spawn_kind(spawn_index)

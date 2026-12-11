@@ -56,12 +56,6 @@ static func head_of(observer: Object):
 	return build.get("head") if build.get("head") else null
 
 
-## The observer's IR sensitivity (°C), or INF with no head.
-static func sensitivity_of(observer: Object) -> float:
-	var head = head_of(observer)
-	return float(head.ir_sensitivity) if head != null and "ir_sensitivity" in head else INF
-
-
 ## The observer's IR identification (°C), or INF with no head.
 static func identification_of(observer: Object) -> float:
 	var head = head_of(observer)

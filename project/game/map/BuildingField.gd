@@ -383,15 +383,6 @@ func is_standing(i: int) -> bool:
 	return state_of(i) != BuildingFootprints.COLLAPSED
 
 
-# Building i's outline in this node's space.
-func local_polygon(i: int) -> PackedVector2Array:
-	return _polys[i]
-
-
-func local_rect(i: int) -> Rect2:
-	return _rects[i]
-
-
 func _cached_layout(reach: float) -> Dictionary:
 	var source = footprints.resource_path if footprints.resource_path != "" else footprints.get_instance_id()
 	var key := hash([source, footprints.count(), reach])

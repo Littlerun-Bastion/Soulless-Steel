@@ -53,15 +53,6 @@ func _ready() -> void:
 	_show_contact(_pick_first_contact())
 
 
-## The contact shown now (null when there are none).
-func get_current_contact() -> ContactData:
-	return _current
-
-
-func show_contact(contact: ContactData) -> void:
-	_show_contact(contact)
-
-
 # ---- building -----------------------------------------------------------
 
 func _build_layout() -> void:

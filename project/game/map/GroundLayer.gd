@@ -20,11 +20,6 @@ func _ready() -> void:
 	_apply()
 
 
-# Converts a world position into 0..1 coordinates on the ground mask.
-func world_to_mask_uv(world_pos: Vector2) -> Vector2:
-	return to_local(world_pos) / map_size
-
-
 func _apply() -> void:
 	polygon = PackedVector2Array([
 		Vector2.ZERO,

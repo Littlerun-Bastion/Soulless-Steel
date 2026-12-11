@@ -102,10 +102,6 @@ func centre_of(i: int) -> Vector2:
 	return to_global(landmarks.centres[i]) if i >= 0 and i < count() else Vector2.INF
 
 
-func radius_of(i: int) -> float:
-	return landmarks.radii[i] if i >= 0 and i < count() else 0.0
-
-
 # The place the player is in now (-1: none, or not found yet).
 func current() -> int:
 	return _current

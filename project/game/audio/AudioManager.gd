@@ -168,12 +168,6 @@ func play_sfx(sfx_name: String, pos = false, override_pitch = false, override_db
 	player.play()
 
 
-func get_sfx_duration(sfx_name: String):
-	if not SFXS.has(sfx_name):
-		push_error("Not a valid sfx name: " + sfx_name)
-	return SFXS[sfx_name].asset.get_length()
-
-
 func get_sfx_player(positional = false):
 	var player
 	if positional:

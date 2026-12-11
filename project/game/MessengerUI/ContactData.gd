@@ -50,8 +50,3 @@ func get_initials() -> String:
 	if words.size() == 1:
 		return words[0].left(2).to_upper()
 	return (words[0].left(1) + words[words.size() - 1].left(1)).to_upper()
-
-
-## The last line in the conversation, for the contact list.
-func get_last_text() -> String:
-	return "" if messages.is_empty() else str(messages[messages.size() - 1].text)

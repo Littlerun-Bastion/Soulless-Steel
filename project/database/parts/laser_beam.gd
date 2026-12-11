@@ -130,10 +130,6 @@ func _hit_body(body, at: Vector2) -> void:
 	body.increase_heat(heat_damage)
 
 
-func is_hit(body) -> bool:
-	return _hit.has(body)
-
-
 func get_length() -> float:
 	return _length
 

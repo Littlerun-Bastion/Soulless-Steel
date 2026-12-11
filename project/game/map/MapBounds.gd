@@ -67,10 +67,6 @@ func clamp_to_play_area(global_pos: Vector2, margin := 0.0) -> Vector2:
 	return global_pos.clamp(r.position, r.end)
 
 
-func border_body() -> RID:
-	return _body
-
-
 func _build_border() -> void:
 	var r := play_rect()
 	var a := r.position

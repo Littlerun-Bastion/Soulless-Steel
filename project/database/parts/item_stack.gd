@@ -114,15 +114,6 @@ func get_composition() -> Dictionary:
 func is_part() -> bool:
 	return kind == ItemKind.PART
 
-
-func _get_int_prop(name: String, default_val: int) -> int:
-	if item == null or not item.has_method("get"):
-		return default_val
-	var v = item.get(name)
-	if typeof(v) == TYPE_INT or typeof(v) == TYPE_FLOAT:
-		return int(v)
-	return default_val
-
 static func from_generic(res: Resource, qty: int = 1) -> item_stack:
 	var s := item_stack.new()
 	s.kind = ItemKind.GENERIC
@@ -131,18 +122,4 @@ static func from_generic(res: Resource, qty: int = 1) -> item_stack:
 	s.item_category = "resource"
 	if res is Resource and res.resource_path != "":
 		s.item_id = res.resource_path
-	return s
-
-
-static func from_part(part: Object, part_type: String, qty: int = 1) -> item_stack:
-	var s := item_stack.new()
-	s.kind = ItemKind.PART
-	s.item = part
-	s.quantity = qty
-	s.item_category = "part"
-	s.item_type = part_type
-	if part.has_method("get"):
-		var pid = part.get("part_id")
-		if pid != null:
-			s.item_id = str(pid)
 	return s

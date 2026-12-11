@@ -27,7 +27,6 @@ const FREEZING_SPEED_MOD = .95
 ## Over weight_capacity (both in tonnes), speed is divided by
 ## (total weight / capacity) times this.
 const OVERWEIGHT_SPEED_MOD = 4
-const LOCKON_RETICLE_SIZE = 15
 const DASH_DECAY = 4
 const FIRE_DAMAGE = 10.0 #TODO convert to kJ in new heat system
 const HITSTOP_TIMESCALE = 0.1
@@ -901,11 +900,6 @@ func is_overweight():
 	return weight > weight_capacity
 
 
-func set_max_energy(value):
-	max_energy = value
-	energy = max_energy
-
-
 ## A hit from source_info ({"body", "name"}, and "from": where it was fired)
 ## landed on this mecha; its damage goes through armor_check and
 ## damage_component. took_damage fires, Local hears of the attack (first
@@ -1065,12 +1059,6 @@ func die(source_info, weapon_name):
 	await get_tree().create_timer(3.0).timeout
 	if not is_instance_valid(self):
 		return
-	#TickerManager.new_message({
-	#	"type": "mecha_died",
-	#	"source": source_info.name,
-	#	"self": self.mecha_name,
-	#	"weapon_name": weapon_name,
-	#	})
 	emit_signal("died", self)
 
 
@@ -2265,13 +2253,6 @@ func get_clip_ammo(part_name):
 	return false
 
 
-func get_battery_drain(part_name):
-	var part = get_weapon_part(part_name)
-	if part:
-		return part.data.battery_drain
-	return false
-
-
 func get_clip_size(part_name):
 	var part = get_weapon_part(part_name)
 	if part:
@@ -2373,38 +2354,6 @@ func _apply_weapon_power() -> void:
 				battery = minf(battery + cut * float(node.data.battery_drain), battery_capacity)
 
 #MOVEMENT METHODS
-
-func get_direction_from_vector(dir_vec, eight_directions = false):
-	var margin = PI/8
-	var angle = dir_vec.angle()
-	if angle < 0:
-		angle += 2*PI
-	if not eight_directions:
-		if angle > PI/4 - margin and angle <= 3*PI/4 + margin:
-			return "down"
-		if angle > 3*PI/4 - margin and angle <= 5*PI/4 + margin:
-			return "left"
-		if angle > 5*PI/4 - margin and angle <= 7*PI/4 + margin:
-			return "up"
-		if angle > 7*PI/4 - margin or angle <= PI/4 + margin:
-			return "right"
-	else:
-		if angle > PI/2 - margin and angle <= PI/2 + margin:
-			return "down"
-		if angle >  PI/2 + PI/4 - margin and angle <= PI/2 + PI/4 + margin:
-			return "downleft"
-		if angle > PI - margin and angle <= PI + margin:
-			return "left"
-		if angle >  PI + PI/4 - margin and angle <= PI + PI/4 + margin:
-			return "upleft"
-		if angle > 3*PI/2 - margin and angle <= 3*PI/2 + margin:
-			return "up"
-		if angle > 3*PI/2 + PI/4 - margin and angle <= 3*PI/2 + PI/4 + margin:
-			return "upright"
-		if angle > 3*PI/2 + PI/4 + margin or angle <= margin:
-			return "right"
-		if angle > PI/4 - margin or angle <= PI/4 + margin:
-			return "downright"
 
 
 # Moves by `vec` this frame. The NavigationAgent2D gets no velocity: its
@@ -2633,18 +2582,6 @@ func apply_movement(dt, direction):
 	else:
 		push_error("Not a valid movement type: " + str(movement_type))
 	update_chassis_visuals(dt)
-
-#Rotates solely the body given a direction ('clock' or 'counter'clock wise)
-func apply_rotation_by_direction(dt, direction):
-	var rot_acc = rotation_acc
-	if is_sprinting == true:
-		rot_acc = 0
-	if direction == "clock":
-		rotation_degrees += 90*rot_acc*dt
-	elif direction == "counter":
-		rotation_degrees -= 90*rot_acc*dt
-	else:
-		push_error("Not a valid direction: " + str(direction))
 
 
 func apply_rotation_by_point(dt, target_pos, stand_still, head_target = null):
@@ -3841,23 +3778,10 @@ func _on_MeleeHitboxes_create_hitbox(data, side):
 	data.owner = self
 	hitbox.setup(data)
 	node.add_child(hitbox)
-	
-func update_inventory_space():
-	var space = get_cargo_space()
-	var w = space[0]
-	var h = space[1]
 
-	if mech_inventory == null:
-		mech_inventory = Inventory.new()
-		mech_inventory.initialize_grid(w, h)
-	else:
-		mech_inventory.resize_and_migrate(w, h)
-		
+
 func pickup(item: item_data):
 	mech_inventory.add_item(item, 1)
-
-func open_container(container):
-	target_inventory = container.inventory
 
 # Helper to map shape index to part name
 func get_part_name_from_shape(shape_index: int) -> String:

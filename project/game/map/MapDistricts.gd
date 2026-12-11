@@ -16,10 +16,6 @@ const NAMES := ["residential", "industrial", "market", "farmland"]
 @export var codes := PackedByteArray()
 
 
-static func code_of(district_name: String) -> int:
-	return maxi(NAMES.find(district_name), 0)
-
-
 static func name_of(code: int) -> String:
 	return NAMES[code] if code >= 0 and code < NAMES.size() else NAMES[RESIDENTIAL]
 

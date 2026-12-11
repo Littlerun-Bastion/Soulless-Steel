@@ -562,18 +562,6 @@ func last_pushed_by(mecha: Node, include_trampled := false) -> int:
 	return -1 if _state[i] != INTACT and not include_trampled else i
 
 
-# The vehicle nearest a global position, or -1 if none within max_distance.
-func nearest_vehicle(pos: Vector2, max_distance := 400.0) -> int:
-	var best := -1
-	var best_d := max_distance
-	for i in _pos.size():
-		var d := vehicle_transform(i).origin.distance_to(pos)
-		if d < best_d:
-			best = i
-			best_d = d
-	return best
-
-
 func static_body_count() -> int:
 	return _rid_to_index.size()
 

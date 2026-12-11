@@ -205,10 +205,6 @@ func take_actor(node: Node) -> bool:
 	return true
 
 
-func is_taken(node: Node) -> bool:
-	return _taken.has(node)
-
-
 func _release_actors() -> void:
 	for node in _taken:
 		if is_instance_valid(node) and node.has_method("set_scripted"):

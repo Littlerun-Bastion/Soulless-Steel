@@ -66,10 +66,6 @@ func _on_Button_mouse_exited():
 	Parallax.mouse_hovered = false
 
 
-func _on_SettingsButton_pressed():
-	AudioManager.play_sfx("back")
-
-
 func _on_ExitButton_pressed():
 	AudioManager.play_sfx("back")
 	FileManager.save_and_quit()

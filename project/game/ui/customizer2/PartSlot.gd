@@ -45,12 +45,3 @@ func get_context_target(_global_pos: Vector2) -> Dictionary:
 		return {}
 	return (node as EquipmentWindow).slot_context(self)
 
-
-func set_equipped_part(part_id: String, _item: item_data) -> void:
-	current_part_id = part_id
-
-func clear_equipped_part() -> void:
-	current_part_id = ""
-	PartName.text = "Empty"
-	# icon = null
-		

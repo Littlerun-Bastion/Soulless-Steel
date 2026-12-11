@@ -52,10 +52,6 @@ func state_of(i: int) -> int:
 	return state[i] if i < state.size() else INTACT
 
 
-func district_of(i: int) -> int:
-	return district[i] if i < district.size() else MapDistricts.RESIDENTIAL
-
-
 func has_heights() -> bool:
 	return height.size() == count() and count() > 0
 

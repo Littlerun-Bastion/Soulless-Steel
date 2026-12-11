@@ -111,14 +111,6 @@ func mark_dirty() -> void:
 	_dirty = true
 
 
-func visible_item_count() -> int:
-	var n := 0
-	for it in _items:
-		if is_instance_valid(it[0]) and (it[0] as CanvasItem).visible:
-			n += 1
-	return n
-
-
 func item_count() -> int:
 	return _items.size()
 

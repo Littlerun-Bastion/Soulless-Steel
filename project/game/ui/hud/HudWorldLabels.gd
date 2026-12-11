@@ -89,15 +89,6 @@ func get_speech(mecha) -> String:
 	return ""
 
 
-## The name tags on show.
-func get_tags() -> Array[String]:
-	var shown: Array[String] = []
-	for tag in _tags:
-		if tag.visible:
-			shown.append(tag.text)
-	return shown
-
-
 func _process(delta: float) -> void:
 	if not is_instance_valid(player):
 		return

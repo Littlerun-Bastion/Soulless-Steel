@@ -104,24 +104,6 @@ func add_item(item: item_data, quantity := 1) -> bool:
 	return false
 
 
-func remove_item(item: item_data, quantity: int = 1) -> bool:
-	var remaining = quantity
-	for y in range(grid_height):
-		for x in range(grid_width):
-			var cell = grid[y][x]
-			var stack: item_stack = cell["stack"]
-			if stack and stack.item == item:
-				if stack.quantity > remaining:
-					stack.quantity -= remaining
-					return true
-				else:
-					remaining -= stack.quantity
-					remove_item_stack(stack)
-				if remaining <= 0:
-					return true
-	return remaining <= 0
-
-
 func item_fits_at(stack: item_stack, start_x: int, start_y: int) -> bool:
 	var w = stack.width_cells()
 	var h = stack.height_cells()
@@ -273,19 +255,3 @@ func _find_origin(stack: item_stack) -> Vector2i:
 			if cell["stack"] == stack:
 				return Vector2i(cell["origin_x"], cell["origin_y"])
 	return Vector2i(-1, -1)
-
-
-# Convenience version that takes item_data + quantity pairs
-# Each entry: { "item": item_data, "quantity": int }
-func add_items_bulk(entries: Array) -> Array:
-	var stacks: Array = []
-	for entry in entries:
-		var item = entry.get("item")
-		var qty: int = int(entry.get("quantity", 1))
-		if item == null:
-			continue
-		var stack := item_stack.new()
-		stack.item = item
-		stack.quantity = qty
-		stacks.append(stack)
-	return add_stacks_bulk(stacks)

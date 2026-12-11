@@ -196,18 +196,6 @@ func get_leaderboard(lb_name):
 	return leaderboards[lb_name]
 
 
-func is_ctrl_pressed(ctrl_name):
-	assert(controls.has(ctrl_name),"Not a valid control action: " + str(ctrl_name))
-	return controls[ctrl_name]
-
-
-func set_ctrl_pressed(ctrl_name: String, value):
-	assert(controls.has(ctrl_name),"Not a valid control action: " + str(ctrl_name))
-	controls[ctrl_name] = value
-	edit_control_action(ctrl_name, value)
-	FileManager.save_profile()
-
-
 func edit_control_action(action: String, keycode:int):
 	assert(InputMap.has_action(action),"Action not in InputMap: " + str(action))
 	var key = InputEventKey.new()

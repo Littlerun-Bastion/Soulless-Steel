@@ -38,23 +38,7 @@ const NEW_LOOK_FLAG := "pilotnet_new_look"
 const SAMPLE_PILOT := "[SAMPLE] Sample pilot"
 
 
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	var player = null
-	var local_pilots := LocalPilots.new()
-	func get_mechas() -> Array:
-		return mechas
-	func get_entities() -> Array:
-		return []
-	func get_lock_areas() -> Array:
-		return []
-	func get_safe_position() -> Vector2:
-		return Vector2.ZERO
-	func get_random_position() -> Vector2:
-		return Vector2.ZERO
-
-
-var _arena: FakeArena = null
+var _arena: StubArenaSafe = null
 var _local_before: LocalPilots = null
 
 
@@ -95,7 +79,9 @@ func before_each() -> void:
 	MechOS.set_app_available("net", false)
 	NetWindow.load_time_scale = 0.0
 	await wait_frames(2)
-	_arena = FakeArena.new()
+	_arena = StubArenaSafe.new()
+	_arena.local_pilots = LocalPilots.new()
+	_arena.safe_position = Vector2.ZERO
 	add_child(_arena)
 	LocalPilots.current = _arena.local_pilots
 

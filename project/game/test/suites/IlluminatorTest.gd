@@ -33,22 +33,7 @@ const AIM_STEPS := 120
 const AIM_DT := 0.05
 
 
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	var player = null
-	func get_mechas() -> Array:
-		return mechas
-	func get_entities() -> Array:
-		return []
-	func get_lock_areas() -> Array:
-		return []
-	func get_safe_position() -> Vector2:
-		return Vector2(-5000, -5000)
-	func get_random_position() -> Vector2:
-		return Vector2.ZERO
-
-
-var _arena: FakeArena = null
+var _arena: StubArenaSafe = null
 var _player = null
 var _saved_ranges := {}
 var _saved_tracking = null
@@ -71,7 +56,7 @@ func before_each() -> void:
 	if is_instance_valid(_arena):
 		_arena.queue_free()
 		await wait_frames(2)
-	_arena = FakeArena.new()
+	_arena = StubArenaSafe.new()
 	add_child(_arena)
 	var footprints := BuildingFootprints.new()
 	footprints.points = PackedVector2Array(BUILDING)

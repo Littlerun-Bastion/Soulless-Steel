@@ -27,14 +27,12 @@ const WARD_PART := preload("res://database/parts/internals/WD-2.tres")
 
 
 # The parts of an Expedition scene camps use.
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	var entities: Array = []
-	var player = null
+class FakeArena extends StubArenaSafe:
+	func _init() -> void:
+		local_pilots = LocalPilots.new()
+		safe_position = Vector2.ZERO
 	var sounds: Array = []
 	var dead: Array = []
-	func get_mechas() -> Array:
-		return mechas
 	# What the ExpeditionDirector reads too (PacingTest): all ground is open.
 	var all_mechas: Array:
 		get:
@@ -43,14 +41,6 @@ class FakeArena extends Node2D:
 		return true
 	func is_near_exit(_pos: Vector2) -> bool:
 		return false
-	func get_entities() -> Array:
-		return entities
-	func get_random_position() -> Vector2:
-		return Vector2.ZERO
-	func get_lock_areas() -> Array:
-		return []
-	func get_safe_position() -> Vector2:
-		return Vector2.ZERO
 	func add_entity(scene: PackedScene, pos: Vector2, prepare := Callable()) -> Entity:
 		var entity: Entity = scene.instantiate()
 		if prepare.is_valid():
@@ -81,7 +71,6 @@ class FakeArena extends Node2D:
 	var field: CampField = null
 	func dormant_sweep_counts(sweeper, direction, width) -> Dictionary:
 		return field.sweep_counts(sweeper, direction, width)
-	var local_pilots := LocalPilots.new()
 	var squads: Array = []
 	func get_wander_point(from: Vector2) -> Vector2:
 		return from + Vector2(8000, 0)

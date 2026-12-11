@@ -20,22 +20,6 @@ const MECHA := preload("res://game/mecha/Mecha.tscn")
 const SMOKE_LAUNCHER := "MA-SL6"
 
 
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	var player = null
-	var local_pilots := LocalPilots.new()
-	func get_mechas() -> Array:
-		return mechas
-	func get_entities() -> Array:
-		return []
-	func get_lock_areas() -> Array:
-		return []
-	func get_safe_position() -> Vector2:
-		return Vector2(-5000, -5000)
-	func get_random_position() -> Vector2:
-		return Vector2(randf_range(-3000, 3000), randf_range(-3000, 3000))
-
-
 # A round's area as the NPC's proximity sensor sees it.
 # A round where it lands (on the mecha it is fed to), going nowhere: it comes
 # within Mecha.SHOT_WEDGE_RADIUS.
@@ -54,7 +38,7 @@ class FakeWreck extends Node2D:
 		npc_searched = true
 
 
-var _arena: FakeArena = null
+var _arena: StubArenaSafe = null
 
 
 func run_tests() -> void:
@@ -74,7 +58,9 @@ func before_each() -> void:
 		_arena = null
 	Barks.reset_cooldown()
 	await wait_frames(2)
-	_arena = FakeArena.new()
+	_arena = StubArenaSafe.new()
+	_arena.local_pilots = LocalPilots.new()
+	_arena.random_extent = 3000.0
 	add_child(_arena)
 	LocalPilots.current = _arena.local_pilots
 	var region := NavigationRegion2D.new()

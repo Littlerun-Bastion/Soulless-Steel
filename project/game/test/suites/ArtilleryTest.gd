@@ -20,13 +20,7 @@ const MAX_SALVO_HEAT := 1300.0
 const BUILDING := [Vector2(0, 0), Vector2(400, 0), Vector2(400, 400), Vector2(0, 400)]
 
 
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	func get_mechas() -> Array:
-		return mechas
-
-
-var _arena: FakeArena = null
+var _arena: StubArena = null
 # Every round fired in a case: {"target": Vector2, "pos": muzzle, "frame"}.
 var _shots: Array[Dictionary] = []
 # Where each real round went off.
@@ -54,7 +48,7 @@ func before_each() -> void:
 		await wait_frames(2)
 	_shots.clear()
 	_impacts.clear()
-	_arena = FakeArena.new()
+	_arena = StubArena.new()
 	add_child(_arena)
 	var footprints := BuildingFootprints.new()
 	footprints.points = PackedVector2Array(BUILDING)

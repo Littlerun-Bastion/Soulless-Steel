@@ -10,19 +10,7 @@ const STALKER := preload("res://game/entities/Stalker.tscn")
 const BANNED_WORDS := ["died", "dead", "death", "killed"]
 
 
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	func get_mechas() -> Array:
-		return mechas
-	func get_entities() -> Array:
-		return []
-	func get_lock_areas() -> Array:
-		return []
-	func get_random_position() -> Vector2:
-		return Vector2.ZERO
-
-
-var _arena: FakeArena = null
+var _arena: StubArena = null
 var _weapon_id := ""
 var _weapon := ""
 
@@ -59,7 +47,7 @@ func before_each() -> void:
 	MechLog.clear()
 	PlayerProgress.lessons_seen = {}
 	await wait_frames(2)
-	_arena = FakeArena.new()
+	_arena = StubArena.new()
 	add_child(_arena)
 	await get_tree().physics_frame
 

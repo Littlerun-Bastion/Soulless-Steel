@@ -35,15 +35,7 @@ const BUILDING := [Vector2(0, 0), Vector2(400, 0), Vector2(400, 400), Vector2(0,
 const HAND_MADE := [Vector2(2000, 0), Vector2(2400, 0), Vector2(2400, 400), Vector2(2000, 400)]
 
 
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	func get_mechas() -> Array:
-		return mechas
-	func get_lock_areas() -> Array:
-		return []
-
-
-var _arena: FakeArena = null
+var _arena: StubArena = null
 var _field: BuildingField = null
 var _player = null
 
@@ -70,7 +62,7 @@ func before_each() -> void:
 	if is_instance_valid(_arena):
 		_arena.queue_free()
 		await wait_frames(2)
-	_arena = FakeArena.new()
+	_arena = StubArena.new()
 	add_child(_arena)
 	var footprints := BuildingFootprints.new()
 	footprints.points = PackedVector2Array(BUILDING)

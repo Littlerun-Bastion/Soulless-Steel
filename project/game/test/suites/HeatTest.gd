@@ -10,19 +10,9 @@ extends TestSuite
 const MECHA := preload("res://game/mecha/Mecha.tscn")
 
 
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	var player = null
-	func get_mechas() -> Array:
-		return mechas
-	func get_lock_areas() -> Array:
-		return []
-	func get_entities() -> Array:
-		return []
+class FakeArena extends StubArena:
 	func get_spawn_zones() -> Array:
 		return []
-	func get_random_position() -> Vector2:
-		return Vector2.ZERO
 
 
 var _arena: FakeArena = null

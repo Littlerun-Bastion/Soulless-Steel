@@ -12,20 +12,7 @@ extends TestSuite
 const ENEMY := preload("res://game/mecha/Enemy.tscn")
 
 
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	var player = null
-	func get_mechas() -> Array:
-		return mechas
-	func get_entities() -> Array:
-		return []
-	func get_lock_areas() -> Array:
-		return []
-	func get_safe_position() -> Vector2:
-		return Vector2.ZERO
-
-
-var _arena: FakeArena = null
+var _arena: StubArenaSafe = null
 var _field: BuildingField = null
 
 
@@ -51,7 +38,8 @@ func before_each() -> void:
 # outlines ([kind, points]) and building footprints, then waits for the
 # route grid. Every map has one small building far off, so the field exists.
 func _map(map_rect: Rect2, border: float, obstacles: Array = [], buildings: Array = []) -> bool:
-	_arena = FakeArena.new()
+	_arena = StubArenaSafe.new()
+	_arena.safe_position = Vector2.ZERO
 	add_child(_arena)
 	if map_rect.has_area():
 		var bounds := MapBounds.new()

@@ -15,19 +15,10 @@ const MECHA := preload("res://game/mecha/Mecha.tscn")
 const ENEMY_SCRIPT := preload("res://game/mecha/Enemy.gd")
 
 
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	var entities: Array = []
-	var player = null
+class FakeArena extends StubArenaSafe:
+	func _init() -> void:
+		safe_position = Vector2.ZERO
 	var goal := Vector2.ZERO
-	func get_mechas() -> Array:
-		return mechas
-	func get_entities() -> Array:
-		return entities
-	func get_lock_areas() -> Array:
-		return []
-	func get_safe_position() -> Vector2:
-		return Vector2.ZERO
 	func get_random_position() -> Vector2:
 		return goal
 

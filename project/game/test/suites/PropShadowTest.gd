@@ -17,13 +17,7 @@ const CAR_HEIGHT := 1.45
 const WALL := [Vector2(250, -300), Vector2(350, -300), Vector2(350, 300), Vector2(250, 300)]
 
 
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	func get_mechas() -> Array:
-		return mechas
-
-
-var _arena: FakeArena = null
+var _arena: StubArena = null
 var _layer: PropSpriteLayer = null
 
 
@@ -122,7 +116,7 @@ func _setup(cars: Array, buildings: Array = []) -> void:
 	if is_instance_valid(_arena):
 		_arena.queue_free()
 		await wait_frames(2)
-	_arena = FakeArena.new()
+	_arena = StubArena.new()
 	add_child(_arena)
 	var spawn_set := PropSpawnSet.new()
 	spawn_set.kinds = PackedStringArray(["vehicle"])

@@ -31,16 +31,6 @@ class FakePilot extends Node2D:
 		add_to_group("mecha")
 
 
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	func get_mechas() -> Array:
-		return mechas
-	func get_entities() -> Array:
-		return []
-	func get_lock_areas() -> Array:
-		return []
-
-
 var _scene = null
 var _nodes: Array = []
 
@@ -161,7 +151,7 @@ func _test_callsigns() -> void:
 	var volk = NPCManager.get_special_npc("Lady Volk")
 	var design: Dictionary = NPCManager.get_design_data(volk)
 	check_eq(design.get("callsign"), "Lady Volk", "a named NPC's design carries its name as callsign")
-	var arena := FakeArena.new()
+	var arena := StubArena.new()
 	add_child(arena)
 	_nodes.append(arena)
 	var enemy = ENEMY.instantiate()
@@ -194,7 +184,7 @@ func _test_player_profile() -> void:
 	PlayerProgress.set_callsign("   ")
 	check_eq(PlayerProgress.get_callsign(), "Vesper Nine Long", "an empty one keeps the old")
 	PlayerProgress.set_deploy_anonymous(true)
-	var arena := FakeArena.new()
+	var arena := StubArena.new()
 	add_child(arena)
 	_nodes.append(arena)
 	var player = PLAYER.instantiate()

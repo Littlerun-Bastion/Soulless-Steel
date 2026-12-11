@@ -17,12 +17,6 @@ const A := [Vector2(0, 0), Vector2(400, 0), Vector2(400, 400), Vector2(0, 400)]
 const B := [Vector2(1000, 0), Vector2(1400, 0), Vector2(1400, 400), Vector2(1000, 400)]
 
 
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	func get_mechas() -> Array:
-		return mechas
-
-
 # Stands in for a foliage layer: a tree crown of `radius` at `centre`.
 class FakeFoliage extends Node2D:
 	var centre := Vector2.ZERO
@@ -31,7 +25,7 @@ class FakeFoliage extends Node2D:
 		return "tree" if pos.distance_to(centre) <= radius else ""
 
 
-var _arena: FakeArena = null
+var _arena: StubArena = null
 
 
 func run_tests() -> void:
@@ -48,7 +42,7 @@ func before_each() -> void:
 	if is_instance_valid(_arena):
 		_arena.queue_free()
 		await wait_frames(2)
-	_arena = FakeArena.new()
+	_arena = StubArena.new()
 	add_child(_arena)
 	var footprints := BuildingFootprints.new()
 	footprints.points = PackedVector2Array(A + B)

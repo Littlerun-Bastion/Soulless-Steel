@@ -28,20 +28,7 @@ const CRAWLER := "Crawler_C-type_Chassis"
 const TUTORIAL_MAP := preload("res://database/maps/tutorial.tscn")
 
 
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	var player = null
-	func get_mechas() -> Array:
-		return mechas
-	func get_entities() -> Array:
-		return []
-	func get_lock_areas() -> Array:
-		return []
-	func get_safe_position() -> Vector2:
-		return Vector2(-5000, -5000)
-
-
-var _arena: FakeArena = null
+var _arena: StubArenaSafe = null
 var _field: VehicleField = null
 var _layer: PropSpriteLayer = null
 var _buildings: BuildingField = null
@@ -96,7 +83,7 @@ func _clear() -> void:
 
 # A map with vehicles ([kind, position, rotation]) and building footprints.
 func _setup(vehicles: Array, buildings: Array = []) -> void:
-	_arena = FakeArena.new()
+	_arena = StubArenaSafe.new()
 	add_child(_arena)
 	var region := NavigationRegion2D.new()
 	var nav := NavigationPolygon.new()

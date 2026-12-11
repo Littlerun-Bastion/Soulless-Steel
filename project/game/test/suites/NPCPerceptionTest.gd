@@ -17,22 +17,7 @@ const ENEMY := preload("res://game/mecha/Enemy.tscn")
 const MECHA := preload("res://game/mecha/Mecha.tscn")
 
 
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	var player = null
-	func get_mechas() -> Array:
-		return mechas
-	func get_entities() -> Array:
-		return []
-	func get_lock_areas() -> Array:
-		return []
-	func get_safe_position() -> Vector2:
-		return Vector2(-5000, -5000)
-	func get_random_position() -> Vector2:
-		return Vector2(randf_range(-3000, 3000), randf_range(-3000, 3000))
-
-
-var _arena: FakeArena = null
+var _arena: StubArenaSafe = null
 
 
 func run_tests() -> void:
@@ -59,7 +44,8 @@ func before_each() -> void:
 
 # A flat map with an open navmesh and the given building footprints.
 func _setup(buildings: Array = []) -> void:
-	_arena = FakeArena.new()
+	_arena = StubArenaSafe.new()
+	_arena.random_extent = 3000.0
 	add_child(_arena)
 	var region := NavigationRegion2D.new()
 	var nav := NavigationPolygon.new()

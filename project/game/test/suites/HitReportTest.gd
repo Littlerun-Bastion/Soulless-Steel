@@ -32,24 +32,8 @@ const LANE := 3000.0
 const RANGE := 600.0
 
 
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	var player = null
-	var local_pilots := LocalPilots.new()
-	func get_mechas() -> Array:
-		return mechas
-	func get_entities() -> Array:
-		return []
-	func get_lock_areas() -> Array:
-		return []
-	func get_safe_position() -> Vector2:
-		return Vector2(-5000, -5000)
-	func get_random_position() -> Vector2:
-		return Vector2(randf_range(-3000, 3000), randf_range(-3000, 3000))
-
-
 var _scene = null
-var _arena: FakeArena = null
+var _arena: StubArenaSafe = null
 var _lane := 0
 
 
@@ -87,7 +71,9 @@ func before_each() -> void:
 	if is_instance_valid(_arena):
 		_arena.queue_free()
 		await wait_frames(2)
-	_arena = FakeArena.new()
+	_arena = StubArenaSafe.new()
+	_arena.local_pilots = LocalPilots.new()
+	_arena.random_extent = 3000.0
 	add_child(_arena)
 	await get_tree().physics_frame
 

@@ -18,13 +18,7 @@ const WALL_BLOCK := [Vector2(-300, 150), Vector2(300, 150), Vector2(300, 250), V
 const ROOF_BLOCK := [Vector2(150, -350), Vector2(450, -350), Vector2(450, -150), Vector2(150, -150)]
 
 
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	func get_mechas() -> Array:
-		return mechas
-
-
-var _arena: FakeArena = null
+var _arena: StubArena = null
 var _player: Mecha = null
 var _salvage: SalvageField = null
 var _hud: HudSalvage = null
@@ -51,7 +45,7 @@ func before_each() -> void:
 		_hud.queue_free()
 		_hud = null
 	await wait_frames(2)
-	_arena = FakeArena.new()
+	_arena = StubArena.new()
 	add_child(_arena)
 
 

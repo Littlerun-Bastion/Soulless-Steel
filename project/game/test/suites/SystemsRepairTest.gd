@@ -6,21 +6,7 @@ const REPAIR_KIT := preload("res://game/items/RepairKit.tscn")
 const TRACKED_CHASSIS := "MSV-M3-L"
 
 
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	var local_pilots := LocalPilots.new()
-
-	func get_mechas() -> Array:
-		return mechas
-
-	func get_entities() -> Array:
-		return []
-
-	func get_lock_areas() -> Array:
-		return []
-
-
-var _arena: FakeArena = null
+var _arena: StubArena = null
 
 
 func run_tests() -> void:
@@ -40,7 +26,8 @@ func before_each() -> void:
 	if is_instance_valid(_arena):
 		_arena.queue_free()
 		await wait_frames(2)
-	_arena = FakeArena.new()
+	_arena = StubArena.new()
+	_arena.local_pilots = LocalPilots.new()
 	add_child(_arena)
 
 

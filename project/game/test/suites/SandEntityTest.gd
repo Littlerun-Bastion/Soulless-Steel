@@ -31,15 +31,8 @@ const HOT := 110.0
 
 
 # The parts of a combat scene Entities use.
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	var entities: Array = []
-	var player = null
+class FakeArena extends StubArena:
 	var ExpeditionDirector = null
-	func get_mechas() -> Array:
-		return mechas
-	func get_entities() -> Array:
-		return entities
 	func add_entity(scene: PackedScene, pos: Vector2) -> Entity:
 		var entity: Entity = scene.instantiate()
 		entity.position = pos

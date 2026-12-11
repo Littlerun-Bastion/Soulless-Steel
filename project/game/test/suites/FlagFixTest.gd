@@ -19,22 +19,7 @@ const COMBAT_SCENE := preload("res://game/combat/CombatScene.gd")
 const ROLLS := 3000
 
 
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	var player = null
-	func get_mechas() -> Array:
-		return mechas
-	func get_entities() -> Array:
-		return []
-	func get_lock_areas() -> Array:
-		return []
-	func get_safe_position() -> Vector2:
-		return Vector2.ZERO
-	func get_random_position() -> Vector2:
-		return Vector2(randf_range(-3000, 3000), randf_range(-3000, 3000))
-
-
-var _arena: FakeArena = null
+var _arena: StubArenaSafe = null
 
 
 func run_tests() -> void:
@@ -62,7 +47,9 @@ func before_each() -> void:
 		_arena.queue_free()
 		_arena = null
 	await wait_frames(2)
-	_arena = FakeArena.new()
+	_arena = StubArenaSafe.new()
+	_arena.random_extent = 3000.0
+	_arena.safe_position = Vector2.ZERO
 	add_child(_arena)
 	var region := NavigationRegion2D.new()
 	var nav := NavigationPolygon.new()

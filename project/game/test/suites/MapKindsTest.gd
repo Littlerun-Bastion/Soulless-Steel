@@ -18,13 +18,7 @@ const OLD_KINDS := ["vehicle", "truck", "vehicle_wreck", "tree", "bush", "debris
 		"container", "hut", "clutter"]
 
 
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	func get_mechas() -> Array:
-		return mechas
-
-
-var _arena: FakeArena = null
+var _arena: StubArena = null
 
 
 func run_tests() -> void:
@@ -39,7 +33,7 @@ func before_each() -> void:
 	if is_instance_valid(_arena):
 		_arena.queue_free()
 		await wait_frames(2)
-	_arena = FakeArena.new()
+	_arena = StubArena.new()
 	add_child(_arena)
 
 

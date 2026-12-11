@@ -20,18 +20,7 @@ const COMBAT_SCENE := preload("res://game/combat/CombatScene.gd")
 const BUILDING := [Vector2(0, -200), Vector2(400, -200), Vector2(400, 200), Vector2(0, 200)]
 
 
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	var entities: Array = []
-	func get_mechas() -> Array:
-		return mechas
-	func get_entities() -> Array:
-		return entities
-	func get_lock_areas() -> Array:
-		return []
-
-
-var _arena: FakeArena = null
+var _arena: StubArena = null
 var _sweeper: Mecha = null
 
 
@@ -54,7 +43,7 @@ func before_each() -> void:
 		_arena = null
 	MouseManager.reset()
 	await wait_frames(2)
-	_arena = FakeArena.new()
+	_arena = StubArena.new()
 	add_child(_arena)
 	_sweeper = _mecha(Vector2.ZERO)
 	_sweeper.global_rotation = 0.0

@@ -3,21 +3,7 @@ extends TestSuite
 const PLAYER := preload("res://game/mecha/player/Player.tscn")
 
 
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	var local_pilots := LocalPilots.new()
-
-	func get_mechas() -> Array:
-		return mechas
-
-	func get_entities() -> Array:
-		return []
-
-	func get_lock_areas() -> Array:
-		return []
-
-
-var _arena: FakeArena = null
+var _arena: StubArena = null
 var _player = null
 
 
@@ -30,7 +16,8 @@ func before_each() -> void:
 	if is_instance_valid(_arena):
 		_arena.queue_free()
 		await wait_frames(2)
-	_arena = FakeArena.new()
+	_arena = StubArena.new()
+	_arena.local_pilots = LocalPilots.new()
 	add_child(_arena)
 	_player = PLAYER.instantiate()
 	_player.mech_inventory = Inventory.new()

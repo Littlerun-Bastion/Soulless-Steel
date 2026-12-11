@@ -24,13 +24,7 @@ const A := [Vector2(0, 0), Vector2(400, 0), Vector2(400, 400), Vector2(0, 400)]
 const B := [Vector2(1000, 0), Vector2(1400, 0), Vector2(1400, 400), Vector2(1000, 400)]
 
 
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	func get_mechas() -> Array:
-		return mechas
-
-
-var _arena: FakeArena = null
+var _arena: StubArena = null
 
 
 func _init() -> void:
@@ -54,7 +48,7 @@ func before_each() -> void:
 		_arena.queue_free()
 		_arena = null
 	await wait_frames(2)
-	_arena = FakeArena.new()
+	_arena = StubArena.new()
 	add_child(_arena)
 
 

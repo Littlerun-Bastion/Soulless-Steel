@@ -26,20 +26,10 @@ const HEATMAP := preload("res://game/ui/HeatmapEffects.tscn")
 const STREAMED_PATH := "user://sight_circle_streamed.tscn"
 
 
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	var player = null
+class FakeArena extends StubArena:
 	var zones: Array = []
-	func get_mechas() -> Array:
-		return mechas
-	func get_lock_areas() -> Array:
-		return []
-	func get_entities() -> Array:
-		return []
 	func get_spawn_zones() -> Array:
 		return zones
-	func get_random_position() -> Vector2:
-		return Vector2.ZERO
 
 
 var _arena: FakeArena = null

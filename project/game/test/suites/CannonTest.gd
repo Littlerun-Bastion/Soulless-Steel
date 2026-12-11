@@ -20,13 +20,7 @@ const BOX_SAMPLES := 60
 const BUILDING := [Vector2(0, 0), Vector2(400, 0), Vector2(400, 400), Vector2(0, 400)]
 
 
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	func get_mechas() -> Array:
-		return mechas
-
-
-var _arena: FakeArena = null
+var _arena: StubArena = null
 var _shots: Array[Dictionary] = []
 var _impacts: Array[Vector2] = []
 
@@ -49,7 +43,7 @@ func before_each() -> void:
 		await wait_frames(2)
 	_shots.clear()
 	_impacts.clear()
-	_arena = FakeArena.new()
+	_arena = StubArena.new()
 	add_child(_arena)
 	var footprints := BuildingFootprints.new()
 	footprints.points = PackedVector2Array(BUILDING)

@@ -25,23 +25,13 @@ const TEST_ARENA := preload("res://game/arena/TestArena.tscn")
 const ACK_TRIES := 5
 
 
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	var player = null
-	var local_pilots := LocalPilots.new()
+class FakeArena extends StubArenaSafe:
+	func _init() -> void:
+		local_pilots = LocalPilots.new()
+		random_extent = 3000.0
 	var offers: Array = []
 	var joined: Array = []
 	var squads: Array = []
-	func get_mechas() -> Array:
-		return mechas
-	func get_entities() -> Array:
-		return []
-	func get_lock_areas() -> Array:
-		return []
-	func get_safe_position() -> Vector2:
-		return Vector2(-5000, -5000)
-	func get_random_position() -> Vector2:
-		return Vector2(randf_range(-3000, 3000), randf_range(-3000, 3000))
 	func offer_buddy(npc) -> bool:
 		offers.append(npc)
 		return true

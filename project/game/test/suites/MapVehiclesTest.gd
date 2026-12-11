@@ -22,12 +22,6 @@ const TRUCK_SIZE := Vector2(190, 74)
 const DT := 1.0 / 60.0
 
 
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	func get_mechas() -> Array:
-		return mechas
-
-
 # An NPC as VehicleField sees one: a mecha that may be in the distant tier.
 class FakeNpc extends Node2D:
 	var distant := false
@@ -38,7 +32,7 @@ class FakeNpc extends Node2D:
 		return distant
 
 
-var _arena: FakeArena = null
+var _arena: StubArena = null
 var _field: VehicleField = null
 
 
@@ -74,7 +68,7 @@ func _clear() -> void:
 
 # A map with vehicles: each item is [kind, position, rotation].
 func _setup(vehicles: Array, buildings: Array = [], stream := false) -> void:
-	_arena = FakeArena.new()
+	_arena = StubArena.new()
 	add_child(_arena)
 	var spawn_set := PropSpawnSet.new()
 	spawn_set.kinds = PackedStringArray(["vehicle", "truck"])

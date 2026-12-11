@@ -38,14 +38,7 @@ class FakePlayer extends Node:
 
 
 # The parts of a combat scene Entities use.
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	var entities: Array = []
-	var player = null
-	func get_mechas() -> Array:
-		return mechas
-	func get_entities() -> Array:
-		return entities
+class FakeArena extends StubArena:
 	func add_entity(scene: PackedScene, pos: Vector2) -> Entity:
 		var entity: Entity = scene.instantiate()
 		entity.position = pos

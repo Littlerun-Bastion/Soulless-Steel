@@ -34,19 +34,6 @@ const PLAY_HALF := 48000.0
 const NPCS := 12
 
 
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	var player = null
-	func get_mechas() -> Array:
-		return mechas
-	func get_entities() -> Array:
-		return []
-	func get_lock_areas() -> Array:
-		return []
-	func get_safe_position() -> Vector2:
-		return Vector2(-5000, -5000)
-
-
 class Waker extends Node2D:
 	var distant := false
 	var velocity := Vector2.ZERO
@@ -56,7 +43,7 @@ class Waker extends Node2D:
 		return distant
 
 
-var _arena: FakeArena = null
+var _arena: StubArenaSafe = null
 var _field: VehicleField = null
 var _parks: Array[Vector2] = []
 var _wakers: Array[Waker] = []
@@ -92,7 +79,7 @@ func asked_for() -> bool:
 func _build() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = SEED
-	_arena = FakeArena.new()
+	_arena = StubArenaSafe.new()
 	add_child(_arena)
 	var bounds := MapBounds.new()
 	bounds.map_rect = Rect2(-54000, -54000, 108000, 108000)

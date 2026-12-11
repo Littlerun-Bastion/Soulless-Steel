@@ -18,21 +18,7 @@ const EVENTS := ["spotted", "lost_target", "searching", "taking_fire", "reloadin
 const TESTER := "Bark Tester"
 
 
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	var player = null
-	var local_pilots := LocalPilots.new()
-	func get_mechas() -> Array:
-		return mechas
-	func get_entities() -> Array:
-		return []
-	func get_lock_areas() -> Array:
-		return []
-	func get_random_position() -> Vector2:
-		return Vector2.ZERO
-
-
-var _arena: FakeArena = null
+var _arena: StubArena = null
 var _spoken: Array = []  # [mecha, text, seconds, always_heard]
 
 
@@ -60,7 +46,8 @@ func before_each() -> void:
 
 
 func _setup() -> void:
-	_arena = FakeArena.new()
+	_arena = StubArena.new()
+	_arena.local_pilots = LocalPilots.new()
 	add_child(_arena)
 	_arena.player = _mecha(Vector2.ZERO)
 	_arena.player.mecha_name = "Player"

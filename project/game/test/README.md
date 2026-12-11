@@ -66,6 +66,21 @@ func _test_thing() -> void:
 
 Mark a whole-game simulation `slow = true` (in `_init`) so `--fast` skips it.
 
+A suite whose mechas or Entities need an arena without a map uses
+`StubArena` (framework): `mechas`, `entities` and `player` to fill in, no lock
+areas, and `get_random_position()` at the origin unless `random_extent` is
+set. `local_pilots` is null until the suite sets one. `StubArenaSafe` adds
+`get_safe_position()` (`safe_position`), where a stuck NPC off screen is
+moved; leave it out when that shouldn't happen. A suite needing more extends
+one (`class FakeArena extends StubArena:`) with only what it adds.
+
+```gdscript
+_arena = StubArenaSafe.new()
+_arena.local_pilots = LocalPilots.new()
+_arena.random_extent = 3000.0
+add_child(_arena)
+```
+
 ## Known issues
 
 A problem that's been reported but not fixed yet (often in someone else's
@@ -227,6 +242,7 @@ export, put the main scene back, and run the export with
 - `framework/TestSuite.gd`: base class (checks, cases, waiting, state safety)
 - `framework/TestSession.gd`: runs suites, prints the report, options
 - `framework/TestErrorWatch.gd`: turns Godot errors into failures
+- `framework/StubArena.gd`, `StubArenaSafe.gd`: stand-in arenas for suites
 - `framework/TestRunner.gd` + `RunAllTests.tscn`: run everything
 - `probes/`: measuring tools (see Probes)
 - `run_tests.bat` (repo root)

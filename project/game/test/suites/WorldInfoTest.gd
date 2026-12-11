@@ -24,19 +24,7 @@ const HOVER := "Lancelot-Chassis"
 const TRACKS := "Crawler_C-type_Chassis"
 
 
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	func get_mechas() -> Array:
-		return mechas
-	func get_entities() -> Array:
-		return []
-	func get_lock_areas() -> Array:
-		return []
-	func get_random_position() -> Vector2:
-		return Vector2.ZERO
-
-
-var _arena: FakeArena = null
+var _arena: StubArena = null
 var _field: VehicleField = null
 
 
@@ -66,7 +54,7 @@ func before_each() -> void:
 	MechOS.close_all()
 	PlayerProgress.reset()
 	await wait_frames(2)
-	_arena = FakeArena.new()
+	_arena = StubArena.new()
 	add_child(_arena)
 	await get_tree().physics_frame
 

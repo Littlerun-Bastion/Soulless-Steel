@@ -24,21 +24,11 @@ const MECHA := preload("res://game/mecha/Mecha.tscn")
 const WARD := "WD-2"
 
 
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	var player = null
-	var local_pilots := LocalPilots.new()
+class FakeArena extends StubArenaSafe:
+	func _init() -> void:
+		local_pilots = LocalPilots.new()
+		random_extent = 6000.0
 	var squads: Array = []
-	func get_mechas() -> Array:
-		return mechas
-	func get_entities() -> Array:
-		return []
-	func get_lock_areas() -> Array:
-		return []
-	func get_safe_position() -> Vector2:
-		return Vector2(-5000, -5000)
-	func get_random_position() -> Vector2:
-		return Vector2(randf_range(-6000, 6000), randf_range(-6000, 6000))
 
 
 class FakeWreck extends Node2D:

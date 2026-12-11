@@ -10,22 +10,7 @@ const MECHA := preload("res://game/mecha/Mecha.tscn")
 const ENEMY := preload("res://game/mecha/Enemy.tscn")
 
 
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	var player = null
-	func get_mechas() -> Array:
-		return mechas
-	func get_entities() -> Array:
-		return []
-	func get_lock_areas() -> Array:
-		return []
-	func get_safe_position() -> Vector2:
-		return Vector2(-5000, -5000)
-	func get_random_position() -> Vector2:
-		return Vector2.ZERO
-
-
-var _arena: FakeArena = null
+var _arena: StubArenaSafe = null
 
 
 func run_tests() -> void:
@@ -38,7 +23,7 @@ func before_each() -> void:
 	if is_instance_valid(_arena):
 		_arena.queue_free()
 		await wait_frames(2)
-	_arena = FakeArena.new()
+	_arena = StubArenaSafe.new()
 	add_child(_arena)
 	await get_tree().physics_frame
 

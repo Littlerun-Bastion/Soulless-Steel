@@ -23,19 +23,12 @@ const TYPES := [Personality.Type.SCAVENGER, Personality.Type.RAT, Personality.Ty
 		Personality.Type.PROFESSIONAL, Personality.Type.HUNTER]
 
 
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	var player = null
-	func get_mechas() -> Array:
-		return mechas
-	func get_entities() -> Array:
-		return []
+class FakeArena extends StubArenaSafe:
+	func _init() -> void:
+		random_extent = 2000.0
+		safe_position = Vector2(-9000, -9000)
 	func get_lock_areas() -> Array:
 		return mechas.filter(func(m): return is_instance_valid(m)).map(func(m): return m.get_lock_area())
-	func get_safe_position() -> Vector2:
-		return Vector2(-9000, -9000)
-	func get_random_position() -> Vector2:
-		return Vector2(randf_range(-2000, 2000), randf_range(-2000, 2000))
 
 
 var _arena: FakeArena = null

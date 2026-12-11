@@ -25,13 +25,7 @@ const SHOOTER_POS := Vector2(-4000, 4000)
 const NEAR := 170.0
 
 
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	func get_mechas() -> Array:
-		return mechas
-
-
-var _arena: FakeArena = null
+var _arena: StubArena = null
 var _shooter: Mecha = null
 var _template := {}
 var _weapon_id = null
@@ -52,7 +46,7 @@ func before_each() -> void:
 	if is_instance_valid(_arena):
 		_arena.queue_free()
 		await wait_frames(2)
-	_arena = FakeArena.new()
+	_arena = StubArena.new()
 	add_child(_arena)
 
 	var footprints := BuildingFootprints.new()

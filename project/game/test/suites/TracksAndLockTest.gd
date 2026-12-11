@@ -38,21 +38,12 @@ const BUILDING := [Vector2(0, 0), Vector2(400, 0), Vector2(400, 400), Vector2(0,
 const TRIALS := 25
 
 
-class FakeArena extends Node2D:
-	var mechas: Array = []
-	var entities: Array = []
-	var player = null
+class FakeArena extends StubArenaSafe:
+	func _init() -> void:
+		safe_position = Vector2(-9000, -9000)
 	var ExpeditionDirector = null
-	func get_mechas() -> Array:
-		return mechas
-	func get_entities() -> Array:
-		return entities
 	func get_lock_areas() -> Array:
 		return mechas.filter(func(m): return is_instance_valid(m)).map(func(m): return m.get_lock_area())
-	func get_safe_position() -> Vector2:
-		return Vector2(-9000, -9000)
-	func get_random_position() -> Vector2:
-		return Vector2.ZERO
 	func add_entity(scene: PackedScene, pos: Vector2) -> Entity:
 		var entity: Entity = scene.instantiate()
 		entity.position = pos

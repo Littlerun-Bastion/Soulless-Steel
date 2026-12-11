@@ -50,6 +50,7 @@ var _saved_ranges := {}
 func run_tests() -> void:
 	await case("the sight radius: the head in metres, sensor damage, no head", _test_radius)
 	await case("the pan stops at the circle; no head, no pan; a shake leaves the pan", _test_pan)
+	await case("only aiming pans: with the pointer free the pan holds", _test_pan_only_aiming)
 	await case("the black mask past the circle", _test_mask)
 	await case("the player sees nothing past the circle, and tracks nothing past it", _test_player_view)
 	await case("a scene that keeps the view masks and hides as play does", _test_view_kept_in_scenes)
@@ -170,6 +171,45 @@ func _test_pan() -> void:
 	_player.lose_part("head")
 	_player.update_camera_offset(0.016)
 	check_eq(cam.pan_offset, Vector2.ZERO, "with no head the camera doesn't pan")
+
+
+# The cursor at an edge pans only while the player aims. With the pointer
+# free (the free-cursor key held, or forced: the hub's desk, pause) it is on
+# the sidebar or a window, and the pan holds where it was.
+func _test_pan_only_aiming() -> void:
+	var cam = _player.get_cam()
+	var screen: Vector2 = _player.get_viewport().get_visible_rect().size
+	var mouse: Vector2 = _player.get_viewport().get_mouse_position()
+	check(_player.pan_velocity(mouse, screen, _player.sight_radius()) != Vector2.ZERO,
+			"(the cursor, at %s, is in an edge's margin)" % str(mouse))
+	MouseManager.set_aim_available(true)
+	check(MouseManager.is_aiming(), "(aiming)")
+	cam.pan_offset = Vector2.ZERO
+	for i in 10:
+		_player.update_camera_offset(0.05)
+	check(cam.pan_offset.length() > 1.0, "aiming, the cursor at the edge pans (%s)" % str(cam.pan_offset))
+	var key := InputEventAction.new()
+	key.action = "free_cursor"
+	key.pressed = true
+	MouseManager._input(key)
+	check(not MouseManager.is_aiming(), "(the free-cursor key held)")
+	var held: Vector2 = cam.pan_offset
+	for i in 100:
+		_player.update_camera_offset(0.05)
+	check_eq(cam.pan_offset, held, "with the free-cursor key held the pan holds where it was")
+	key = InputEventAction.new()
+	key.action = "free_cursor"
+	key.pressed = false
+	MouseManager._input(key)
+	MouseManager.force_pointer(true)
+	check(not MouseManager.is_aiming(), "(the pointer forced, as at the hub's desk)")
+	for i in 100:
+		_player.update_camera_offset(0.05)
+	check_eq(cam.pan_offset, held, "and with the pointer forced")
+	MouseManager.force_pointer(false)
+	_player.update_camera_offset(0.05)
+	check(cam.pan_offset != held, "aiming again, it pans on from there")
+	MouseManager.reset()
 
 
 func _test_mask() -> void:

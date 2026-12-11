@@ -395,7 +395,9 @@ func update_camera_zoom(dt):
 
 # The cursor near a screen edge pans the camera that way (Camera.pan_offset,
 # pan_velocity), out to the sight circle (Mecha.sight_radius) and no further.
-# With no head the camera doesn't pan.
+# With no head the camera doesn't pan. Only while aiming: with the pointer
+# free (the free-cursor key, the hub's desk, pause) the cursor is on the
+# sidebar and the windows, so the pan holds where it is.
 func update_camera_offset(dt):
 	if held_pan != null:
 		Cam.pan_offset = Cam.pan_offset.lerp(held_pan, clampf(dt * ZOOM_SPEED, 0.0, 1.0))
@@ -404,7 +406,9 @@ func update_camera_offset(dt):
 	if limit <= 0.0:
 		Cam.pan_offset = Vector2.ZERO
 		return
-	var pan_vector := pan_velocity(get_viewport().get_mouse_position(), get_viewport().get_visible_rect().size, limit)
+	var pan_vector := Vector2.ZERO
+	if MouseManager.is_aiming():
+		pan_vector = pan_velocity(get_viewport().get_mouse_position(), get_viewport().get_visible_rect().size, limit)
 	Cam.pan_offset = (Cam.pan_offset + pan_vector * dt).limit_length(limit)
 
 

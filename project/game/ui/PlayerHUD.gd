@@ -61,10 +61,6 @@ var _boot: HudBoot = null
 var player = false
 var mechas
 
-var cockpit_warning_active = false
-var cockpit_warning_timer = 0.0
-var flagged_warning_active = false
-
 
 func toggle_inventory():
 	pass
@@ -253,12 +249,6 @@ func setup(player_ref, mechas_ref):
 	player.connect("update_lock_mode",Callable(self,"_on_lock_mode_update"))
 	player.connect("reloading",Callable(self,"_on_reloading"))
 	player.connect("finished_reloading",Callable(self,"update_cursor"))
-	player.connect("component_damaged",Callable(self,"_on_component_damaged"))
-	player.connect("component_destroyed_alert",Callable(self,"_on_component_destroyed"))
-	player.connect("cockpit_exposed",Callable(self,"_on_cockpit_exposed"))
-	player.connect("core_shell_destroyed",Callable(self,"_on_core_shell_destroyed"))
-	player.connect("flagged",Callable(self,"_on_flagged"))
-	player.connect("system_degraded",Callable(self,"_on_system_degraded"))
 	Cursor.connect("enter_lock_mode",Callable(player,"_on_enter_lock_mode"))
 	setup_cursor()
 	hud_status.setup(player)
@@ -469,32 +459,3 @@ func _on_lock_mode_update(active):
 
 func _on_reloading(reload_time, side):
 	Cursor.reloading(reload_time, side)
-
-
-func _on_component_damaged(_part_name: String, _component_name: String, _hp: int, _max_hp: int):
-	# TODO: Update component HP bars in UI
-	pass
-
-func _on_component_destroyed(_part_name: String, _component_name: String):
-	# TODO: Show warning light/icon for destroyed component
-	pass
-
-
-func _on_cockpit_exposed(_hp: int):
-	# TODO: Activate red warning flash for cockpit critical
-	pass
-
-func _on_core_shell_destroyed():
-	# TODO: Deactivate cockpit warning, wait for flagged signal
-	pass
-
-func _on_flagged():
-	# TODO: Show critical "mech flagged" UI
-	pass
-
-func _on_system_degraded(_system_name: String, _severity: float):
-	# TODO: Update system status indicators
-	# - Mobility bar showing % remaining
-	# - Weapon offline icons
-	# - Heat dispersion warning
-	pass

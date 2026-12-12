@@ -7,7 +7,8 @@ extends TestSuite
 # (Take / Take all), part weights in cargo, the Wreck states, the Mech OS
 # "Take" actions, and the parts a wreck shed: listed UNSALVAGEABLE and
 # crossed out under its loot, never in the inventory, and gone from the list
-# once taken. Prints the average salvage and weapons per wreck.
+# once taken. A wreck given more than its grid holds grows.
+# Prints the average salvage and weapons per wreck.
 #
 # Rolls use a seeded RandomNumberGenerator so results are the same every run.
 
@@ -43,6 +44,7 @@ func run_tests() -> void:
 	await case("part weight in cargo", _test_part_weight)
 	await case("wreck states", _test_wreck_states)
 	await case("NPC visits don't lock a container", _test_npc_visit)
+	await case("a wreck with more loot than its grid holds grows and loses none", _test_wreck_grows)
 	await case("Mech OS take actions", _test_take_actions)
 	await case("shed parts are listed unsalvageable, crossed out under the loot", _test_unsalvageable)
 
@@ -298,6 +300,30 @@ func _test_wreck_states() -> void:
 	check(wreck.get_node("Hull").modulate == Wreck.EMPTY_TINT, "empty wreck goes darker")
 	player.free()
 	wreck.queue_free()
+
+
+func _test_wreck_grows() -> void:
+	var stacks: Array = []
+	for i in 20:
+		stacks.append(item_stack.from_generic(HIGH_ITEM))  # 12 fit in 6 x 8
+	var wreck := _make_wreck(stacks)
+	var placed := wreck.inventory.get_stacks()
+	check_eq(placed.size(), 20, "every stack is in it")
+	check(stacks.all(func(s): return s in placed), "the very ones it was given")
+	check_eq(wreck.inventory.grid_width, 6, "as wide as before")
+	check(wreck.inventory.grid_height > 8 and wreck.inventory.grid_height <= 14,
+			"and no taller than they need (%d rows)" % wreck.inventory.grid_height)
+	wreck.queue_free()
+
+	var small := _make_wreck([item_stack.from_generic(HIGH_ITEM)])
+	check_eq(Vector2i(small.inventory.grid_width, small.inventory.grid_height), Vector2i(6, 8), "one with room keeps its size")
+	small.queue_free()
+
+	# A grid too narrow for the item: turned when that fits, else wider.
+	var narrow := _inventory(1, 1)
+	narrow.add_stacks_growing([item_stack.from_generic(LOW_ITEM), item_stack.from_generic(HIGH_ITEM), null])
+	check_eq(narrow.get_stacks().size(), 2, "a grid narrower than the items takes them too")
+	check_eq(narrow.grid_width, 2, "widened just enough")
 
 
 func _test_npc_visit() -> void:

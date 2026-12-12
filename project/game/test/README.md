@@ -203,7 +203,7 @@ func _init() -> void:
 | VisionDevicesTest | vision devices: their four parts, the Seeker (following its owner in a match only, showing what is near, humming, toggling, lost when shot down until refitted, the player seeing what it sees, the INT row), flares (ahead or at a point, showing everyone, lighting, burning out), the Biosensor showing creatures only, decoys passing for a mecha to sweeps and wards and drawing NPCs' fire |
 | WalkCycleTest | each mecha walking to its own chassis |
 | WorldInfoTest | heat trails (marks by chassis, warmth and cooling, the pool and NPC query), car alarms (set off once by a push, blinking, ending, dying with the car, heard as a loud sound and an ALARM ping), kill records (killer, weapon, where, what it knew; built on death, shown beside the wreck's loot and closed with it) |
-| WreckTest | wreck loot, weapon drops, Take / Take all; shed parts listed UNSALVAGEABLE and crossed out under the loot, never in the inventory, gone from the list once taken |
+| WreckTest | wreck loot, weapon drops, Take / Take all; a wreck with more loot than its grid holds growing to take it all; shed parts listed UNSALVAGEABLE and crossed out under the loot, never in the inventory, gone from the list once taken |
 
 Not covered: real mouse input (drag-and-drop is tested through the same code
 a drop calls, not the mouse tracking), audio, and how things look.

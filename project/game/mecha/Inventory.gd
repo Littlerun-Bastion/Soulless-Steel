@@ -175,7 +175,21 @@ func add_stacks_bulk(stacks: Array) -> Array:
 		if not add_stack_to_first_available_slot(stack):
 			overflow.append(stack)
 	return overflow
-	
+
+
+# Places every stack: one that doesn't fit, turned or not, makes the grid
+# taller (and wider, for one wider than the grid) until it does. For a
+# container's own contents, which are never left out (LootContainer); not for
+# a cargo, whose size is a limit.
+func add_stacks_growing(stacks: Array) -> void:
+	for stack in stacks:
+		if stack == null or add_stack_anywhere(stack):
+			continue
+		var width: int = maxi(grid_width, stack.width_cells())
+		while not add_stack_to_first_available_slot(stack):
+			grow_to(width, grid_height + 1)
+
+
 # ---- Moving stacks between inventories (looting) ----
 
 # Every stack, once each (origin cells only).

@@ -105,14 +105,7 @@ func populate(entries: Array) -> void:
 
 
 # Wrecks (and anything else that builds its own loot) hand stacks in here.
+# Nothing is left out: the grid grows past grid_width x grid_height if it has
+# to.
 func populate_stacks(stacks: Array) -> void:
-	var overflow := inventory.add_stacks_bulk(stacks)
-	if not overflow.is_empty():
-		push_warning("LootContainer '%s': %d items didn't fit." % [container_id, overflow.size()])
-		#TODO: spawn as loose items on the ground when full
-		_handle_overflow(overflow)
-
-func _handle_overflow(overflow: Array) -> void:
-	# TODO: spawn LooseItem nodes at this position. for now, items are lost
-	for stack in overflow:
-		push_warning("  Discarded: %s x%d" % [str(stack.item), stack.quantity])
+	inventory.add_stacks_growing(stacks)

@@ -13,7 +13,8 @@ extends TestSuite
 # spot, not on to where the NPC was roaming. Overheating turns it into a disengage: smoke round itself, a decoy,
 # a mine on the way the foe will come, guns silent, over once cool. A
 # Professional holds fire on a poor shot where a Scavenger fires; hot guns
-# fire in bursts. An NPC with nothing to fight shoots an enemy ward it sees.
+# fire in bursts. One too hot to fire vents steam, exactly while it holds its
+# fire, and says so once. An NPC with nothing to fight shoots an enemy ward it sees.
 
 const ENEMY := preload("res://game/mecha/Enemy.tscn")
 const MECHA := preload("res://game/mecha/Mecha.tscn")
@@ -35,6 +36,7 @@ func run_tests() -> void:
 	await case("a lost target: search, with a sweep, a drone and the lights off", _test_search)
 	await case("a fight begun out of sight goes for the last-known spot, not the roam point", _test_engage_unseen)
 	await case("overheating: disengage with smoke, a decoy and a mine, over once cool", _test_disengage)
+	await case("too hot to fire: it vents steam and says so, until it has cooled", _test_venting)
 	await case("a Professional holds a poor shot; hot guns fire in bursts", _test_discipline)
 	await case("an NPC with nothing to fight shoots an enemy ward it sees", _test_devices)
 
@@ -334,6 +336,68 @@ func _test_disengage() -> void:
 	enemy.logic.evaluate_now(enemy)
 	check_eq(str(enemy.logic.get_current_state()), "engage", "cool again, it goes back to the fight")
 	check(enemy.knowledge.now() < behaviour._disengage_ok_at, "and won't break off again for a while")
+
+
+func _test_venting() -> void:
+	await _setup()
+	# The steam follows the limit each behaviour holds its fire by.
+	for kind in ["default", "aggressive", "cautious"]:
+		var design := _design()
+		design["combat_behaviour"] = kind
+		var npc := _enemy(Vector2(0, -3000), Personality.Type.PROFESSIONAL, design)
+		npc._show_venting()
+		check(npc._vents.is_empty(), "%s: no steam made before it is needed" % kind)
+		var limit: float = npc.fire_heat_limit()
+		for ratio in [limit - 0.01, limit, 1.5, limit - 0.01]:
+			for inside in [true, false]:
+				npc.internal_temp = npc.overheat_temp * ratio if inside else 0.0
+				npc.external_temp = 0.0 if inside else npc.overheat_temp * ratio
+				npc.knowledge.refresh_state()
+				npc._show_venting()
+				check_eq(npc.is_venting(), _engage_state(npc).is_hot, "%s at %.2f of overheating (%s): steam while it holds fire" \
+						% [kind, ratio, "inside" if inside else "outside"])
+		check(npc._vents.all(func(v): return v.is_visible_in_tree()), "%s: from vents that show" % kind)
+		npc.internal_temp = npc.overheat_temp
+		npc.set_scripted(true)
+		npc._show_venting()
+		check(not npc.is_venting(), "%s: scripted, it shows nothing" % kind)
+		_arena.mechas.erase(npc)
+		npc.queue_free()
+
+	# In a fight: hot, silent and steaming; cool, firing and not.
+	var enemy := _enemy(Vector2.ZERO)
+	var foe := _foe(Vector2(700, 0), enemy)
+	var eff: Dictionary = enemy.logic.behaviour._get_effective_distances(enemy)
+	check(700.0 < float(eff.max_shoot), "(the foe is in range)")
+	enemy.knowledge.see(foe, foe.global_position)
+	enemy.logic.behaviour._check_targets(enemy)
+	enemy.logic.force_intent(enemy, "engage")
+	enemy.logic.behaviour.stance = "attack"
+	enemy.current_target = foe
+	enemy.logic.behaviour.reaction_timer = 100.0
+	var shots := _count_shots(enemy)
+	for hot in [true, false]:
+		enemy.internal_temp = enemy.overheat_temp * (0.9 if hot else 0.1)
+		enemy.external_temp = 0.0
+		shots[0] = 0
+		for i in 20:
+			await get_tree().physics_frame
+			enemy.knowledge.see(foe, foe.global_position)
+			enemy.logic.behaviour._do_attack(0.1, enemy, eff, _engage_state(enemy))
+			enemy._show_venting()
+		if hot:
+			check(shots[0] == 0 and enemy.is_venting(), "hot, it steams and doesn't fire (%d shots)" % shots[0])
+		else:
+			check(shots[0] > 0 and not enemy.is_venting(), "cool, it fires and the steam is off (%d shots)" % shots[0])
+
+	# One line per heat-up, however often it goes over and under the limit.
+	var limit: float = enemy.fire_heat_limit()
+	var said := []
+	for ratio in [limit, limit - 0.02, limit, limit * 0.5, limit]:
+		enemy.internal_temp = enemy.overheat_temp * ratio
+		enemy._watch_barks(0.0)
+		said.append(enemy._bark_hot)
+	check_eq(said, [true, true, true, false, true], "its heat line is ready again only once it has cooled well under the limit")
 
 
 func _test_discipline() -> void:

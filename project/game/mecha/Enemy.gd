@@ -177,6 +177,8 @@ func _physics_process(dt):
 # on thinking frames, coasting on the others.
 func _physics_frame(dt):
 	super._physics_process(dt)
+	if wants_visuals():
+		_show_venting()
 
 	if is_stunned():
 		return
@@ -3524,6 +3526,55 @@ func heat_ratio() -> float:
 	return maxf(internal_temp, external_temp) / overheat_temp
 
 
+#-------- Venting
+
+# An NPC too hot to fire by its behaviour's limit (weapon_heat_threshold, the
+# same one its fights hold fire by) vents light steam from its core's vents
+# until it has cooled below it, so a player can tell why it has gone quiet.
+# The overheating status, with its heavy smoke and its damage, only comes on
+# much hotter (OVERHEAT_DAMAGE_TEMP). Looks only: no decision reads it.
+const HEAT_VENT := preload("res://game/mecha/HeatVent.tscn")
+
+# One per vent of the core, made the first time it vents.
+var _vents: Array[GPUParticles2D] = []
+
+
+## The heat_ratio() from which its behaviour holds fire.
+func fire_heat_limit() -> float:
+	var limit = logic.behaviour.get("weapon_heat_threshold") if logic and logic.behaviour else null
+	return float(limit) if limit != null else INF
+
+
+func is_too_hot_to_fire() -> bool:
+	return heat_ratio() >= fire_heat_limit()
+
+
+func is_venting() -> bool:
+	return not _vents.is_empty() and _vents[0].emitting
+
+
+# A scripted NPC fires when its scene says, so it shows nothing.
+func _show_venting() -> void:
+	var on: bool = not scripted and is_too_hot_to_fire()
+	if _vents.is_empty():
+		if not on:
+			return
+		_make_vents()
+	for vent in _vents:
+		if vent.emitting != on:
+			vent.emitting = on
+
+
+# On the overheating smoke's nodes, which set_core puts at the core's vents
+# (hidden where the core has none).
+func _make_vents() -> void:
+	for node in Particle.overheating:
+		if node.visible and not node.name.contains("Sparks"):
+			var vent: GPUParticles2D = HEAT_VENT.instantiate()
+			node.add_child(vent)
+			_vents.append(vent)
+
+
 func _cruise_sprint(goal: Vector2, foe) -> bool:
 	if foe or scripted or build.thruster == null:
 		_cruising = false
@@ -3681,7 +3732,9 @@ func _on_nearby_projectile_area_entered(area):
 #   searching     the target is still out of sight SEARCH_BARK_DELAY s later
 #   taking_fire   the first hit of a fight
 #   reloading     a weapon starts reloading during a fight
-#   overheating   the overheating status comes on
+#   overheating   it gets too hot to fire (is_too_hot_to_fire), or the
+#                 overheating status comes on; again only once it has
+#                 cooled to HOT_BARK_COOLED of its limit
 #   retreating    it takes the defend stance or flees
 #   target_down   its target dies
 #   looting       it reaches a container, and may broadcast a loot shout
@@ -3929,6 +3982,9 @@ const LOOT_SHOUT_GREED := 0.3
 const HELP_CALL_HEALTH := 0.5
 const COMBAT_STATES := ["engage", "search", "disengage", "flee"]
 const CALM_STATES := ["roam", "investigate", "ambush", "loot", "extract", "follow", "help", "vulture", "scout"]
+## An NPC at its heat limit goes over and under it as it fires: one line
+## until it has cooled to this share of the limit. Placeholder.
+const HOT_BARK_COOLED := 0.8
 
 var _bark_ready_ms := 0
 var _bark_state := ""
@@ -3939,7 +3995,7 @@ var _bark_unseen_time := 0.0
 var _bark_searched := false
 var _bark_hit := false
 var _bark_reload := false
-var _bark_overheating := false
+var _bark_hot := false
 var _bark_looted := 0
 var _in_fight := false
 var _fight_hit := false
@@ -4063,10 +4119,12 @@ func _watch_barks(dt: float) -> void:
 				bark("searching", target)
 		_bark_target_seen = seen
 
-	var hot: bool = has_status("overheating")
-	if hot and not _bark_overheating:
-		bark("overheating")
-	_bark_overheating = hot
+	if is_too_hot_to_fire() or has_status("overheating"):
+		if not _bark_hot:
+			bark("overheating")
+		_bark_hot = true
+	elif heat_ratio() < fire_heat_limit() * HOT_BARK_COOLED:
+		_bark_hot = false
 
 	if _bark_reload:
 		_bark_reload = false

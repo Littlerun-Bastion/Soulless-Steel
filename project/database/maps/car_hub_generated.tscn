@@ -896,6 +896,7 @@ obstacles = ExtResource("obstacles")
 script = ExtResource("field")
 footprints = ExtResource("footprints")
 districts = ExtResource("districts")
+solid = true
 roof_material = SubResource("Mat_roofs")
 wall_material = SubResource("Mat_walls")
 

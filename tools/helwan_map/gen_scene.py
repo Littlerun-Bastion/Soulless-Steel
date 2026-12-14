@@ -15,7 +15,7 @@ helwan_master.tscn     The map the game loads (Map.gd). It instances the
                        hand work in it is never overwritten.
 """
 
-from frame import BORDER_M, MAP_PX as _MAP_PX, MOCK_N, NAME, PX_PER_M
+from frame import BORDER_M, CONFIG, MAP_PX as _MAP_PX, MOCK_N, NAME, PX_PER_M
 
 MAP_PX = int(round(_MAP_PX))
 HALF = MAP_PX // 2
@@ -316,7 +316,7 @@ obstacles = ExtResource("obstacles")
 script = ExtResource("field")
 footprints = ExtResource("footprints")
 districts = ExtResource("districts")
-roof_material = SubResource("Mat_roofs")
+{SOLID_BUILDINGS}roof_material = SubResource("Mat_roofs")
 wall_material = SubResource("Mat_walls")
 
 ; Salvage sources (buses, roof AC boxes, solar panels, pumps ...): searched
@@ -424,7 +424,8 @@ def write_generated(path, meshes, catalogue, overheads=()):
                .replace("{CLUTTER_KINDS}", quoted(CLUTTER_KINDS)).replace("{FOLIAGE_KINDS}", quoted(FOLIAGE_KINDS))
                .replace("{CLUTTER_PROPS}", clutter_props).replace("{HUT_PROPS}", hut_props)
                .replace("{VEHICLE_PHYSICS}", vehicle_physics(catalogue))
-               .replace("{LANDMARKS_PATH}", f"{MESH_DIR}/landmarks.res"))
+               .replace("{LANDMARKS_PATH}", f"{MESH_DIR}/landmarks.res")
+               .replace("{SOLID_BUILDINGS}", "solid = true\n" if CONFIG.get("solid_buildings") else ""))
     for i, pts in enumerate(overheads):
         flat = ", ".join(f"{x:.0f}, {y:.0f}" for x, y in pts)
         out.append(

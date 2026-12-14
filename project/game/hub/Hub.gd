@@ -5,7 +5,8 @@ extends "res://game/expedition/Expedition.gd"
 ## game's main menu. The game boots into it (Intro), and every other mode
 ## returns to it (Home.go). The pilot walks its map in the mecha it would
 ## deploy in; nothing is at stake here, the weapons are safe, and nobody
-## else is on the map yet.
+## else is on the map yet. People live here: the buildings are whole and
+## closed (BuildingField.solid on the map), and the pilot stays outside.
 ##
 ## What the main menu did is done from Mech OS, whose home tiles are on the
 ## sidebar here (MechOS.set_home_apps), and at the map's facilities

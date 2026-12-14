@@ -1877,6 +1877,7 @@ so the fits were found by hand.
 | `district` | Makes the whole map one district | industrial |
 | `ruins` | `false` keeps every building intact | false |
 | `salvage` | `false` writes no salvage sources | false |
+| `solid_buildings` | `true` keeps mechas out of the buildings (`BuildingField.solid`): the walls stop them and the roofs don't fade | true |
 
 The hub uses Helwan's `grey_map` and `texture_map`, so that its sand has
 the tones of Helwan's desert. Its `zones` settings turn the housing and

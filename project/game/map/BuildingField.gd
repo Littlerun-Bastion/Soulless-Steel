@@ -40,6 +40,14 @@ extends Node2D
 # roof fade, no occluder, no route cost, and NPC steering doesn't see it. It
 # keeps its id (the meshes are tagged by id) but is in no lookup cell.
 #
+# Solid buildings (`solid`, for a map people live on, the hub): nobody goes
+# in. The outlines are also on MapSenses.BARRIER_LAYER, so mechas and Entities
+# stop at the walls, standing beside one neither slows a mecha nor fades a
+# roof, and the route grid and NPC steering read the outlines as solids, grown
+# by ROUTE_OBSTACLE_CLEARANCE. Shots and sight meet the walls as elsewhere.
+# The hole over the player (see Heights) stops at the walls beside it
+# (reveal_walls), so it never shows the inside.
+#
 # Heights: where the footprints carry a height per building
 # (BuildingFootprints.height), the buildings stand up. The roof material
 # (BuildingRoof.gdshader) draws each roof at its building's height, and the
@@ -122,6 +130,8 @@ const OCCLUDER_INTERVAL := 0.25
 ## edge doesn't flicker in and out.
 const OCCLUDER_SLACK := 1000.0
 const FAR := Vector2(1e9, 1e9)
+## The size of the shaders' reveal_walls array.
+const MAX_REVEAL_WALLS := 4
 ## Runs after the camera has moved for the frame, as TallsLean does.
 const HEIGHT_PROCESS_PRIORITY := 1000
 ## Roof and wall chunks' cull rects are grown by this (px), for a camera
@@ -131,6 +141,8 @@ const CHUNK_CULL_MARGIN := 1500.0
 @export var footprints: BuildingFootprints
 ## The district of every part of the map (generated maps only).
 @export var districts: MapDistricts
+## Mechas and Entities can't go into the buildings (see Solid buildings).
+@export var solid := false
 @export var roof_material: ShaderMaterial
 ## The material of the map's walls layer (generated maps with heights).
 @export var wall_material: ShaderMaterial
@@ -349,7 +361,39 @@ func _process(delta: float) -> void:
 		mat.set_shader_parameter("lean", has_camera)
 		mat.set_shader_parameter("camera_centre", centre)
 		mat.set_shader_parameter("reveal_centre", player.global_position if player != null else FAR)
+	if solid:
+		var walls := reveal_walls(player.global_position) if player != null else PackedVector3Array()
+		var count := walls.size()
+		walls.resize(MAX_REVEAL_WALLS)
+		for mat in _height_mats:
+			mat.set_shader_parameter("reveal_walls", walls)
+			mat.set_shader_parameter("reveal_wall_count", count)
 	_reveal.update(viewport, player, _height_mats, delta)
+
+
+# The walls the hole over a player at `global_pos` stops at, one for each of
+# the nearest buildings the hole reaches: x, y the direction from the
+# building's nearest point to the player, z how far along it that point is.
+func reveal_walls(global_pos: Vector2) -> PackedVector3Array:
+	var found := []
+	for i in buildings_within(global_pos, player_hole_radius):
+		var poly := global_polygon(i)
+		if Geometry2D.is_point_in_polygon(global_pos, poly):
+			continue
+		var nearest := Vector2.INF
+		for k in poly.size():
+			var p := Geometry2D.get_closest_point_to_segment(global_pos, poly[k], poly[(k + 1) % poly.size()])
+			if global_pos.distance_squared_to(p) < global_pos.distance_squared_to(nearest):
+				nearest = p
+		var dist := global_pos.distance_to(nearest)
+		if dist > 0.0 and dist < player_hole_radius:
+			found.append([dist, nearest])
+	found.sort_custom(func(a, b): return a[0] < b[0])
+	var out := PackedVector3Array()
+	for entry in found.slice(0, MAX_REVEAL_WALLS):
+		var away: Vector2 = entry[1].direction_to(global_pos)
+		out.append(Vector3(away.x, away.y, away.dot(entry[1])))
+	return out
 
 
 func _exit_tree() -> void:
@@ -452,7 +496,7 @@ func _build_walls() -> void:
 		var body := PhysicsServer2D.body_create()
 		PhysicsServer2D.body_set_mode(body, PhysicsServer2D.BODY_MODE_STATIC)
 		PhysicsServer2D.body_add_shape(body, shape)
-		PhysicsServer2D.body_set_collision_layer(body, MapSenses.WALL_MASK)
+		PhysicsServer2D.body_set_collision_layer(body, MapSenses.WALL_MASK | (MapSenses.BARRIER_MASK if solid else 0))
 		PhysicsServer2D.body_set_collision_mask(body, 0)
 		PhysicsServer2D.body_set_state(body, PhysicsServer2D.BODY_STATE_TRANSFORM, xform)
 		PhysicsServer2D.body_attach_object_instance_id(body, get_instance_id())
@@ -478,6 +522,8 @@ func _physics_step(delta: float) -> void:
 			continue
 		if mech.has_method("is_player") and mech.is_player():
 			player = mech
+		if solid:
+			continue
 		var id: int = mech.get_instance_id()
 		seen[id] = true
 		var pos := to_local(mech.global_position)
@@ -1160,6 +1206,8 @@ func _start_route_build() -> void:
 				bounds = bounds.expand(at)
 	var solids := _static_outlines()
 	solids.append_array(_obstacle_outlines())
+	if solid:
+		solids.append_array(_building_outlines())
 	if not area.has_area():
 		for poly in solids:
 			for v in poly:
@@ -1247,6 +1295,19 @@ func _obstacle_outlines() -> Array[PackedVector2Array]:
 	var inv := global_transform.affine_inverse()
 	for poly in field.outlines():
 		var grown := Geometry2D.offset_polygon(inv * poly, ROUTE_OBSTACLE_CLEARANCE)
+		if not grown.is_empty():
+			out.append(grown[0])
+	return out
+
+
+# The standing buildings' outlines in this node's space, grown by
+# ROUTE_OBSTACLE_CLEARANCE: the solids of a map whose buildings are `solid`.
+func _building_outlines() -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	for i in _polys.size():
+		if not is_standing(i):
+			continue
+		var grown := Geometry2D.offset_polygon(_polys[i], ROUTE_OBSTACLE_CLEARANCE)
 		if not grown.is_empty():
 			out.append(grown[0])
 	return out

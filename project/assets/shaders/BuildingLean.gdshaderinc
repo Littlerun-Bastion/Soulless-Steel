@@ -13,8 +13,15 @@
 // player) or within ghost_radius of a ghost (world px and a weight: the
 // body's own visibility), it fades to reveal_alpha, so a leaning wall or
 // roof never hides a body the player sees.
+//
+// reveal_walls are lines the player's hole stops at (where nobody can go into
+// the buildings, BuildingField.solid): each is the wall of a building beside
+// the player, as the direction from it to the player and its distance from
+// the origin along that. Past the wall nothing covers the player, and a hole
+// there would show the inside.
 
 const int MAX_GHOSTS = 16;
+const int MAX_REVEAL_WALLS = 4;
 
 #include "res://assets/shaders/ViewLean.gdshaderinc"
 
@@ -23,6 +30,8 @@ uniform vec2 reveal_centre = vec2(1e9, 1e9);
 uniform float reveal_radius = 200.0;
 uniform float reveal_alpha : hint_range(0.0, 1.0) = 0.0;
 uniform float reveal_edge : hint_range(0.0, 1.0) = 0.6;
+uniform vec3 reveal_walls[4];
+uniform int reveal_wall_count = 0;
 uniform vec3 ghosts[16];
 uniform int ghost_count = 0;
 uniform float ghost_radius = 170.0;
@@ -40,6 +49,14 @@ vec4 building_info(float id) {
 // every revealed body, reveal_alpha over one.
 float reveal_keep(vec2 drawn) {
 	float keep = mix(reveal_alpha, 1.0, smoothstep(reveal_radius * reveal_edge, reveal_radius, distance(drawn, reveal_centre)));
+	for (int i = 0; i < MAX_REVEAL_WALLS; i++) {
+		if (i >= reveal_wall_count) {
+			break;
+		}
+		if (dot(drawn, reveal_walls[i].xy) < reveal_walls[i].z) {
+			keep = 1.0;
+		}
+	}
 	for (int i = 0; i < MAX_GHOSTS; i++) {
 		if (i >= ghost_count) {
 			break;

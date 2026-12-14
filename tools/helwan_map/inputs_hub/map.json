@@ -851,5 +851,6 @@
       0.104145
     ]
   ],
-  "salvage": false
+  "salvage": false,
+  "solid_buildings": true
 }

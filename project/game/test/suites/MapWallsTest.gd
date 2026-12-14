@@ -7,7 +7,9 @@ extends TestSuite
 # wall maths and a real bullet; an impact-fused grenade goes off at the
 # first wall whatever its AP; an Entity can't spot a mecha through a wall
 # but can in the same building; and a tree over a mecha hides it from
-# further away.
+# further away. Where a map's buildings are solid, a mecha and an Entity stop
+# at the walls, and neither the slow, the roofs nor the player's hole open the
+# building.
 
 const MECHA := preload("res://game/mecha/Mecha.tscn")
 const STALKER := preload("res://game/entities/Stalker.tscn")
@@ -36,6 +38,8 @@ func run_tests() -> void:
 	await case("an Entity can't see a mecha through a wall", _test_entity_sight)
 	await case("a tree over a mecha hides it from further away", _test_tree)
 	await case("walls far apart are merged per cell and still each count", _test_wall_cells)
+	await case("a mecha walks into a building, unless the map's buildings are solid", _test_solid)
+	await case("the player's hole stops at the walls of solid buildings", _test_reveal_walls)
 
 
 func before_each() -> void:
@@ -44,14 +48,80 @@ func before_each() -> void:
 		await wait_frames(2)
 	_arena = StubArena.new()
 	add_child(_arena)
-	var footprints := BuildingFootprints.new()
-	footprints.points = PackedVector2Array(A + B)
-	footprints.starts = PackedInt32Array([0, 4, 8])
 	var field := BuildingField.new()
-	field.footprints = footprints
+	field.footprints = _footprints()
 	_arena.add_child(field)
 	await get_tree().physics_frame
 	await get_tree().physics_frame
+
+
+# Walks a body from the left of A towards its middle for a while.
+func _walk_into_a(body: CharacterBody2D) -> void:
+	for _i in 90:
+		if body.global_position.x >= 200.0:
+			return
+		body.velocity = Vector2(600, 0)
+		body.move_and_slide()
+		await get_tree().physics_frame
+
+
+func _test_solid() -> void:
+	var field := BuildingField.find(_arena)
+	var mecha := _mecha(Vector2(-400, 200))
+	await _walk_into_a(mecha)
+	await wait_frames(3)
+	check_eq(field.building_at(mecha.global_position), 0, "a mecha walks into an ordinary building")
+	check(mecha.is_inside_building and mecha.is_entering_building, "and is told so")
+	mecha.queue_free()
+
+	field.queue_free()
+	await wait_frames(2)
+	var solid := BuildingField.new()
+	solid.footprints = _footprints()
+	solid.solid = true
+	_arena.add_child(solid)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var stopped := _mecha(Vector2(-400, 200))
+	await _walk_into_a(stopped)
+	await wait_frames(3)
+	check(stopped.global_position.x > -300.0, "it walks up to a solid one (x %.0f)" % stopped.global_position.x)
+	check(stopped.global_position.x < 0.0, "and stops at the wall")
+	check(not stopped.is_inside_building and not stopped.is_entering_building, "not slowed, and not inside")
+	check(solid._fade.is_empty(), "no roof fades")
+	check(MapSenses.walls_between(_world(), Vector2(-200, 200), Vector2(200, 200)), "the wall still blocks sight")
+	check_eq(MapSenses.wall_hits(_world(), Vector2(-200, 200), Vector2(1600, 200)).size(), 4, "and counts once for a shot")
+
+	var stalker = STALKER.instantiate()
+	stalker.position = Vector2(-400, 300)
+	_arena.add_child(stalker)
+	await get_tree().physics_frame
+	await _walk_into_a(stalker)
+	check(solid.building_at(stalker.global_position) < 0, "an Entity stops at it too")
+	stalker.queue_free()
+
+	var ready := await wait_until(func(): return solid.routes_ready(), 10.0)
+	if check(ready, "the route grid is built"):
+		check(is_inf(solid.route_cost_at(Vector2(200, 200))), "no route goes through the building")
+		check(solid.is_in_solid(Vector2(200, 200)), "and NPC steering reads it as solid")
+
+
+func _test_reveal_walls() -> void:
+	var field := BuildingField.find(_arena)
+	var walls := field.reveal_walls(Vector2(-100, 200))
+	if check_eq(walls.size(), 1, "one wall beside the player"):
+		var wall := Vector2(walls[0].x, walls[0].y)
+		check(wall.is_equal_approx(Vector2.LEFT), "facing the player")
+		check(wall.dot(Vector2(-50, 350)) > walls[0].z, "the street before it is on the player's side")
+		check(wall.dot(Vector2(50, 200)) < walls[0].z, "the building past it")
+	check(field.reveal_walls(Vector2(-100 - field.player_hole_radius, 200)).is_empty(), "none where the hole reaches no building")
+
+
+func _footprints() -> BuildingFootprints:
+	var footprints := BuildingFootprints.new()
+	footprints.points = PackedVector2Array(A + B)
+	footprints.starts = PackedInt32Array([0, 4, 8])
+	return footprints
 
 
 func _world() -> World2D:

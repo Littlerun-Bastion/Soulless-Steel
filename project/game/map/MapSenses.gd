@@ -6,7 +6,9 @@ extends RefCounted
 #
 # Walls: BuildingField gives every generated building its outline as a
 # collision shape on WALL_LAYER. Nothing moves against that layer (mechas
-# walk through walls), but rays see it: each outline crossed is one wall.
+# walk through walls, except on a map whose buildings are solid, where the
+# outlines are on BARRIER_LAYER too), but rays see it: each outline crossed is
+# one wall.
 #   - A shot loses 1 AP per wall it crosses and stops at the wall where its
 #     AP reaches 0 (trace_shot).
 #   - Walls block sight (walls_between, and SIGHT_MASK rays). Two points in

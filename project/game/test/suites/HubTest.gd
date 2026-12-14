@@ -5,6 +5,8 @@ extends TestSuite
 #     safe, nothing on the map is salvage, and leaving puts Mech OS back
 #   - each home function has a facility on the map; Interact at one opens
 #     what its Mech OS tile opens
+#   - its buildings can't be entered, and a wide mecha still gets from the
+#     start to every facility, the exit and every arrival place
 #   - the Hangar refits the mecha on the map: it walks itself to the
 #     Hangar's box, the camera holds on it, parts swap on the live mecha and
 #     reach the saved design, and a mecha missing a part can't leave
@@ -34,6 +36,7 @@ func _init() -> void:
 func run_tests() -> void:
 	await case("the hub is home", _test_home)
 	await case("every home function has a facility that opens it", _test_facilities)
+	await case("the buildings are closed, and every door can be reached", _test_closed_buildings)
 	await case("the Hangar docks the mecha and refits it where it stands", _test_refit)
 	await case("EQP away from the Hangar refits on the spot", _test_refit_anywhere)
 	await case("the wheel scrolls windows without touching the throttle", _test_wheel_throttle)
@@ -132,6 +135,58 @@ func _test_facilities() -> void:
 
 	await _move_player(hub.get_facility("stash").global_position + Vector2(4000, 0))
 	check(hub.player.get_closest_interactable() == null, "nothing is in reach away from the doors")
+
+
+func _test_closed_buildings() -> void:
+	var hub := await _open_hub()
+	var player = hub.player
+	var buildings := BuildingField.find(hub)
+	check(buildings.solid, "the hub's buildings are solid")
+	var door: Vector2 = hub.get_facility("materials").global_position
+	await _move_player(door)
+	var nearest := -1
+	for i in buildings.buildings_within(door, 1000.0):
+		if nearest < 0 or buildings.distance_to_building(i, door) < buildings.distance_to_building(nearest, door):
+			nearest = i
+	for _i in 120:
+		player.velocity = player.global_position.direction_to(buildings.polygon_centre(nearest)) * 600.0
+		player.move_and_slide()
+		await get_tree().physics_frame
+	check(buildings.distance_to_building(nearest, player.global_position) < buildings.distance_to_building(nearest, door),
+			"the mecha walks up to the Materials Yard")
+	check(buildings.building_at(player.global_position) < 0, "and its wall stops it")
+	check(not player.is_inside_building, "outside")
+
+	# A circle wider than the starting mecha, over everything that stays put.
+	const RADIUS := 140.0
+	const STEP := 100.0
+	var start: Vector2 = hub.get_node("Map/StartPositions/Pos1").global_position
+	var query := PhysicsShapeQueryParameters2D.new()
+	var circle := CircleShape2D.new()
+	circle.radius = RADIUS
+	query.shape = circle
+	query.collision_mask = MapSenses.BARRIER_MASK
+	var space := hub.get_world_2d().direct_space_state
+	var play := MapBounds.find(hub).global_play_rect()
+	var left: Array = hub.get_facilities() + hub.get_exits() + hub.get_node("Map/StartPositions").get_children()
+	var seen := {Vector2i.ZERO: true}
+	var todo: Array[Vector2i] = [Vector2i.ZERO]
+	var k := 0
+	while k < todo.size() and not left.is_empty():
+		var cell := todo[k]
+		k += 1
+		var here := start + Vector2(cell) * STEP
+		left = left.filter(func(spot): return spot.global_position.distance_to(here) > STEP)
+		for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var next := cell + side
+			var at := start + Vector2(next) * STEP
+			if seen.has(next) or not play.has_point(at):
+				continue
+			seen[next] = true
+			query.transform = Transform2D(0.0, at)
+			if space.intersect_shape(query, 1).is_empty():
+				todo.append(next)
+	check(left.is_empty(), "every facility, the exit and the arrival places can be reached (not: %s)" % [left.map(func(spot): return spot.name)])
 
 
 func _slot(equipment, part_type: String, side: int) -> PartSlot:

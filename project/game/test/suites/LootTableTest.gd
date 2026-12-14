@@ -89,12 +89,18 @@ func _salvage_items() -> Array:
 func _test_catalogue() -> void:
 	var items := _salvage_items()
 	check_eq(items.size(), CATALOGUE_SIZE, "one item per catalogue row")
+	var icons := {}
 	for item in items:
 		if not check(item is item_data, "%s is an item" % str(item)):
 			continue
 		var id: String = item.id
 		check(item.resource_path.get_file() == id + ".tres", "%s id matches its file" % id)
 		check(item.display_name != "" and item.description != "" and item.icon != null, "%s is named, described and has an icon" % id)
+		if item.icon != null:
+			# ItemUI draws icons unscaled: 69 px a cell, less the 1 px line.
+			check_eq(item.icon.get_size(), Vector2(69 * item.width() - 1, 69 * item.height() - 1), "%s has an icon the size of its slot" % id)
+			check(not icons.has(item.icon), "%s has an icon of its own" % id)
+			icons[item.icon] = true
 		check("salvage" in item.tags, "%s is tagged salvage" % id)
 		check(item.tech_tier in LootTable.ROLLED_TIERS, "%s has a tech tier, so loot tables roll it" % id)
 		check(item.weight > 0.0 and item.width() >= 1 and item.height() >= 1 and item.max_stack >= 1,

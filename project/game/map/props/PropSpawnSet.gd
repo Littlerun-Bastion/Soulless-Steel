@@ -1,3 +1,4 @@
+@tool
 class_name PropSpawnSet
 extends Resource
 
@@ -6,6 +7,9 @@ extends Resource
 # sprite variant (index into the kind's sprite list; -1 lets the game pick).
 # Everything that reads a set goes by the kind's name, so the generator may
 # add kinds (props.KINDS) freely, up to MAX_KINDS (one byte per point).
+#
+# A @tool script because PropSpawner is one: the editor only gives it a
+# placeholder, without functions, for a resource whose script is not.
 
 const MAX_KINDS := 256
 

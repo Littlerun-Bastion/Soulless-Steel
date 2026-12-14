@@ -353,8 +353,10 @@ func _scatter(z: PropZone) -> void:
 		y += cell
 
 
+# In the editor BuildingField does not run (it is not a @tool script), so a
+# zone shows its points inside buildings too; the game leaves those out.
 func _in_building(p: Vector2) -> bool:
-	if building_field == null or not building_field.is_inside_tree():
+	if Engine.is_editor_hint() or building_field == null or not building_field.is_inside_tree():
 		return false
 	return not building_field.buildings_near(building_field.to_local(to_global(p)), 20.0).is_empty()
 
@@ -372,24 +374,42 @@ func _children_signature() -> int:
 func _draw() -> void:
 	if not show_markers or (not Engine.is_editor_hint() and not show_markers_in_game):
 		return
+	# Generated spawns share one draw call of hairlines: a big map has over
+	# 100,000, and a call or two for each took 230 ms a frame.
+	var lines := PackedVector2Array()
+	var colors := PackedColorArray()
 	for i in _s_pos.size():
-		var kind := spawn_kind(i)
-		var source: int = _s_source[i]
-		var col: Color = MARKER_COLOR.get(kind, Color.WHITE)
-		var width := 6.0 if source == MANUAL else 3.0
-		if source != GENERATED:
-			col = col.lightened(0.4)
-		var half: Vector2 = _s_size[i] / 2.0
-		if kind in ["tree", "bush"]:
-			draw_arc(_s_pos[i], half.x, 0.0, TAU, 16 if kind == "tree" else 8, col, width)
+		var col: Color = MARKER_COLOR.get(spawn_kind(i), Color.WHITE)
+		var marker := _marker_lines(i)
+		if _s_source[i] == GENERATED:
+			lines.append_array(marker)
+			for k in range(0, marker.size(), 2):
+				colors.append(col)
 		else:
-			var xf := Transform2D(_s_rot[i], _s_pos[i])
-			var corners := PackedVector2Array([
-				xf * Vector2(-half.x, -half.y), xf * Vector2(half.x, -half.y),
-				xf * Vector2(half.x, half.y), xf * Vector2(-half.x, half.y), xf * Vector2(-half.x, -half.y)])
-			draw_polyline(corners, col, width)
-			if kind != "debris":
-				draw_line(xf * Vector2(half.x * 0.5, -half.y), xf * Vector2(half.x * 0.5, half.y), col, width)
+			draw_multiline(marker, col.lightened(0.4), 6.0 if _s_source[i] == MANUAL else 3.0)
+	if not lines.is_empty():
+		draw_multiline_colors(lines, colors)
+
+
+# Spawn i's marker as pairs of line ends: a ring for plants, else its box,
+# with a line across the front (not for debris).
+func _marker_lines(i: int) -> PackedVector2Array:
+	var kind := spawn_kind(i)
+	var pos := _s_pos[i]
+	var half := _s_size[i] / 2.0
+	var out := PackedVector2Array()
+	if kind in ["tree", "bush"]:
+		for k in 8:
+			out.append(pos + Vector2.from_angle(k * TAU / 8.0) * half.x)
+			out.append(pos + Vector2.from_angle((k + 1) * TAU / 8.0) * half.x)
+		return out
+	var x := Vector2.from_angle(_s_rot[i])
+	var y := x.orthogonal() * half.y
+	x *= half.x
+	out.append_array([pos - x - y, pos + x - y, pos + x - y, pos + x + y, pos + x + y, pos - x + y, pos - x + y, pos - x - y])
+	if kind != "debris":
+		out.append_array([pos + x * 0.5 - y, pos + x * 0.5 + y])
+	return out
 
 
 func _cell_of(pos: Vector2) -> Vector2i:

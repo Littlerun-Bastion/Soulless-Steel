@@ -9,7 +9,7 @@ extends TestSuite
 # the field's per-kind values and is a hard obstacle for steering; a new
 # small kind on a sprite layer is drawn; a new salvage kind is found, named
 # on the HUD from its name, and comes up empty (with a warning) until it has
-# a loot table.
+# a loot table. The map editor can read a spawn set, and marks every spawn.
 
 const CONTAINER := preload("res://assets/images/map/props/vehicle_container_40ft.png")
 const HATCHBACK := preload("res://assets/images/map/props/vehicle_hatchback.png")
@@ -27,6 +27,7 @@ func run_tests() -> void:
 	await case("a new heavy vehicle kind gets bodies from its own values", _test_new_vehicle_kind)
 	await case("a new small kind on a sprite layer is drawn", _test_new_layer_kind)
 	await case("a new salvage kind is found and named by its name", _test_new_salvage_kind)
+	await case("the editor can read a spawn set and marks every spawn", _test_editor_markers)
 
 
 func before_each() -> void:
@@ -176,3 +177,33 @@ func _test_new_salvage_kind() -> void:
 			"with no loot table yet it comes up empty (make_source_loot.py adds one)")
 	field._ensure_rolled(1)
 	check(field._loot.get("bus") != null, "an old kind keeps its table")
+
+
+# PropSpawner runs in the editor, where a resource whose script doesn't is a
+# placeholder without functions: every map's props were missing there.
+func _test_editor_markers() -> void:
+	check((PropSpawner as GDScript).is_tool() and (PropSpawnSet as GDScript).is_tool(), "the spawner and its set both run in the editor")
+	var spawner := PropSpawner.new()
+	spawner.spawn_set = PropSpawnSet.from_json({"kinds": ["vehicle", "bush", "debris"], "items": [
+		[0, 100.0, 50.0, PI / 2.0, 80.0, 40.0, 0],
+		[1, -300.0, 0.0, 0.0, 60.0, 60.0, 0],
+		[2, 0.0, 900.0, 0.0, 24.0, 24.0, 0],
+	]})
+	var point := PropSpawnPoint.new()
+	point.kind = "truck"
+	point.position = Vector2(500, 500)
+	spawner.add_child(point)
+	spawner.show_markers_in_game = true
+	_arena.add_child(spawner)
+	await wait_frames(3)  # drawn, with no errors
+	check_eq(spawner.spawn_count(), 4, "generated and hand-placed spawns are listed")
+	for i in spawner.spawn_count():
+		var kind := spawner.spawn_kind(i)
+		var lines := spawner._marker_lines(i)
+		check_eq(lines.size(), {"vehicle": 10, "truck": 10, "bush": 16, "debris": 8}[kind], "%s: its marker is whole lines" % kind)
+		var box := Rect2(lines[0], Vector2.ZERO)
+		for p in lines:
+			box = box.expand(p)
+		check(box.get_center().is_equal_approx(spawner.spawn_position(i)), "%s: the marker is centred on the spawn" % kind)
+		if kind == "vehicle":
+			check(box.size.is_equal_approx(Vector2(40, 80)), "and turned and sized like it (%s)" % box.size)

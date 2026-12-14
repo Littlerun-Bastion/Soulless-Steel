@@ -152,10 +152,10 @@ func _note_hit(part_name: String) -> String:
 		body = source
 	if is_instance_valid(body) and body == mecha:
 		return ""
-	var name := attacker_name(source)
+	var attacker := attacker_name(source)
 	var key := _attacker_key(source)
 	var hit := {
-		"time": now, "key": key, "name": name,
+		"time": now, "key": key, "name": attacker,
 		"weapon": weapon_name(mecha.last_damage_weapon), "part": part_name,
 		"facing": _facing(source, body),
 		"lit": mecha.illuminator_on == true, "shielding": mecha.is_shielding == true,
@@ -167,7 +167,7 @@ func _note_hit(part_name: String) -> String:
 	_last_hit_by[key] = now
 	if now - last < NEW_ATTACKER_GAP:
 		return key
-	var text := "Hit by " + name
+	var text := "Hit by " + attacker
 	if hit.weapon != "":
 		text += " (%s)" % hit.weapon
 	if part_name != "":

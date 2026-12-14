@@ -49,8 +49,8 @@ static func from_json(data) -> PropSpawnSet:
 	out.rotation.resize(n)
 	out.size.resize(n)
 	out.variant.resize(n)
-	var placed := PackedByteArray()
-	placed.resize(n)
+	var set_pieces := PackedByteArray()
+	set_pieces.resize(n)
 	var any_placed := false
 	for i in n:
 		var it: Array = items[i]
@@ -64,9 +64,9 @@ static func from_json(data) -> PropSpawnSet:
 		out.size[i] = Vector2(it[4], it[5])
 		out.variant[i] = int(it[6]) if it.size() > 6 else -1
 		if it.size() > 7 and int(it[7]) == 1:
-			placed[i] = 1
+			set_pieces[i] = 1
 			any_placed = true
 	if any_placed:
-		out.placed = placed
+		out.placed = set_pieces
 	out.kinds = names
 	return out

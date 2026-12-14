@@ -2208,8 +2208,8 @@ static func _entity_reach(entity, line: float) -> float:
 	var sight = entity.get("sight_range")
 	if sight == null:
 		return line
-	var scale = entity.get("heat_sense_scale")
-	var k: float = maxf(scale.x, scale.y) if scale is Vector2 else 1.0
+	var sense_scale = entity.get("heat_sense_scale")
+	var k: float = maxf(sense_scale.x, sense_scale.y) if sense_scale is Vector2 else 1.0
 	return minf(line, float(sight) * k + DISTANT_SLACK)
 
 

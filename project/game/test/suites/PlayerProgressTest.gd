@@ -485,16 +485,16 @@ func _test_currency() -> void:
 # salvage (currency into credits); parts stay. Off, or below Mk II, nothing.
 func _test_auto_salvage() -> void:
 	var fill := func() -> Inventory:
-		var cargo := Inventory.new()
-		cargo.initialize_grid(6, 6)
-		cargo.add_stack_anywhere(item_stack.from_generic(SCRAP, 3))
-		cargo.add_stack_anywhere(item_stack.from_generic(CARTRIDGE, 30))
+		var filled := Inventory.new()
+		filled.initialize_grid(6, 6)
+		filled.add_stack_anywhere(item_stack.from_generic(SCRAP, 3))
+		filled.add_stack_anywhere(item_stack.from_generic(CARTRIDGE, 30))
 		var part := LootEntry.new()
 		part.part_type = "arm_weapon"
 		part.part_id = "MA-L127"
-		cargo.add_stack_anywhere(part.make_stack())
-		PlayerProgress.set_mech_inventory(cargo)
-		return cargo
+		filled.add_stack_anywhere(part.make_stack())
+		PlayerProgress.set_mech_inventory(filled)
+		return filled
 	var run := func() -> void:
 		PlayerProgress.begin_expedition()
 		PlayerProgress.extract_expedition()

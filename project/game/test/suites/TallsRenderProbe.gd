@@ -45,7 +45,6 @@ class FakeNpc extends Node2D:
 
 var _root: Node2D = null
 var _talls: TallsLean = null
-var _footprints: Array = []
 
 
 func _init() -> void:
@@ -71,10 +70,10 @@ func asked_for() -> bool:
 	return false
 
 
-func _arg(name: String) -> String:
+func _arg(key: String) -> String:
 	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--%s=" % name):
-			return arg.substr(name.length() + 3)
+		if arg.begins_with("--%s=" % key):
+			return arg.substr(key.length() + 3)
 	return ""
 
 
@@ -186,14 +185,14 @@ func _under_highest_top(camera: Vector2) -> Vector2:
 	return ground + TallsLean.lean_offset(ground, camera, top)
 
 
-func _shot(cam: Camera2D, out: String, name: String, centre: Vector2, zoom: float, frames := 6) -> void:
+func _shot(cam: Camera2D, out: String, label: String, centre: Vector2, zoom: float, frames := 6) -> void:
 	cam.position = centre
 	cam.zoom = Vector2(zoom, zoom)
 	for _i in frames:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
-	var file := out.path_join("talls_%s_cam%+d%+d_z%.2f.png" % [name, roundi(centre.x), roundi(centre.y), zoom])
+	var file := out.path_join("talls_%s_cam%+d%+d_z%.2f.png" % [label, roundi(centre.x), roundi(centre.y), zoom])
 	img.save_png(file)
 	var mat := _talls.material as ShaderMaterial
 	print("    %s  lean=%s centre=%s" % [file.get_file(), str(mat.get_shader_parameter("lean")),

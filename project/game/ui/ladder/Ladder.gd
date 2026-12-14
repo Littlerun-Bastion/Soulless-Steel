@@ -126,7 +126,6 @@ func set_challenge_mode():
 func set_exhibition_mode():
 	ArenaManager.mode = "Exhibition"
 	OpponentsLabel.text = str("'" + str(ArenaManager.exhibitioner_count) + " PARTICIPANTS'")
-	$StartMatch.visible 
 
 
 func _on_Dismiss_pressed():

@@ -358,7 +358,7 @@ func _test_step_rates() -> void:
 # The strands as _update_braid placed them before it shared the per-point
 # work between strands: the same points, to the bit.
 func _old_strands(body: SandBody, points: PackedVector2Array, strand_count: int, width: float, taper: Curve,
-		joints: PackedFloat32Array, seed: float) -> Array:
+		joints: PackedFloat32Array, strand_seed: float) -> Array:
 	var core := body._smooth(points)
 	var count := core.size()
 	var along := PackedFloat32Array()
@@ -377,7 +377,7 @@ func _old_strands(body: SandBody, points: PackedVector2Array, strand_count: int,
 			for j_at in joints:
 				pinch = minf(pinch, lerpf(0.2, 1.0, smoothstep(0.0, 0.12, absf(s - j_at))))
 			var amp := width * 0.42 * taper.sample(s) * pinch
-			var wind := sin(along[i] / SandBody.STRAND_TURN_PX * TAU + j * PI + seed - body.flow_phase * 2.0)
+			var wind := sin(along[i] / SandBody.STRAND_TURN_PX * TAU + j * PI + strand_seed - body.flow_phase * 2.0)
 			pts[i] = core[i] + tangent.orthogonal() * wind * amp
 		out.append(pts)
 	return out

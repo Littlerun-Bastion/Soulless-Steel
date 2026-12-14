@@ -872,7 +872,9 @@ func _encounter_site():
 	if site != null and not _in_player_sight(site.position):
 		return site
 	var spot = _pick_open_spot(encounter_min_distance, encounter_reach())
-	return camps.add_site(spot) if spot != null else null
+	if spot == null:
+		return null
+	return camps.add_site(spot)
 
 
 # Finding an encounter eases the tension, but only when the player found

@@ -377,9 +377,9 @@ func _test_loot() -> void:
 	var loot := _loot(panel, Vector2i(1, 12), 4)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
-	var total := func(stacks: Array) -> int:
+	var total := func(rolled: Array) -> int:
 		var n := 0
-		for s in stacks:
+		for s in rolled:
 			n += (s as item_stack).quantity
 		return n
 	check_eq(total.call(loot.roll(30, rng)), 7, "30 intact modules give 7 panels")

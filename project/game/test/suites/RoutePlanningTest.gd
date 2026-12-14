@@ -48,12 +48,12 @@ func _map(map_rect: Rect2, border: float, obstacles: Array = [], buildings: Arra
 		_arena.add_child(bounds)
 	if not obstacles.is_empty():
 		var data := MapObstacles.new()
-		var starts := PackedInt32Array([0])
+		var ring_starts := PackedInt32Array([0])
 		for o in obstacles:
 			data.points.append_array(PackedVector2Array(o[1]))
-			starts.append(data.points.size())
+			ring_starts.append(data.points.size())
 			data.kind.append(int(o[0]))
-		data.starts = starts
+		data.starts = ring_starts
 		var field := ObstacleField.new()
 		field.obstacles = data
 		_arena.add_child(field)

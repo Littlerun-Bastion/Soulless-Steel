@@ -357,7 +357,7 @@ func _test_rocket_and_blast() -> void:
 	var gunner := _mecha(Vector2(-6000, 90000), design)
 	await get_tree().physics_frame
 	var shots := []
-	gunner.create_projectile.connect(func(_m, args, weapon): shots.append([args, weapon]))
+	gunner.create_projectile.connect(func(_m, shot_args, weapon): shots.append([shot_args, weapon]))
 	gunner.shoot("shoulder_weapon_left")
 	if not check(not shots.is_empty(), "(the %s fired)" % SHELL_WEAPON):
 		return
@@ -434,9 +434,9 @@ func _test_cockpit_kill() -> void:
 	for i in SHOTS:
 		if target.is_dead:
 			break
-		var p := _fire(ROUND, shooter, Vector2(-1000.0, target.global_position.y), Vector2.RIGHT)
-		p.armor_pen = 10
-		await _wait_gone(p)
+		var shot := _fire(ROUND, shooter, Vector2(-1000.0, target.global_position.y), Vector2.RIGHT)
+		shot.armor_pen = 10
+		await _wait_gone(shot)
 	if not check(target.is_dead, "(a round got through to the cockpit)"):
 		return
 	var source = target.last_damage_source

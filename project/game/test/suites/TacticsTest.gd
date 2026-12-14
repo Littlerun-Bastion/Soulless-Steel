@@ -347,8 +347,8 @@ func _test_venting() -> void:
 		var npc := _enemy(Vector2(0, -3000), Personality.Type.PROFESSIONAL, design)
 		npc._show_venting()
 		check(npc._vents.is_empty(), "%s: no steam made before it is needed" % kind)
-		var limit: float = npc.fire_heat_limit()
-		for ratio in [limit - 0.01, limit, 1.5, limit - 0.01]:
+		var own_limit: float = npc.fire_heat_limit()
+		for ratio in [own_limit - 0.01, own_limit, 1.5, own_limit - 0.01]:
 			for inside in [true, false]:
 				npc.internal_temp = npc.overheat_temp * ratio if inside else 0.0
 				npc.external_temp = 0.0 if inside else npc.overheat_temp * ratio

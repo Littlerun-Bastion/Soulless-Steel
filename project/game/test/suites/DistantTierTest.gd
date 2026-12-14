@@ -135,6 +135,7 @@ func _test_goes_distant() -> void:
 		in_wall = in_wall or _field.is_in_solid(pos)
 	check(enemy.is_distant(), "it stays distant")
 	check(enemy.global_position.distance_to(start) > 1500.0, "it keeps moving (%.0f px in %d frames)" % [enemy.global_position.distance_to(start), frames])
+	@warning_ignore("integer_division")
 	check(moves <= frames / ENEMY_SCRIPT.DISTANT_STEP_INTERVAL + 2, "only on its steps (%d moves in %d frames)" % [moves, frames])
 	check(int(enemy._steer_built_frame) == built, "it built no steering map (no steering rays)")
 	check(enemy._sight_cache.is_empty(), "and cast no sight rays")

@@ -128,16 +128,16 @@ func _test_boot_last() -> void:
 
 
 func _test_designs() -> void:
-	var owner := DesignOwner.new()
-	owner.design = PlayerProgress.DEFAULT_MECHA.duplicate()
+	var pilot := DesignOwner.new()
+	pilot.design = PlayerProgress.DEFAULT_MECHA.duplicate()
 	FileManager.create_slot(1, "Kestrel")
-	FileManager.save_mecha_design(owner, "brawler")
+	FileManager.save_mecha_design(pilot, "brawler")
 	FileManager.create_slot(2, "Wren")
 	check(not FileManager.has_mecha_design("brawler"), "another slot doesn't see it")
 	check_eq(FileManager.get_all_mecha_design_names(), [], "or list it")
 	FileManager.use_slot(1)
 	check(FileManager.has_mecha_design("brawler"), "its own slot does")
-	check_eq(FileManager.load_mecha_design("brawler"), owner.design, "and loads it back")
+	check_eq(FileManager.load_mecha_design("brawler"), pilot.design, "and loads it back")
 
 
 func _write_legacy(callsign: String, money: float) -> void:
@@ -243,6 +243,7 @@ func _cut_off(n: int, whole_backup: bool) -> void:
 	var text := FileAccess.get_file_as_string(FileManager.slot_dir(n) + "profile.save")
 	for entry in [["profile.save", false], ["profile.backup", whole_backup]]:
 		var file := FileAccess.open(FileManager.slot_dir(n) + entry[0], FileAccess.WRITE)
+		@warning_ignore("integer_division")
 		file.store_string(text if entry[1] else text.left(text.length() / 2))
 		file.close()
 

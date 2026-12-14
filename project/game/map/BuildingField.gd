@@ -384,7 +384,7 @@ func is_standing(i: int) -> bool:
 
 
 func _cached_layout(reach: float) -> Dictionary:
-	var source = footprints.resource_path if footprints.resource_path != "" else footprints.get_instance_id()
+	var source: String = footprints.resource_path if footprints.resource_path != "" else str(footprints.get_instance_id())
 	var key := hash([source, footprints.count(), reach])
 	if _layout_cache.has(key):
 		layout_hits += 1

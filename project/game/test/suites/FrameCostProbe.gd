@@ -85,6 +85,7 @@ func _test_combat_effects() -> void:
 	for kind in containers:
 		var counts: PackedFloat32Array = live[kind]
 		counts.sort()
+		@warning_ignore("integer_division")
 		lines.append("  %-8s made %6.1f/s, %3.0f%% off screen when made; live: median %.0f, most %.0f" % [
 				kind, made[kind] / MEASURE_SECONDS, 100.0 * off_screen[kind] / maxi(made[kind], 1),
 				counts[counts.size() / 2], counts[counts.size() - 1]])

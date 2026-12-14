@@ -548,8 +548,8 @@ func _test_player_turn_flag_down() -> void:
 	again.flag_down = true
 	var down_already := await _player_turn_scene(again)
 	down_already[0].play()
-	var passed := await wait_until(func(): return down_already[0].current_step == down_already[2], 2.0)
-	check(passed, "a Flag already down ends it at once")
+	var ended := await wait_until(func(): return down_already[0].current_step == down_already[2], 2.0)
+	check(ended, "a Flag already down ends it at once")
 	await _end_player_turn_scene(down_already)
 
 

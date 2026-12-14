@@ -184,10 +184,10 @@ func _time_streaming(label: String) -> void:
 
 
 func _test_streaming() -> void:
-	await _time_streaming("13 wakers in full simulation")
+	_time_streaming("13 wakers in full simulation")
 	for i in range(1, NPCS + 1, 3):
 		_wakers[i].distant = true
-	await _time_streaming("4 of the NPCs distant")
+	_time_streaming("4 of the NPCs distant")
 	for w in _wakers:
 		w.distant = false
 	FrameProfiler.enabled = true
@@ -267,9 +267,9 @@ func _test_route_grid() -> void:
 	buildings._start_route_build()
 	var main_ms := (Time.get_ticks_usec() - t) / 1000.0
 	t = Time.get_ticks_usec()
-	var ready := await wait_until(func(): return buildings.routes_ready(), 60.0)
+	var built := await wait_until(func(): return buildings.routes_ready(), 60.0)
 	var build_ms := (Time.get_ticks_usec() - t) / 1000.0
-	check(ready, "the grid builds")
+	check(built, "the grid builds")
 	var area := buildings.route_area()
 	print("    route grid %s: main-thread part (reads all %d vehicles) %.1f ms; build on the worker %.0f ms" % [
 			str(area.size / BuildingField.ROUTE_CELL), _field.vehicle_count(), main_ms, build_ms])

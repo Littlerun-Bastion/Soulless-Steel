@@ -35,5 +35,6 @@ func _process(dt: float) -> void:
 	var before := int(_typed)
 	_typed = minf(_typed + CHARS_PER_SECOND * dt, total)
 	visible_characters = int(_typed)
+	@warning_ignore("integer_division")
 	if int(_typed) / CLICK_EVERY != before / CLICK_EVERY:
 		AudioManager.play_sfx("keystroke_light")

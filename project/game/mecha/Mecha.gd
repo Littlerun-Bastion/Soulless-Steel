@@ -5332,8 +5332,8 @@ func get_closest_interactable():
 ## How far it slides from its speed now once it stops driving: friction takes
 ## its share of the speed every physics tick (apply_movement).
 func stopping_distance() -> float:
-	var friction := get_chassis_friction()
-	return velocity.length() * get_physics_process_delta_time() * (1.0 - friction) / friction
+	var grip := get_chassis_friction()
+	return velocity.length() * get_physics_process_delta_time() * (1.0 - grip) / grip
 
 
 func get_chassis_friction() -> float:

@@ -156,6 +156,7 @@ func _test_backup_only() -> void:
 # What an interrupted write leaves: nothing yet, or the first half.
 func _damaged_texts() -> Array:
 	var text := JSON.stringify(_profile_with(999, 2040))
+	@warning_ignore("integer_division")
 	return ["", text.left(text.length() / 2)]
 
 

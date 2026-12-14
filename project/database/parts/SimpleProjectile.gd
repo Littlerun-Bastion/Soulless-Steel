@@ -300,9 +300,9 @@ func handle_mecha_raycast_hit(body, collision_point: Vector2):
 	for result in results:
 		if result.collider == body:
 			var hit_name = body.get_part_name_from_shape(result.shape)
-			var priority = priority_order.find(hit_name)
-			if priority != -1 and priority < best_priority:
-				best_priority = priority
+			var hit_priority = priority_order.find(hit_name)
+			if hit_priority != -1 and hit_priority < best_priority:
+				best_priority = hit_priority
 				best_part = hit_name
 	
 	# Armor check

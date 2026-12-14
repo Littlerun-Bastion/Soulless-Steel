@@ -248,6 +248,7 @@ func _test_boot_screen_readable() -> void:
 	var usual := intro.get_animation("Entrance")
 	var lines := _screen_lines()
 	var first_line: String = lines[0]
+	@warning_ignore("integer_division")
 	var half_line := first_line.substr(0, first_line.length() / 2)
 	var text_at := _first_time(played, func(t): return t != "")
 	var typed_at := _first_time(played, func(t): return t.ends_with(lines[lines.size() - 1]))

@@ -136,7 +136,7 @@ func set_callsign(value: String, should_save := true) -> void:
 		_save()
 
 
-static func clean_callsign(value: String) -> String:
+func clean_callsign(value: String) -> String:
 	return value.strip_edges().left(MAX_CALLSIGN_LENGTH)
 
 

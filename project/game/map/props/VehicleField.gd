@@ -531,13 +531,13 @@ func steering_obstacles_into(pos: Vector2, radius: float, out: PackedFloat32Arra
 # Appends the global position and mass of every vehicle still standing (not
 # trampled or destroyed), in one pass: the route grid (BuildingField) reads
 # them all at once.
-func standing_vehicles_into(positions: PackedVector2Array, masses: PackedFloat32Array) -> void:
+func standing_vehicles_into(positions: PackedVector2Array, vehicle_masses: PackedFloat32Array) -> void:
 	var any_awake := not _awake.is_empty()
 	for i in _pos.size():
 		if _state[i] != INTACT:
 			continue
 		positions.append((_awake[i] as Node2D).global_position if any_awake and _awake.has(i) else _pos[i])
-		masses.append(_mass[i])
+		vehicle_masses.append(_mass[i])
 
 
 func _append_obstacle(out: PackedFloat32Array, j: int, p: Vector2, rot: float) -> void:

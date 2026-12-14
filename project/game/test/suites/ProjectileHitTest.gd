@@ -99,7 +99,6 @@ func _checked(mecha: Mecha) -> bool:
 func _front(target: Mecha, y_offset := 0.0) -> Vector2:
 	var y := target.global_position.y + y_offset
 	var query := PhysicsRayQueryParameters2D.create(Vector2(target.global_position.x - 2000.0, y), Vector2(target.global_position.x + 2000.0, y))
-	var hits := []
 	var skip: Array[RID] = []
 	for i in 8:
 		query.exclude = skip

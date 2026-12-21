@@ -81,7 +81,6 @@ signal create_trail
 @export var stage_wiggle_freq :Array[float] = [0.0]
 @export var stage_wiggle_err :Array[float] = [0.0]
 @export var stage_seeker_type :Array[String] = ["IR"]
-@export var stage_seeker_delay :Array[float] = [0.0]
 @export var stage_seeker_angle :Array[float] = [0.0]
 
 #---FUSE---#
@@ -96,13 +95,9 @@ signal create_trail
 @export var payload_explosion : Resource
 @export var payload_explosion_damage := 0.0
 @export var payload_explosion_shield_mult := 1.0
-@export var payload_explosion_heat_damage := 0.0
-@export var payload_explosion_status_damage := 0.0
-@export var payload_explosion_status_type : String
 @export var payload_explosion_force := 0.0
 @export var payload_explosion_radius := 0.0
 @export var payload_explosion_angle := 360.0
-@export var payload_explosion_hitstop := false
 @export var payload_subprojectile : PackedScene
 @export var payload_subprojectile_count := 0
 @export var payload_subprojectile_spread := 0.0

@@ -16,8 +16,6 @@ enum SIDE {LEFT, RIGHT, SINGLE}
 @onready var INTERNALS = {}
 @onready var PROJECTILES = {}
 
-var current_player_mech
-
 
 func _ready():
 	setup_parts()

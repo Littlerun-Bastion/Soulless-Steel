@@ -46,7 +46,7 @@ func setup_nodes():
 func setup_bgms():
 	var dir = DirAccess.open(BGM_PATH)
 	if dir:
-		dir.list_dir_begin() # TODOGODOT4 fill missing arguments https://github.com/godotengine/godot/pull/40547
+		dir.list_dir_begin()
 		var file_name = dir.get_next()
 		while file_name != "":
 			if file_name != "." and file_name != "..":
@@ -61,7 +61,7 @@ func setup_bgms():
 func setup_sfxs():
 	var dir = DirAccess.open(SFX_PATH)
 	if dir:
-		dir.list_dir_begin() # TODOGODOT4 fill missing arguments https://github.com/godotengine/godot/pull/40547
+		dir.list_dir_begin()
 		var file_name = dir.get_next()
 		while file_name != "":
 			if not dir.current_is_dir() and file_name != "." and file_name != "..":

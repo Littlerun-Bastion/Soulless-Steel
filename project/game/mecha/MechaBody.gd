@@ -11,7 +11,7 @@ extends Node2D
 ## material), at its last position and rotation and in the mecha's draw
 ## order. Glow layers go dark. The body starts hot (START_HEAT, or the mecha's
 ## own heat if hotter) and cools to ambient over COOL_TIME s through its heat
-## shader parameter, like a ScrapPart (ScrapPart.set_heat_parameters).
+## shader parameter.
 ##
 ## The body is solid (Solid, a StaticBody2D with copies of the mecha's own
 ## part collision shapes): mechas and Entities can't walk through it, and it

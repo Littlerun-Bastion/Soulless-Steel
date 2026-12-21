@@ -156,7 +156,7 @@ func _physics_process(dt):
 		if arena != null and arena.has_method("get_mechas"):
 			_update_distant_tiers(arena)
 	# Physics LOD (see lod_tier): a far NPC runs its whole step, the Mecha
-	# base included, every step_interval() frames; the skipped frames' time
+	# base included, every _tier_step_interval() frames; the skipped frames' time
 	# is folded into dt and their distance into its moves (Mecha._step_scale).
 	# The frame profiler counts each whole step under its tier's key.
 	var tier := lod_tier()
@@ -1704,11 +1704,6 @@ func shoot_weapons(target):
 	fire.engage(0.0, target, true, eff, {"heat_ratio": 0.0}, false)
 
 
-func try_to_shoot(weapon_name, target):
-	if fire._try_to_shoot(weapon_name, target):
-		AICombatLog.record_shot(self, global_position.distance_to(target.global_position), false)
-
-
 func can_see_target(target):
 	if _distant:
 		return target and is_instance_valid(target) \
@@ -1989,11 +1984,7 @@ func lod_tier() -> int:
 	return 1 if d < VERY_FAR_DISTANCE * VERY_FAR_DISTANCE else 2
 
 
-## Frames between this NPC's physics steps, by its tier.
-func step_interval() -> int:
-	return _tier_step_interval(lod_tier())
-
-
+## Frames between an NPC's physics steps, by its tier (lod_tier).
 func _tier_step_interval(tier: int) -> int:
 	if tier == 1:
 		return FAR_STEP_INTERVAL

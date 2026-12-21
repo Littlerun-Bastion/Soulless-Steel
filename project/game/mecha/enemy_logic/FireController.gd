@@ -6,7 +6,7 @@ extends RefCounted
 ## fire at a last-known spot, screen with smoke, lay a mine, send a drone)
 ## and the controller applies the rules:
 ##   - guns (the plain firing path) fire at a target in sight with a clear
-##     line (try_to_shoot), and blind at where it was last seen or heard
+##     line (_try_to_shoot), and blind at where it was last seen or heard
 ##     while the memory is fresh and their rounds can get through the walls
 ##     (blind_fire), or at a track's point (blind_fire_at); a Guardian never
 ##     fires blind

@@ -2,7 +2,6 @@ extends CanvasLayer
 
 signal pause_toggle
 
-@onready var ViewContainer = $SubViewportContainer/SubViewport/Control
 @onready var ResumeButton = $SubViewportContainer/SubViewport/Control/MarginContainer/VBoxContainer/Resume
 @onready var QuitButton = $SubViewportContainer/SubViewport/Control/MarginContainer/VBoxContainer/Quit
 @onready var QuitWarning = $SubViewportContainer/SubViewport/Control/QuitWarning

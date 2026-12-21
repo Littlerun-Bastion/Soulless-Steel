@@ -32,7 +32,6 @@ const CATEGORY_NAMES := {
 	"parts": "Parts", "manufacturers": "Manufacturers", "entities": "Entities", "pilots": "Pilots",
 	"places": "Places", "history": "History", "misc": "Misc",
 }
-const HEADER_KEYS := ["title", "summary", "requires", "see_also", "categories"]
 const PART_SECTIONS := ["Overview", "Design", "Service history", "Variants"]
 const MAKER_SECTIONS := ["History", "Products", "Corporate affairs"]
 const ENTITY_SECTIONS := ["Description", "Behaviour", "Encounters"]

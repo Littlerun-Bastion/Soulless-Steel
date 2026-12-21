@@ -40,11 +40,10 @@ const SELECT_RADIUS := 26.0
 const POINT_HALF := 6.0
 const LABEL_SIZE := 16
 const ARC_POINTS := 96
-## Tags and speech boxes (px): text size, line spacing, padding, how far
+## Tags and speech boxes (px): text size, padding, how far
 ## from the mecha's centre at least, how wide a speech box gets before it
 ## wraps, and how many scores a tag lists. Placeholders.
 const TAG_SIZE := 14
-const TAG_LINE := 16.0
 const TAG_PAD := 4.0
 const TAG_GAP := 18.0
 const SPEECH_WIDTH := 320.0

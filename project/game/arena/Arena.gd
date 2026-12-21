@@ -10,7 +10,6 @@ extends "res://game/combat/CombatScene.gd"
 
 
 var is_tutorial := false
-var trigger_data
 
 
 func _ready():

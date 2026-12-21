@@ -20,6 +20,7 @@ func run_tests() -> void:
 	await case("a slot that can't be archived isn't deleted", _test_delete_without_archive)
 	await case("the cart, the messenger and the log don't follow to another pilot", _test_session_state)
 	await case("loading a slot applies its settings once", _test_settings_once)
+	await case("the test contact is added once, and again for another pilot", _test_test_contact)
 
 
 func before_each() -> void:
@@ -351,3 +352,17 @@ func _test_settings_once() -> void:
 	check(heard.size() >= 2, "(heard while resetting and while loading)")
 	check(heard.all(func(volume): return absf(volume - 0.2) < 0.01), "slot 1's until the save is in (%s)" % str(heard))
 	check(absf(AudioManager.get_bus_volume(AudioManager.BGM_BUS) - 0.4) < 0.01, "then slot 2's")
+
+
+func _test_test_contact() -> void:
+	Messenger.reset()
+	TestContact.add()
+	TestContact.add()  # the start menu, then the hub
+	check_eq(Messenger.contacts.size(), 1, "one contact, however often it is added")
+	var contact := Messenger.get_contact(TestContact.NAME)
+	check(contact != null and contact.messages.size() == 2, "with its two lines")
+	check(contact.pending_replies.any(func(reply): return reply.has("mission")), "and a reply that takes the contract")
+	Messenger.reset()
+	TestContact.add()
+	check_eq(Messenger.contacts.size(), 1, "added again after a reset")
+	Messenger.reset()

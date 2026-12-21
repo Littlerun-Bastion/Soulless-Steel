@@ -72,7 +72,6 @@ extends Node
 @export var ammo_cost := 10 #the monetary cost of the ammunition, not the ammo used when firing.
 @export var eject_casings := false
 @export var casing_size := 1.0
-@export var show_idle_projectile := false
 ## Energy weapons (uses_battery): the battery's kWh a reload takes for each
 ## shot it puts in the clip, and the lowest generator WPOR it fires and
 ## reloads with (WeaponNode.is_underpowered).
@@ -88,11 +87,6 @@ extends Node
 @export var sound_max_range := 20000
 @export var sound_att := 1.00
 
-
-@export_category("Beam Behaviours")
-@export var beam_range := 0.0
-@export var constant_beam := false
-@export var beam_effect : Resource
 
 @export_category("Melee Behaviours")
 @export var is_melee := false
@@ -128,7 +122,6 @@ extends Node
 @export var tap_self := false
 
 var cur_stage = 0
-var firing_timer = 0.0
 var part_id
 # Projectile values read once (_read_projectile) for get_aoe_info() and
 # get_projectile_stat().

@@ -185,6 +185,7 @@ static var _shadow_material: ShaderMaterial
 const MAX_CACHED_BUILDS := 32
 static var _build_cache := {}
 static var cache_hits := 0
+var _finder := PlayerFinder.new()
 
 
 func _ready() -> void:
@@ -209,7 +210,7 @@ func _process(delta: float) -> void:
 	if not fade_near_player:
 		return
 	var profile_start := FrameProfiler.start()
-	_update_fades(_find_player(), delta)
+	_update_fades(_finder.find(self), delta)
 	FrameProfiler.add("prop_layers", profile_start)
 
 
@@ -725,26 +726,6 @@ func _wall_between(mecha: Node2D, r: int) -> bool:
 	if not checks.has(r):
 		checks[r] = MapSenses.walls_between(mecha.get_world_2d(), mecha.global_position, to_global(_r_pos[r]))
 	return checks[r]
-
-
-# The player, looked up again every PLAYER_LOOKUP_TIME s (a group walk a
-# frame is a waste for one node that rarely changes).
-const PLAYER_LOOKUP_TIME := 1.0
-var _player = null
-var _player_lookup := 0.0
-
-
-func _find_player():
-	_player_lookup -= get_process_delta_time()
-	if _player_lookup > 0.0 and is_instance_valid(_player):
-		return _player
-	_player_lookup = PLAYER_LOOKUP_TIME
-	_player = null
-	for m in get_tree().get_nodes_in_group("mecha"):
-		if m.has_method("is_player") and m.is_player():
-			_player = m
-			break
-	return _player
 
 
 func _cell_of(pos: Vector2) -> Vector2i:

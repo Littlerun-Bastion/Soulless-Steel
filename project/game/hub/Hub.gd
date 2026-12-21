@@ -79,7 +79,7 @@ func _ready() -> void:
 	_make_home()
 	# No boot sequence on the way home: the cover fades straight out.
 	IntroAnimation.stop_animation()
-	_setup_test_contact()
+	TestContact.add()
 	_show_loss_notice()
 
 
@@ -547,34 +547,3 @@ func show_notice_panel(node_name: String, title_text: String, body_text: String)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
 	MouseManager.force_pointer(true)
 	AudioManager.play_sfx("back")
-
-
-# A contact with a contract, for testing missions by hand (F7 prints the
-# story state). Messenger is an autoload, so it is made once.
-func _setup_test_contact() -> void:
-	if Messenger.has_contact("Lady Volk"):
-		return
-	var contact = ContactData.new()
-	contact.name = "Lady Volk"
-	contact.add_message("Hey. I have a job for you.")
-	contact.add_message("Three targets. Extract alive.")
-
-	var mission = MissionData.new()
-	mission.mission_name = "Lady Volk Contract"
-	mission.add_objective("kill", "Eliminate 3 targets", 3)
-	mission.add_objective("extract", "Extract from arena", 1)
-	mission.story_effects = {"flags": {"test_volk_contract_done": true}}
-
-	# Only offered once the contract has been completed. It's both a follow-up
-	# to "I'm in." (picking a reply replaces the pending ones) and a top-level
-	# reply (for after a restart, when the contact is rebuilt).
-	var more_work := {
-		"text": "Got any more work?",
-		"next_replies": [],
-		"requires": {"flags": {"test_volk_contract_done": true}},
-	}
-	contact.add_reply_option("I'm in.", [more_work], mission,
-			{"flags": {"test_volk_contract_accepted": true}})
-	contact.add_reply_option("Not interested.")
-	contact.pending_replies.append(more_work)
-	Messenger.add_contact(contact)

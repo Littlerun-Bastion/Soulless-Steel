@@ -41,6 +41,7 @@ func run_tests() -> void:
 	await case("a gutted building keeps its wall and slow but isn't entered", _test_gutted)
 	await case("a collapsed building is only rubble", _test_collapsed)
 	await case("a mecha in a damaged building shows through the roof", _test_damaged_view)
+	await case("the map layers' player lookup follows the player", _test_player_finder)
 
 
 func before_each() -> void:
@@ -285,3 +286,20 @@ func _test_damaged_view() -> void:
 	player.global_position = Vector2(850, 200)
 	await wait_frames(2)
 	check(not player.can_see_body(in_intact), "the one in the intact building stays hidden")
+
+
+func _test_player_finder() -> void:
+	var finder := PlayerFinder.new()
+	var npc := _mecha(Vector2(-600, 0))
+	check(finder.find(self) == null, "no player: nothing found, another mecha isn't one")
+	var player := _mecha(Vector2(0, 0), PLAYER)
+	player.mecha_name = "Player"
+	check(finder.find(self) == player, "found as soon as there is one")
+	check(finder.find(self) == player, "and kept")
+	_arena.mechas.erase(player)
+	player.free()
+	check(finder.find(self) == null, "none once it is gone")
+	var next := _mecha(Vector2(300, 0), PLAYER)
+	next.mecha_name = "Player"
+	check(finder.find(self) == next, "the next player is found at once")
+	check(is_instance_valid(npc), "(the other mecha was there all along)")

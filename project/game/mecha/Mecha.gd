@@ -174,7 +174,6 @@ const SPEECH_TIME := 3.0
 @onready var RightShoulderWeaponSub = $ShoulderWeaponRight/Sub
 @onready var RightShoulderWeaponGlow = $ShoulderWeaponRight/Glow
 #Chassis
-@onready var SingleChassisRoot = $Chassis/Single
 @onready var SingleChassis = $Chassis/Single/Main
 @onready var SingleChassisSub = $Chassis/Single/Sub
 @onready var SingleChassisGlow = $Chassis/Single/Glow
@@ -312,9 +311,6 @@ var shield_project_heat := 0.0
 var shield_wanted := false
 var shield_lock := 0.0
 var shield_break_timer := 0.0
-var max_energy = 100
-var energy = 100
-var total_kills = 0
 var shader_heat_value = 0
 ## The battery (see ENERGY WEAPONS): kWh now and at most, the kWh a second
 ## the generator's power output puts back, and the generator's weapon power
@@ -383,7 +379,6 @@ var move_acc = 50
 var rotation_acc = 5
 var arm_accuracy_mod := 0.0
 var stability := 1.0
-var cur_rotation_speed = 0
 
 # Whoever hit it last ({"body", "name"}) and with what: its killer once it
 # dies (CombatScene scores the kill when `died` fires, 3 s after die()).
@@ -526,8 +521,6 @@ var disabled_systems = {
 # Designator salvos still firing: {"slot", "point", "left" (rounds), "wait" (s
 # until the next round)}. See fire_at_point.
 var _salvos: Array[Dictionary] = []
-
-var thruster_cooldown = 0.0
 
 var ecm_attempt_cooldown = 0.0
 var ecm_strength_difference = 0.0
@@ -2120,15 +2113,6 @@ func reset_offsets():
 
 #ATTRIBUTE METHODS
 
-func get_cargo_space():
-	var total_cargo_space = [0,0]
-	for part in build.values():
-		if part and part.get("cargo_space"):
-			var _cg = part.get("cargo_space")
-			total_cargo_space[0] += _cg[0]
-			total_cargo_space[1] += _cg[1]
-	return total_cargo_space
-
 # The stat sums, cached for the physics frame: movement reads several of
 # them a frame (thrust_max_speed, and the overweight check's weight and
 # weight_capacity, which the speed stats read again), each a walk of every
@@ -2360,7 +2344,7 @@ func _apply_weapon_power() -> void:
 # avoidance is off (NPCs keep apart through their context steering, see
 # Enemy._add_mechas), so there is nothing for it to compute.
 # Frames of motion one move() covers: 1, or the step interval of an NPC
-# running at a lower physics rate (Enemy.step_interval), which moves the
+# running at a lower physics rate (Enemy._tier_step_interval), which moves the
 # distance of the frames it skipped. The velocity is scaled for the move and
 # restored after, so the speed the next frame starts from is unchanged.
 var _step_scale := 1.0
@@ -2459,7 +2443,6 @@ func update_dash_cooldown_visuals():
 
 func apply_movement(dt, direction):
 	if is_sprinting:
-		#increase_throttle(1.0, THROTTLE_STEP)
 		#Disable horizontal and backwards movement when sprinting
 		if is_player():
 			if movement_type != "tank":

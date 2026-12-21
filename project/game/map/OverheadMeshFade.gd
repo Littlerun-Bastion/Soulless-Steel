@@ -21,8 +21,7 @@ extends Node2D
 
 const FAR := Vector2(1e9, 1e9)
 
-var _player: Node2D = null
-var _lookup := 0
+var _finder := PlayerFinder.new()
 var _ghosts := MapGhosts.new()
 
 
@@ -45,23 +44,8 @@ func _process(delta: float) -> void:
 		return
 	var mat := material as ShaderMaterial
 	var at := FAR
-	var player := _find_player()
+	var player := _finder.find(self)
 	if player != null:
 		at = player.global_position
 	mat.set_shader_parameter("fade_centre", at)
 	_ghosts.update(get_viewport(), player, mat, delta)
-
-
-func _find_player() -> Node2D:
-	if is_instance_valid(_player) and _player.is_inside_tree():
-		return _player
-	_player = null
-	_lookup -= 1
-	if _lookup > 0:
-		return null
-	_lookup = 30
-	for mech in get_tree().get_nodes_in_group("mecha"):
-		if mech is Node2D and mech.has_method("is_player") and mech.is_player():
-			_player = mech
-			break
-	return _player

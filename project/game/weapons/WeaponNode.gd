@@ -19,7 +19,6 @@ var total_ammo = false
 var clip_ammo = false
 var reloading := false
 var heat = 0.0
-var shotPos = false
 var melee_damage = 0
 var melee_knockback = 0
 var melee_anim = null

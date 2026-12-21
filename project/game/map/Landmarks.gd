@@ -60,8 +60,7 @@ var _left_at := {}
 var _entered := {}
 var _clock := 0.0
 var _timer := 0.0
-var _player: Node2D = null
-var _lookup := 0
+var _finder := PlayerFinder.new()
 var _rects: Array[Rect2] = []
 var _editor_landmarks: MapLandmarks = null
 
@@ -178,7 +177,7 @@ func _process(delta: float) -> void:
 	if _timer > 0.0:
 		return
 	_timer = CHECK_INTERVAL
-	var player := _find_player()
+	var player := _finder.find(self)
 	if player == null or count() == 0:
 		return
 	update_player(player.global_position)
@@ -235,18 +234,3 @@ func _draw() -> void:
 			draw_arc(data.centres[i], data.radii[i], 0.0, TAU, 64, EDITOR_COLOR, EDITOR_LINE)
 		draw_string(font, data.centres[i], data.names[i], HORIZONTAL_ALIGNMENT_CENTER, -1,
 				EDITOR_FONT_SIZE, EDITOR_COLOR)
-
-
-func _find_player() -> Node2D:
-	if is_instance_valid(_player) and _player.is_inside_tree():
-		return _player
-	_player = null
-	_lookup -= 1
-	if _lookup > 0:
-		return null
-	_lookup = 8
-	for mech in get_tree().get_nodes_in_group("mecha"):
-		if mech is Node2D and mech.has_method("is_player") and mech.is_player():
-			_player = mech
-			break
-	return _player

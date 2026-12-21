@@ -48,7 +48,6 @@ func transition_to(scene_path: String, command_line_text: String):
 		captured.append(scene_path)
 		return
 	if active:
-		#push_warning("Already has an active transition, aborting " + str(scene_path))
 		return
 	active = true
 	var loading := _start_loading(scene_path)

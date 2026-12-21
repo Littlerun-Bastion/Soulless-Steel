@@ -63,4 +63,3 @@ polygon = PackedVector2Array(-4, -47, 4, -47, 4, -23, -4, -23)
 [connection signal="body_shape_entered" from="Fuse" to="." method="fuse"]
 [connection signal="body_entered" from="Explosion" to="." method="_on_explosion_body_entered"]
 [connection signal="body_exited" from="Explosion" to="." method="_on_explosion_body_exited"]
-[connection signal="timeout" from="LifeTimer" to="." method="_on_LifeTimer_timeout"]

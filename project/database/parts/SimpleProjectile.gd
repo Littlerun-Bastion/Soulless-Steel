@@ -54,7 +54,6 @@ signal create_trail
 @export var status_damage := 0.0
 @export var status_type : String
 @export var impact_force := 0.0
-@export var damage_tags :Array[String] = []
 
 var args
 var original_mecha_info

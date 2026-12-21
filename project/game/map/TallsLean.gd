@@ -50,8 +50,7 @@ const GHOST_LIST_TIME := MapGhosts.LIST_TIME
 @export var ghost_radius := 300.0
 @export var cull_margin := 1000.0
 
-var _player: Node2D = null
-var _lookup := 0
+var _finder := PlayerFinder.new()
 var _ghosts := MapGhosts.new()
 
 
@@ -93,7 +92,7 @@ func _process(delta: float) -> void:
 	if get_child_count() == 0:
 		return
 	update_lean()
-	_ghosts.update(get_viewport(), _find_player(), material as ShaderMaterial, delta)
+	_ghosts.update(get_viewport(), _finder.find(self), material as ShaderMaterial, delta)
 
 
 # Puts this frame's camera centre and player position in the material.
@@ -106,7 +105,7 @@ func update_lean() -> void:
 	mat.set_shader_parameter("lean", has_camera)
 	if has_camera:
 		mat.set_shader_parameter("camera_centre", screen_centre(viewport))
-	var player := _find_player()
+	var player := _finder.find(self)
 	mat.set_shader_parameter("fade_centre", player.global_position if player != null else FAR)
 
 
@@ -126,18 +125,3 @@ func _grow_cull_rect(child: Variant) -> void:
 	if chunk == null:
 		return
 	RenderingServer.canvas_item_set_custom_rect(chunk.get_canvas_item(), true, chunk.bounds.grow(cull_margin))
-
-
-func _find_player() -> Node2D:
-	if is_instance_valid(_player) and _player.is_inside_tree():
-		return _player
-	_player = null
-	_lookup -= 1
-	if _lookup > 0:
-		return null
-	_lookup = 30
-	for mech in get_tree().get_nodes_in_group("mecha"):
-		if mech is Node2D and mech.has_method("is_player") and mech.is_player():
-			_player = mech
-			break
-	return _player

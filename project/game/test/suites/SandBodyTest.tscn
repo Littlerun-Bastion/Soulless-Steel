@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dst0ewenki2x7"]
 
-[ext_resource type="Script" path="res://game/test/suites/SandBodyTest.gd" id="1_sand"]
+[ext_resource type="Script" uid="uid://dnga1182cbh2o" path="res://game/test/suites/SandBodyTest.gd" id="1_sand"]
 
-[node name="SandBodyTest" type="Node"]
+[node name="SandBodyTest" type="Node" unique_id=84797785]
 script = ExtResource("1_sand")

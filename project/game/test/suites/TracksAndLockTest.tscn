@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://ckfvkxw3xd143"]
 
-[ext_resource type="Script" path="res://game/test/suites/TracksAndLockTest.gd" id="1_tracks"]
+[ext_resource type="Script" uid="uid://cm06wryhhsf2d" path="res://game/test/suites/TracksAndLockTest.gd" id="1_tracks"]
 
-[node name="TracksAndLockTest" type="Node"]
+[node name="TracksAndLockTest" type="Node" unique_id=325072027]
 script = ExtResource("1_tracks")

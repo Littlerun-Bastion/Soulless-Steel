@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="item_data" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="item_data" format=3 uid="uid://diugkcx6co8pr"]
 
 [ext_resource type="Script" uid="uid://ckrgn8dyju4su" path="res://database/parts/item_data.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://dwlmg5jf4t6b3" path="res://assets/images/items/salvage/bulk_aluminium.svg" id="2_icon"]
@@ -13,6 +13,7 @@ weight = 8.0
 price = 160
 tags = Array[String](["salvage"])
 item_size = [3, 3]
-max_stack = 1
 tech_tier = 1
-composition = Dictionary[String, int]({"aluminium": 8000})
+composition = Dictionary[String, int]({
+"aluminium": 8000
+})

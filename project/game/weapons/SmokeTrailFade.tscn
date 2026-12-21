@@ -1,11 +1,10 @@
-[gd_scene load_steps=10 format=3 uid="uid://dwdh54htv5reb"]
+[gd_scene format=3 uid="uid://dwdh54htv5reb"]
 
-[ext_resource type="Script" path="res://game/weapons/SmokeTrail.gd" id="1"]
+[ext_resource type="Script" uid="uid://c3xl18k6ryuxy" path="res://game/weapons/SmokeTrail.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://bh7nsrbql34kq" path="res://assets/images/fx/cold_cloud.png" id="3"]
 
 [sub_resource type="Curve" id="7"]
-min_value = -87.0
-max_value = 0.0
+_limits = [-87.0, 0.0, 0.0, 1.0]
 _data = [Vector2(0, -86.8023), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
 point_count = 2
 
@@ -29,15 +28,15 @@ curve = SubResource("2")
 [sub_resource type="ParticleProcessMaterial" id="24"]
 lifetime_randomness = 0.29
 spread = 180.0
-gravity = Vector3(0, 0, 0)
 angular_velocity_curve = SubResource("8")
+gravity = Vector3(0, 0, 0)
 scale_curve = SubResource("3")
 color_ramp = SubResource("23")
 
-[node name="GPUParticles2D" type="GPUParticles2D"]
+[node name="GPUParticles2D" type="GPUParticles2D" unique_id=1964250269]
 process_mode = 2
 amount = 400
-process_material = SubResource("24")
 texture = ExtResource("3")
-visibility_rect = Rect2(-5e+09, -5e+09, 1e+10, 1e+10)
+visibility_rect = Rect2(-5000000000, -5000000000, 10000000000, 10000000000)
+process_material = SubResource("24")
 script = ExtResource("1")

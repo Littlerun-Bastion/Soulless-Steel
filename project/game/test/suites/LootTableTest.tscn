@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b5n1b01370sn5"]
 
-[ext_resource type="Script" path="res://game/test/suites/LootTableTest.gd" id="1_loot"]
+[ext_resource type="Script" uid="uid://bptyk0ocuqtpr" path="res://game/test/suites/LootTableTest.gd" id="1_loot"]
 
-[node name="LootTableTest" type="Node"]
+[node name="LootTableTest" type="Node" unique_id=1323498915]
 script = ExtResource("1_loot")

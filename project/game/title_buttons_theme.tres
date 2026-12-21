@@ -1,12 +1,15 @@
 [gd_resource type="Theme" format=3 uid="uid://cqlnn7sur6eiy"]
 
-[ext_resource type="FontFile" path="res://assets/fonts/general_font.tres" id="3"]
+[ext_resource type="FontFile" uid="uid://834am8gh5p0o" path="res://assets/fonts/general_font.tres" id="3"]
 [ext_resource type="StyleBox" path="res://game/ui/theme_folder/basic_button_disabled.tres" id="5"]
 [ext_resource type="FontFile" uid="uid://dpxltenmvdn1h" path="res://assets/fonts/data/TheJewishBitmap/TheJewishBitmap.otf" id="6"]
 [ext_resource type="FontFile" uid="uid://dypckct0ep7aa" path="res://assets/fonts/data/TheJewishBitmap/TheJewishBitmap.ttf" id="7"]
 
 [sub_resource type="FontFile" id="12"]
 fallbacks = Array[Font]([ExtResource("7")])
+subpixel_positioning = 0
+msdf_pixel_range = 14
+msdf_size = 128
 cache/0/variation_coordinates = {}
 cache/0/face_index = 0
 cache/0/embolden = 0.0
@@ -10573,6 +10576,9 @@ anti_aliasing_size = 0.01
 
 [sub_resource type="FontFile" id="8"]
 fallbacks = Array[Font]([ExtResource("6")])
+subpixel_positioning = 0
+msdf_pixel_range = 14
+msdf_size = 128
 cache/0/variation_coordinates = {}
 cache/0/face_index = 0
 cache/0/embolden = 0.0
@@ -21085,6 +21091,9 @@ cache/0/100/0/kerning_overrides/100/0 = Vector2(0, 0)
 
 [sub_resource type="FontFile" id="9"]
 fallbacks = Array[Font]([ExtResource("7")])
+subpixel_positioning = 0
+msdf_pixel_range = 14
+msdf_size = 128
 cache/0/variation_coordinates = {}
 cache/0/face_index = 0
 cache/0/embolden = 0.0

@@ -1,6 +1,6 @@
-[gd_scene load_steps=6 format=3 uid="uid://cdk2qpw0x0e46"]
+[gd_scene format=3 uid="uid://cdk2qpw0x0e46"]
 
-[ext_resource type="Script" path="res://game/arena/Building.gd" id="1"]
+[ext_resource type="Script" uid="uid://0c68h3vydrwf" path="res://game/arena/Building.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://cauanxbiba0xe" path="res://assets/images/buildings/building_long_bottom.png" id="2"]
 [ext_resource type="Texture2D" uid="uid://dtlvwlkj25nv5" path="res://assets/images/buildings/building_long_top.png" id="3"]
 [ext_resource type="Texture2D" uid="uid://vretek2t6x6b" path="res://assets/images/white_pixel.png" id="4"]
@@ -9,39 +9,39 @@
 closed = false
 polygon = PackedVector2Array(-526, -176, 526, -176, 526, 176, -526, 176, -526, -176)
 
-[node name="Building" type="Node2D"]
+[node name="Building" type="Node2D" unique_id=963564005]
 script = ExtResource("1")
 
-[node name="Background" type="Sprite2D" parent="."]
+[node name="Background" type="Sprite2D" parent="." unique_id=2031510674]
 light_mask = 3
 texture = ExtResource("2")
 
-[node name="Foreground" type="Sprite2D" parent="."]
+[node name="Foreground" type="Sprite2D" parent="." unique_id=659252291]
 z_index = 1
 texture = ExtResource("3")
 
-[node name="BuildingArea" type="Area2D" parent="." groups=["building_area"]]
+[node name="BuildingArea" type="Area2D" parent="." unique_id=2025327163 groups=["building_area"]]
 monitorable = false
 
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="BuildingArea"]
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="BuildingArea" unique_id=1642049420]
 polygon = PackedVector2Array(-527, 177, 527, 177, 527, -177, -527, -177)
 
-[node name="BuildingArea2" type="StaticBody2D" parent="." groups=["building_area"]]
+[node name="BuildingArea2" type="StaticBody2D" parent="." unique_id=1112457646 groups=["building_area"]]
 collision_layer = 2
 collision_mask = 2
 
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="BuildingArea2"]
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="BuildingArea2" unique_id=997363317]
 build_mode = 1
 polygon = PackedVector2Array(-527, 177, 527, 177, 527, -177, -527, -177)
 
-[node name="Perimeter" type="Area2D" parent="." groups=["building_perimeter"]]
+[node name="Perimeter" type="Area2D" parent="." unique_id=704817239 groups=["building_perimeter"]]
 monitorable = false
 
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Perimeter"]
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Perimeter" unique_id=326948062]
 build_mode = 1
 polygon = PackedVector2Array(-547, 196.974, 547, 197.041, 547, -197.094, -547, -197)
 
-[node name="PointLight2D" type="PointLight2D" parent="."]
+[node name="PointLight2D" type="PointLight2D" parent="." unique_id=1818553114]
 light_mask = 0
 scale = Vector2(1100, 400)
 enabled = false
@@ -50,7 +50,7 @@ range_layer_max = 2
 range_item_cull_mask = 16
 texture = ExtResource("4")
 
-[node name="LightOccluder2D" type="LightOccluder2D" parent="."]
+[node name="LightOccluder2D" type="LightOccluder2D" parent="." unique_id=1265638429]
 occluder = SubResource("OccluderPolygon2D_atola")
 
 [connection signal="body_entered" from="BuildingArea" to="." method="_on_BuildingArea_body_entered"]

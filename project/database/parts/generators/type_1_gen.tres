@@ -1,24 +1,16 @@
-[gd_resource type="Resource" load_steps=2 format=3 uid="uid://b6p78ysag8iey"]
+[gd_resource type="Resource" format=3 uid="uid://b6p78ysag8iey"]
 
-[ext_resource type="Script" path="res://database/parts/generator.gd" id="1"]
+[ext_resource type="Script" uid="uid://b2ej1ey0tx5hu" path="res://database/parts/generator.gd" id="1"]
+[ext_resource type="AudioStream" uid="uid://csm1i2ls3ycus" path="res://assets/audio/sfx/generator_ambient/test.mp3" id="1_ekyi5"]
 
 [resource]
 script = ExtResource("1")
 part_name = "Average Civ Grade"
-price = 450.0
-tech_tier = 1
-composition = Dictionary[String, int]({"steel": 1000, "copper": 500, "cells": 6000})
 manufacturer_name = "Martel Shipping and SAV Manufacturing"
-tagline = ""
-description = ""
-shield_capacity = 15.0
-shield_strength = 2.0
-shield_regen_rate = 1.0
-shield_break_cooldown = 3.0
-heat_dispersion = 200
-heat_capacity = 250
-idle_threshold = 20.0
-battery_capacity = 250.0
-power_output = 20.0
-weapon_power_rating = 0.33
+price = 450.0
+composition = Dictionary[String, int]({
+"cells": 6000,
+"copper": 500,
+"steel": 1000
+})
 weight = 7.92

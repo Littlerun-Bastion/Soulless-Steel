@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bysgwd6rqr07g"]
 
-[ext_resource type="Script" path="res://game/test/probes/TransitionProbe.gd" id="1"]
+[ext_resource type="Script" uid="uid://btciqyncmtrdc" path="res://game/test/probes/TransitionProbe.gd" id="1"]
 
-[node name="TransitionProbe" type="Node"]
+[node name="TransitionProbe" type="Node" unique_id=861694712]
 script = ExtResource("1")

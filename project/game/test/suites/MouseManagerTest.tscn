@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://kvgy7b576obe"]
 
-[ext_resource type="Script" path="res://game/test/suites/MouseManagerTest.gd" id="1_suite"]
+[ext_resource type="Script" uid="uid://cyudhxk7bat7q" path="res://game/test/suites/MouseManagerTest.gd" id="1_suite"]
 
-[node name="MouseManagerTest" type="Node"]
+[node name="MouseManagerTest" type="Node" unique_id=929529660]
 script = ExtResource("1_suite")

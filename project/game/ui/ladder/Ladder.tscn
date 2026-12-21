@@ -1,7 +1,7 @@
-[gd_scene load_steps=11 format=3 uid="uid://b1grwa577skp"]
+[gd_scene format=3 uid="uid://b1grwa577skp"]
 
-[ext_resource type="Script" path="res://game/ui/ladder/Ladder.gd" id="1_agcil"]
-[ext_resource type="Script" path="res://game/ui/ParallaxBackgroundScrolling.gd" id="1_iy2ma"]
+[ext_resource type="Script" uid="uid://d0l0ey30bd7kp" path="res://game/ui/ladder/Ladder.gd" id="1_agcil"]
+[ext_resource type="Script" uid="uid://c4xe3wgl37nv3" path="res://game/ui/ParallaxBackgroundScrolling.gd" id="1_iy2ma"]
 [ext_resource type="Texture2D" uid="uid://b2n50oqbky7jq" path="res://assets/images/ui/menu/grid.png" id="2_yccjd"]
 [ext_resource type="Theme" uid="uid://butjorp5qm377" path="res://game/ui/HUDFont.tres" id="3_asuog"]
 [ext_resource type="PackedScene" uid="uid://barf05k0eqt63" path="res://game/ui/ladder/LadderLabel.tscn" id="4_h3ipx"]
@@ -24,7 +24,7 @@ border_color = Color(1, 1, 1, 1)
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2wbg2"]
 bg_color = Color(0, 0, 0, 1)
 
-[node name="Ladder" type="Control"]
+[node name="Ladder" type="Control" unique_id=367027662]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -34,16 +34,16 @@ grow_vertical = 2
 pivot_offset = Vector2(-611, -230)
 script = ExtResource("1_agcil")
 
-[node name="ParallaxBackground" type="ParallaxBackground" parent="."]
+[node name="ParallaxBackground" type="ParallaxBackground" parent="." unique_id=1303677715]
 scale = Vector2(0.75, 0.75)
 transform = Transform2D(0.75, 0, 0, 0.75, 0, 0)
 scroll_base_scale = Vector2(3, 1)
 script = ExtResource("1_iy2ma")
 
-[node name="BackLayer" type="ParallaxLayer" parent="ParallaxBackground"]
+[node name="BackLayer" type="ParallaxLayer" parent="ParallaxBackground" unique_id=640809557]
 motion_mirroring = Vector2(4000, 4000)
 
-[node name="ColorRect" type="ColorRect" parent="ParallaxBackground/BackLayer"]
+[node name="ColorRect" type="ColorRect" parent="ParallaxBackground/BackLayer" unique_id=258266202]
 show_behind_parent = true
 offset_left = -605.0
 offset_top = -726.0
@@ -54,34 +54,34 @@ size_flags_vertical = 3
 theme = SubResource("14")
 color = Color(0, 0, 0, 1)
 
-[node name="GridLayer" type="ParallaxLayer" parent="ParallaxBackground"]
+[node name="GridLayer" type="ParallaxLayer" parent="ParallaxBackground" unique_id=377089124]
 motion_mirroring = Vector2(4000, 4000)
 
-[node name="Grid" type="TextureRect" parent="ParallaxBackground/GridLayer"]
+[node name="Grid" type="TextureRect" parent="ParallaxBackground/GridLayer" unique_id=899276533]
 offset_left = -602.776
 offset_top = -721.705
 offset_right = 3397.22
 offset_bottom = 3278.3
 texture = ExtResource("2_yccjd")
 
-[node name="GridLayer2" type="ParallaxLayer" parent="ParallaxBackground"]
+[node name="GridLayer2" type="ParallaxLayer" parent="ParallaxBackground" unique_id=1384867599]
 modulate = Color(1, 1, 1, 0.14902)
 motion_scale = Vector2(-0.5, 1)
 motion_mirroring = Vector2(4000, 4000)
 
-[node name="Grid" type="TextureRect" parent="ParallaxBackground/GridLayer2"]
+[node name="Grid" type="TextureRect" parent="ParallaxBackground/GridLayer2" unique_id=2135341826]
 offset_left = -664.0
 offset_top = -794.667
 offset_right = 3336.0
 offset_bottom = 3205.34
 texture = ExtResource("2_yccjd")
 
-[node name="BackgroundElements" type="Control" parent="."]
+[node name="BackgroundElements" type="Control" parent="." unique_id=1807976145]
 anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 
-[node name="LowerBar" type="ColorRect" parent="BackgroundElements"]
+[node name="LowerBar" type="ColorRect" parent="BackgroundElements" unique_id=70376481]
 custom_minimum_size = Vector2(0, 15)
 layout_mode = 0
 anchor_top = 0.978755
@@ -92,13 +92,13 @@ offset_bottom = 1036.0
 pivot_offset = Vector2(0.0615444, 39.8171)
 color = Color(0, 0, 0, 1)
 
-[node name="LeftBar" type="ColorRect" parent="BackgroundElements"]
+[node name="LeftBar" type="ColorRect" parent="BackgroundElements" unique_id=1164376747]
 layout_mode = 0
 offset_right = 43.0
 offset_bottom = 1084.0
 color = Color(0, 0, 0, 1)
 
-[node name="RightBar" type="ColorRect" parent="BackgroundElements"]
+[node name="RightBar" type="ColorRect" parent="BackgroundElements" unique_id=2074657547]
 visible = false
 layout_mode = 0
 offset_left = 1383.0
@@ -106,7 +106,7 @@ offset_right = 1923.0
 offset_bottom = 1084.0
 color = Color(0, 0, 0, 1)
 
-[node name="UpperBar" type="ColorRect" parent="BackgroundElements"]
+[node name="UpperBar" type="ColorRect" parent="BackgroundElements" unique_id=715681569]
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 1
 anchors_preset = 10
@@ -117,28 +117,28 @@ offset_bottom = 207.0
 grow_horizontal = 2
 color = Color(0, 0, 0, 1)
 
-[node name="MainSystemContainer2" type="VBoxContainer" parent="BackgroundElements"]
-layout_mode = 2
+[node name="MainSystemContainer2" type="VBoxContainer" parent="BackgroundElements" unique_id=191292638]
+layout_mode = 0
 offset_left = 32.0
 offset_top = 47.0
 offset_right = 459.0
 offset_bottom = 100.0
 theme_override_constants/separation = -5
 
-[node name="Label" type="Label" parent="BackgroundElements/MainSystemContainer2"]
+[node name="Label" type="Label" parent="BackgroundElements/MainSystemContainer2" unique_id=2067134993]
 layout_mode = 2
 theme = ExtResource("3_asuog")
 theme_override_constants/outline_size = 2
 theme_override_font_sizes/font_size = 25
 text = "LADDER"
 
-[node name="Label2" type="Label" parent="BackgroundElements/MainSystemContainer2"]
+[node name="Label2" type="Label" parent="BackgroundElements/MainSystemContainer2" unique_id=936488708]
 layout_mode = 2
 theme = ExtResource("3_asuog")
 theme_override_font_sizes/font_size = 25
 text = "SAV_hUNTERos.EXE -LDR"
 
-[node name="SideBar1" type="ColorRect" parent="BackgroundElements"]
+[node name="SideBar1" type="ColorRect" parent="BackgroundElements" unique_id=532115969]
 custom_minimum_size = Vector2(2, 0)
 layout_mode = 0
 anchor_bottom = 1.0
@@ -146,7 +146,7 @@ offset_left = 12.0
 offset_right = 14.0
 offset_bottom = 1040.0
 
-[node name="SideBar2" type="ColorRect" parent="BackgroundElements"]
+[node name="SideBar2" type="ColorRect" parent="BackgroundElements" unique_id=1949144442]
 custom_minimum_size = Vector2(7, 0)
 layout_mode = 0
 anchor_bottom = 1.0
@@ -154,8 +154,8 @@ offset_left = 17.2305
 offset_right = 24.2305
 offset_bottom = 1040.0
 
-[node name="ScrollContainer" type="ScrollContainer" parent="."]
-layout_mode = 2
+[node name="ScrollContainer" type="ScrollContainer" parent="." unique_id=1603475480]
+layout_mode = 0
 offset_left = 46.0
 offset_top = 418.0
 offset_right = 475.0
@@ -163,38 +163,38 @@ offset_bottom = 1048.0
 theme = ExtResource("5_3wwhl")
 theme_override_styles/panel = SubResource("StyleBoxEmpty_hqt4t")
 
-[node name="LadderButtons" type="VBoxContainer" parent="ScrollContainer"]
+[node name="LadderButtons" type="VBoxContainer" parent="ScrollContainer" unique_id=943101776]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="LadderLabel" parent="ScrollContainer/LadderButtons" instance=ExtResource("4_h3ipx")]
+[node name="LadderLabel" parent="ScrollContainer/LadderButtons" unique_id=1356883551 instance=ExtResource("4_h3ipx")]
 layout_mode = 2
 
-[node name="LadderLabel2" parent="ScrollContainer/LadderButtons" instance=ExtResource("4_h3ipx")]
+[node name="LadderLabel2" parent="ScrollContainer/LadderButtons" unique_id=717301043 instance=ExtResource("4_h3ipx")]
 layout_mode = 2
 
-[node name="LadderLabel3" parent="ScrollContainer/LadderButtons" instance=ExtResource("4_h3ipx")]
+[node name="LadderLabel3" parent="ScrollContainer/LadderButtons" unique_id=1721482638 instance=ExtResource("4_h3ipx")]
 layout_mode = 2
 
-[node name="LadderLabel4" parent="ScrollContainer/LadderButtons" instance=ExtResource("4_h3ipx")]
+[node name="LadderLabel4" parent="ScrollContainer/LadderButtons" unique_id=879343335 instance=ExtResource("4_h3ipx")]
 layout_mode = 2
 
-[node name="LadderLabel5" parent="ScrollContainer/LadderButtons" instance=ExtResource("4_h3ipx")]
+[node name="LadderLabel5" parent="ScrollContainer/LadderButtons" unique_id=1369493867 instance=ExtResource("4_h3ipx")]
 layout_mode = 2
 
-[node name="LadderLabel6" parent="ScrollContainer/LadderButtons" instance=ExtResource("4_h3ipx")]
+[node name="LadderLabel6" parent="ScrollContainer/LadderButtons" unique_id=718181307 instance=ExtResource("4_h3ipx")]
 layout_mode = 2
 
-[node name="LadderLabel7" parent="ScrollContainer/LadderButtons" instance=ExtResource("4_h3ipx")]
+[node name="LadderLabel7" parent="ScrollContainer/LadderButtons" unique_id=1627145352 instance=ExtResource("4_h3ipx")]
 layout_mode = 2
 
-[node name="LadderLabel8" parent="ScrollContainer/LadderButtons" instance=ExtResource("4_h3ipx")]
+[node name="LadderLabel8" parent="ScrollContainer/LadderButtons" unique_id=1975335222 instance=ExtResource("4_h3ipx")]
 layout_mode = 2
 
-[node name="LadderLabel9" parent="ScrollContainer/LadderButtons" instance=ExtResource("4_h3ipx")]
+[node name="LadderLabel9" parent="ScrollContainer/LadderButtons" unique_id=11935026 instance=ExtResource("4_h3ipx")]
 layout_mode = 2
 
-[node name="VBoxContainer2" type="VBoxContainer" parent="."]
+[node name="VBoxContainer2" type="VBoxContainer" parent="." unique_id=1744615099]
 layout_mode = 0
 offset_left = 56.0
 offset_top = 265.0
@@ -202,21 +202,21 @@ offset_right = 456.0
 offset_bottom = 373.0
 theme_override_constants/separation = 20
 
-[node name="Button" type="Button" parent="VBoxContainer2"]
+[node name="Button" type="Button" parent="VBoxContainer2" unique_id=1935667826]
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 40
 disabled = true
 text = "Challenge"
 
-[node name="Button2" type="Button" parent="VBoxContainer2"]
+[node name="Button2" type="Button" parent="VBoxContainer2" unique_id=186162869]
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 40
 text = "EXHIBITION"
 icon_alignment = 1
 
-[node name="LeaderboardsName" type="Label" parent="."]
+[node name="LeaderboardsName" type="Label" parent="." unique_id=1939543439]
 layout_mode = 0
 offset_left = 477.0
 offset_top = 927.0
@@ -226,7 +226,7 @@ theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 100
 text = "CIV-GRADE"
 
-[node name="Tier" type="Label" parent="LeaderboardsName"]
+[node name="Tier" type="Label" parent="LeaderboardsName" unique_id=1575900714]
 layout_mode = 0
 offset_left = 2.0
 offset_top = 77.0
@@ -236,21 +236,21 @@ theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 50
 text = "C-tier"
 
-[node name="ColorRect" type="ColorRect" parent="."]
+[node name="ColorRect" type="ColorRect" parent="." unique_id=588319560]
 layout_mode = 0
 offset_left = 479.0
 offset_top = 418.0
 offset_right = 483.0
 offset_bottom = 921.0
 
-[node name="Payout" type="HBoxContainer" parent="ColorRect"]
-layout_mode = 2
+[node name="Payout" type="HBoxContainer" parent="ColorRect" unique_id=925692026]
+layout_mode = 0
 offset_left = 12.0
 offset_top = 458.0
 offset_right = 520.0
 offset_bottom = 521.0
 
-[node name="Label" type="Label" parent="ColorRect/Payout"]
+[node name="Label" type="Label" parent="ColorRect/Payout" unique_id=107069241]
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
@@ -258,29 +258,29 @@ theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
 theme_override_font_sizes/font_size = 60
 text = "PAYOUT:"
 
-[node name="Label2" type="Label" parent="ColorRect/Payout"]
+[node name="Label2" type="Label" parent="ColorRect/Payout" unique_id=728351056]
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 60
 text = "100000"
 
-[node name="Label3" type="Label" parent="ColorRect/Payout"]
+[node name="Label3" type="Label" parent="ColorRect/Payout" unique_id=374047267]
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 45
 text = "c"
 vertical_alignment = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="ColorRect"]
+[node name="VBoxContainer" type="VBoxContainer" parent="ColorRect" unique_id=113824113]
 layout_mode = 0
 offset_left = 12.0
 offset_right = 123.0
 offset_bottom = 43.0
 
-[node name="Arena" type="HBoxContainer" parent="ColorRect/VBoxContainer"]
+[node name="Arena" type="HBoxContainer" parent="ColorRect/VBoxContainer" unique_id=395019966]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="ColorRect/VBoxContainer/Arena"]
+[node name="Label" type="Label" parent="ColorRect/VBoxContainer/Arena" unique_id=327632358]
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
@@ -288,16 +288,16 @@ theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
 theme_override_font_sizes/font_size = 40
 text = "Arena:"
 
-[node name="Label2" type="Label" parent="ColorRect/VBoxContainer/Arena"]
+[node name="Label2" type="Label" parent="ColorRect/VBoxContainer/Arena" unique_id=1958615898]
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 40
 text = "Old gate"
 
-[node name="Conditions" type="HBoxContainer" parent="ColorRect/VBoxContainer"]
+[node name="Conditions" type="HBoxContainer" parent="ColorRect/VBoxContainer" unique_id=420460142]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="ColorRect/VBoxContainer/Conditions"]
+[node name="Label" type="Label" parent="ColorRect/VBoxContainer/Conditions" unique_id=1307725440]
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
@@ -305,16 +305,16 @@ theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
 theme_override_font_sizes/font_size = 40
 text = "Conditions:"
 
-[node name="Label2" type="Label" parent="ColorRect/VBoxContainer/Conditions"]
+[node name="Label2" type="Label" parent="ColorRect/VBoxContainer/Conditions" unique_id=1177364536]
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 40
 text = "Clear"
 
-[node name="Temperature" type="HBoxContainer" parent="ColorRect/VBoxContainer"]
+[node name="Temperature" type="HBoxContainer" parent="ColorRect/VBoxContainer" unique_id=628727397]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="ColorRect/VBoxContainer/Temperature"]
+[node name="Label" type="Label" parent="ColorRect/VBoxContainer/Temperature" unique_id=1816558589]
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
@@ -322,16 +322,16 @@ theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
 theme_override_font_sizes/font_size = 40
 text = "Temperature:"
 
-[node name="Label2" type="Label" parent="ColorRect/VBoxContainer/Temperature"]
+[node name="Label2" type="Label" parent="ColorRect/VBoxContainer/Temperature" unique_id=78183561]
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 40
 text = "Low"
 
-[node name="Opponents" type="HBoxContainer" parent="ColorRect/VBoxContainer"]
+[node name="Opponents" type="HBoxContainer" parent="ColorRect/VBoxContainer" unique_id=1129178279]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="ColorRect/VBoxContainer/Opponents"]
+[node name="Label" type="Label" parent="ColorRect/VBoxContainer/Opponents" unique_id=2116111760]
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
@@ -339,13 +339,13 @@ theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
 theme_override_font_sizes/font_size = 40
 text = "Opponents:"
 
-[node name="Label2" type="Label" parent="ColorRect/VBoxContainer/Opponents"]
+[node name="Label2" type="Label" parent="ColorRect/VBoxContainer/Opponents" unique_id=490856500]
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 40
 text = "'Signature'"
 
-[node name="StartMatch" type="Button" parent="."]
+[node name="StartMatch" type="Button" parent="." unique_id=2058950165]
 layout_mode = 0
 offset_left = 1488.0
 offset_top = 960.0
@@ -355,7 +355,7 @@ theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 50
 text = "Start Match"
 
-[node name="VBoxContainer" type="VBoxContainer" parent="StartMatch"]
+[node name="VBoxContainer" type="VBoxContainer" parent="StartMatch" unique_id=2099859610]
 layout_mode = 0
 offset_top = -246.0
 offset_right = 400.0
@@ -363,28 +363,28 @@ offset_bottom = -26.0
 theme_override_constants/separation = 20
 alignment = 2
 
-[node name="Button4" type="Button" parent="StartMatch/VBoxContainer"]
+[node name="Button4" type="Button" parent="StartMatch/VBoxContainer" unique_id=1562217883]
 layout_mode = 2
 theme_override_font_sizes/font_size = 35
 text = "Main Menu"
 
-[node name="Button" type="Button" parent="StartMatch/VBoxContainer"]
+[node name="Button" type="Button" parent="StartMatch/VBoxContainer" unique_id=909432150]
 layout_mode = 2
 theme_override_font_sizes/font_size = 35
 text = "Hangar"
 
-[node name="Button2" type="Button" parent="StartMatch/VBoxContainer"]
+[node name="Button2" type="Button" parent="StartMatch/VBoxContainer" unique_id=342265748]
 layout_mode = 2
 theme_override_font_sizes/font_size = 35
 text = "Store"
 
-[node name="Button3" type="Button" parent="StartMatch/VBoxContainer"]
+[node name="Button3" type="Button" parent="StartMatch/VBoxContainer" unique_id=109963852]
 layout_mode = 2
 theme_override_font_sizes/font_size = 35
 disabled = true
 text = "PilotRelay"
 
-[node name="Label2" type="Label" parent="."]
+[node name="Label2" type="Label" parent="." unique_id=1228509056]
 layout_mode = 0
 offset_left = 52.0
 offset_top = 111.0
@@ -394,7 +394,7 @@ theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 60
 text = "Central African Republic"
 
-[node name="Label3" type="Label" parent="Label2"]
+[node name="Label3" type="Label" parent="Label2" unique_id=635907961]
 layout_mode = 0
 offset_left = 1.0
 offset_top = 57.0
@@ -404,7 +404,7 @@ theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 35
 text = "Regional Ladder"
 
-[node name="PayoutScreen" type="Panel" parent="."]
+[node name="PayoutScreen" type="Panel" parent="." unique_id=648365032]
 visible = false
 custom_minimum_size = Vector2(1200, 600)
 layout_mode = 1
@@ -421,7 +421,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_ws5ka")
 
-[node name="Label" type="Label" parent="PayoutScreen"]
+[node name="Label" type="Label" parent="PayoutScreen" unique_id=666346998]
 layout_mode = 1
 offset_left = 20.0
 offset_top = 20.0
@@ -431,99 +431,99 @@ theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 60
 text = "Payout"
 
-[node name="ColorRect" type="ColorRect" parent="PayoutScreen/Label"]
+[node name="ColorRect" type="ColorRect" parent="PayoutScreen/Label" unique_id=413332917]
 layout_mode = 0
 offset_left = 222.0
 offset_top = 13.0
 offset_right = 1160.0
 offset_bottom = 33.0
 
-[node name="ColorRect2" type="ColorRect" parent="PayoutScreen/Label"]
+[node name="ColorRect2" type="ColorRect" parent="PayoutScreen/Label" unique_id=64474191]
 layout_mode = 0
 offset_left = 222.0
 offset_top = 39.0
 offset_right = 1160.0
 offset_bottom = 45.0
 
-[node name="ColorRect" type="ColorRect" parent="PayoutScreen"]
+[node name="ColorRect" type="ColorRect" parent="PayoutScreen" unique_id=820646097]
 layout_mode = 0
 offset_left = 20.0
 offset_top = 76.0
 offset_right = 1180.0
 offset_bottom = 80.0
 
-[node name="VBoxContainer2" type="VBoxContainer" parent="PayoutScreen"]
-layout_mode = 2
+[node name="VBoxContainer2" type="VBoxContainer" parent="PayoutScreen" unique_id=1116548508]
+layout_mode = 0
 offset_left = 19.0
 offset_top = 431.0
 offset_right = 168.0
 offset_bottom = 601.0
 
-[node name="Label2" type="Label" parent="PayoutScreen/VBoxContainer2"]
+[node name="Label2" type="Label" parent="PayoutScreen/VBoxContainer2" unique_id=285126884]
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 25
 text = "Total:"
 
-[node name="HBoxContainer" type="HBoxContainer" parent="PayoutScreen/VBoxContainer2"]
+[node name="HBoxContainer" type="HBoxContainer" parent="PayoutScreen/VBoxContainer2" unique_id=1451551764]
 layout_mode = 2
 
-[node name="Label3" type="Label" parent="PayoutScreen/VBoxContainer2/HBoxContainer"]
+[node name="Label3" type="Label" parent="PayoutScreen/VBoxContainer2/HBoxContainer" unique_id=2030862430]
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 40
 text = "0"
 
-[node name="Label4" type="Label" parent="PayoutScreen/VBoxContainer2/HBoxContainer"]
+[node name="Label4" type="Label" parent="PayoutScreen/VBoxContainer2/HBoxContainer" unique_id=184424283]
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 35
 text = "c"
 vertical_alignment = 2
 
-[node name="Label3" type="Label" parent="PayoutScreen/VBoxContainer2"]
+[node name="Label3" type="Label" parent="PayoutScreen/VBoxContainer2" unique_id=697357730]
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 30
 text = "Balance:"
 
-[node name="HBoxContainer2" type="HBoxContainer" parent="PayoutScreen/VBoxContainer2"]
+[node name="HBoxContainer2" type="HBoxContainer" parent="PayoutScreen/VBoxContainer2" unique_id=2107152199]
 layout_mode = 2
 
-[node name="Label3" type="Label" parent="PayoutScreen/VBoxContainer2/HBoxContainer2"]
+[node name="Label3" type="Label" parent="PayoutScreen/VBoxContainer2/HBoxContainer2" unique_id=911400398]
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 40
 text = "0"
 
-[node name="Label4" type="Label" parent="PayoutScreen/VBoxContainer2/HBoxContainer2"]
+[node name="Label4" type="Label" parent="PayoutScreen/VBoxContainer2/HBoxContainer2" unique_id=1578010083]
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 35
 text = "c"
 vertical_alignment = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="PayoutScreen"]
+[node name="VBoxContainer" type="VBoxContainer" parent="PayoutScreen" unique_id=1511358338]
 layout_mode = 0
 offset_left = 20.0
 offset_top = 89.0
 offset_right = 1180.0
 offset_bottom = 463.0
 
-[node name="VBoxContainer2" type="VBoxContainer" parent="PayoutScreen/VBoxContainer"]
+[node name="VBoxContainer2" type="VBoxContainer" parent="PayoutScreen/VBoxContainer" unique_id=1566351760]
 layout_mode = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="PayoutScreen/VBoxContainer/VBoxContainer2"]
+[node name="HBoxContainer" type="HBoxContainer" parent="PayoutScreen/VBoxContainer/VBoxContainer2" unique_id=1977758335]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer"]
+[node name="Label" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer" unique_id=2092397776]
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 30
 text = "Base"
 
-[node name="Label4" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer"]
+[node name="Label4" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer" unique_id=1233473729]
 custom_minimum_size = Vector2(20, 0)
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
@@ -531,31 +531,31 @@ theme_override_font_sizes/font_size = 30
 text = "-"
 horizontal_alignment = 1
 
-[node name="Label2" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer"]
+[node name="Label2" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer" unique_id=1959001]
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 30
 text = "0
 "
 
-[node name="Label3" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer"]
+[node name="Label3" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer" unique_id=1789055268]
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 25
 text = "c"
 vertical_alignment = 2
 
-[node name="HBoxContainer2" type="HBoxContainer" parent="PayoutScreen/VBoxContainer/VBoxContainer2"]
+[node name="HBoxContainer2" type="HBoxContainer" parent="PayoutScreen/VBoxContainer/VBoxContainer2" unique_id=1065237479]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer2"]
+[node name="Label" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer2" unique_id=830135606]
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 30
 text = "WIN"
 
-[node name="Label4" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer2"]
+[node name="Label4" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer2" unique_id=1742914807]
 custom_minimum_size = Vector2(20, 0)
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
@@ -563,31 +563,31 @@ theme_override_font_sizes/font_size = 30
 text = "-"
 horizontal_alignment = 1
 
-[node name="Label2" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer2"]
+[node name="Label2" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer2" unique_id=290013094]
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 30
 text = "0
 "
 
-[node name="Label3" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer2"]
+[node name="Label3" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer2" unique_id=840285222]
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 25
 text = "c"
 vertical_alignment = 2
 
-[node name="HBoxContainer3" type="HBoxContainer" parent="PayoutScreen/VBoxContainer/VBoxContainer2"]
+[node name="HBoxContainer3" type="HBoxContainer" parent="PayoutScreen/VBoxContainer/VBoxContainer2" unique_id=261425548]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer3"]
+[node name="Label" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer3" unique_id=65393854]
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 30
 text = "Conduct"
 
-[node name="Label4" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer3"]
+[node name="Label4" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer3" unique_id=2024117314]
 custom_minimum_size = Vector2(20, 0)
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
@@ -595,43 +595,43 @@ theme_override_font_sizes/font_size = 30
 text = "-"
 horizontal_alignment = 1
 
-[node name="Label2" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer3"]
+[node name="Label2" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer3" unique_id=498200264]
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 30
 text = "-
 "
 
-[node name="Label5" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer3"]
+[node name="Label5" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer3" unique_id=1853939580]
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 30
 text = "0
 "
 
-[node name="Label3" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer3"]
+[node name="Label3" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer3" unique_id=897534468]
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 25
 text = "c"
 vertical_alignment = 2
 
-[node name="HBoxContainer4" type="HBoxContainer" parent="PayoutScreen/VBoxContainer/VBoxContainer2"]
+[node name="HBoxContainer4" type="HBoxContainer" parent="PayoutScreen/VBoxContainer/VBoxContainer2" unique_id=179339445]
 layout_mode = 2
 
-[node name="Panel" type="Panel" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer4"]
+[node name="Panel" type="Panel" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer4" unique_id=434869709]
 custom_minimum_size = Vector2(50, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_2wbg2")
 
-[node name="Label" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer4"]
+[node name="Label" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer4" unique_id=1372734411]
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 24
 text = "Pilot Kills"
 
-[node name="Label4" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer4"]
+[node name="Label4" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer4" unique_id=1286173158]
 custom_minimum_size = Vector2(20, 0)
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
@@ -639,36 +639,36 @@ theme_override_font_sizes/font_size = 30
 text = "-"
 horizontal_alignment = 1
 
-[node name="Label2" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer4"]
+[node name="Label2" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer4" unique_id=329299941]
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 25
 text = "0
 "
 
-[node name="Label3" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer4"]
+[node name="Label3" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer4" unique_id=1998057075]
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 20
 text = "c"
 vertical_alignment = 2
 
-[node name="HBoxContainer5" type="HBoxContainer" parent="PayoutScreen/VBoxContainer/VBoxContainer2"]
+[node name="HBoxContainer5" type="HBoxContainer" parent="PayoutScreen/VBoxContainer/VBoxContainer2" unique_id=701319987]
 layout_mode = 2
 
-[node name="Panel" type="Panel" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer5"]
+[node name="Panel" type="Panel" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer5" unique_id=2018821353]
 custom_minimum_size = Vector2(50, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_2wbg2")
 
-[node name="Label" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer5"]
+[node name="Label" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer5" unique_id=1496504917]
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 24
 text = "Performance"
 
-[node name="Label4" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer5"]
+[node name="Label4" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer5" unique_id=479963718]
 custom_minimum_size = Vector2(20, 0)
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
@@ -676,45 +676,45 @@ theme_override_font_sizes/font_size = 30
 text = "-"
 horizontal_alignment = 1
 
-[node name="Label2" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer5"]
+[node name="Label2" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer5" unique_id=1445662659]
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 25
 text = "0
 "
 
-[node name="Label3" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer5"]
+[node name="Label3" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2/HBoxContainer5" unique_id=1167830694]
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 20
 text = "c"
 vertical_alignment = 2
 
-[node name="KillWarning" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2"]
+[node name="KillWarning" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer2" unique_id=736308590]
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 25
 text = "You will not be rewarded for killing fellow pilots during a 
 league-sanctioned SPorting event."
 
-[node name="ColorRect" type="ColorRect" parent="PayoutScreen/VBoxContainer/VBoxContainer2"]
+[node name="ColorRect" type="ColorRect" parent="PayoutScreen/VBoxContainer/VBoxContainer2" unique_id=1558651434]
 custom_minimum_size = Vector2(0, 2)
 layout_mode = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="PayoutScreen/VBoxContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="PayoutScreen/VBoxContainer" unique_id=901307629]
 layout_mode = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="PayoutScreen/VBoxContainer/VBoxContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="PayoutScreen/VBoxContainer/VBoxContainer" unique_id=2068183201]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer/HBoxContainer"]
+[node name="Label" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer/HBoxContainer" unique_id=681317294]
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 30
 text = "Repairs"
 
-[node name="Label4" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer/HBoxContainer"]
+[node name="Label4" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer/HBoxContainer" unique_id=1604207374]
 custom_minimum_size = Vector2(20, 0)
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
@@ -722,31 +722,31 @@ theme_override_font_sizes/font_size = 30
 text = "-"
 horizontal_alignment = 1
 
-[node name="Label2" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer/HBoxContainer"]
+[node name="Label2" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer/HBoxContainer" unique_id=1299092887]
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 30
 text = "0
 "
 
-[node name="Label3" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer/HBoxContainer"]
+[node name="Label3" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer/HBoxContainer" unique_id=600808423]
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 25
 text = "c"
 vertical_alignment = 2
 
-[node name="HBoxContainer2" type="HBoxContainer" parent="PayoutScreen/VBoxContainer/VBoxContainer"]
+[node name="HBoxContainer2" type="HBoxContainer" parent="PayoutScreen/VBoxContainer/VBoxContainer" unique_id=942826101]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer/HBoxContainer2"]
+[node name="Label" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer/HBoxContainer2" unique_id=343242534]
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 30
 text = "Ammo"
 
-[node name="Label4" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer/HBoxContainer2"]
+[node name="Label4" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer/HBoxContainer2" unique_id=1964241710]
 custom_minimum_size = Vector2(20, 0)
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
@@ -754,25 +754,25 @@ theme_override_font_sizes/font_size = 30
 text = "-"
 horizontal_alignment = 1
 
-[node name="Label2" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer/HBoxContainer2"]
+[node name="Label2" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer/HBoxContainer2" unique_id=2052755979]
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 30
 text = "0
 "
 
-[node name="Label3" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer/HBoxContainer2"]
+[node name="Label3" type="Label" parent="PayoutScreen/VBoxContainer/VBoxContainer/HBoxContainer2" unique_id=1903138899]
 layout_mode = 2
 theme = ExtResource("5_3wwhl")
 theme_override_font_sizes/font_size = 25
 text = "c"
 vertical_alignment = 2
 
-[node name="ColorRect" type="ColorRect" parent="PayoutScreen/VBoxContainer/VBoxContainer"]
+[node name="ColorRect" type="ColorRect" parent="PayoutScreen/VBoxContainer/VBoxContainer" unique_id=1381571126]
 custom_minimum_size = Vector2(0, 2)
 layout_mode = 2
 
-[node name="Button" type="Button" parent="PayoutScreen"]
+[node name="Button" type="Button" parent="PayoutScreen" unique_id=1982630835]
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0

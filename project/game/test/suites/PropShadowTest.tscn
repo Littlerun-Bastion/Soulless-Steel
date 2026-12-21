@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dt3n8njy0ch0o"]
 
-[ext_resource type="Script" path="res://game/test/suites/PropShadowTest.gd" id="1_propshadow"]
+[ext_resource type="Script" uid="uid://edextwcwvd43" path="res://game/test/suites/PropShadowTest.gd" id="1_propshadow"]
 
-[node name="PropShadowTest" type="Node"]
+[node name="PropShadowTest" type="Node" unique_id=499522802]
 script = ExtResource("1_propshadow")

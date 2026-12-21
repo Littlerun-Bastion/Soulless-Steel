@@ -1,12 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://2ddvh1i7qgjo"]
 
-[ext_resource type="Script" path="res://database/parts/laser_beam.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://b3cvmrcwgxprd" path="res://database/parts/laser_beam.gd" id="1_script"]
 
-[node name="Beam" type="Node2D" groups=["projectile"]]
+[node name="Beam" type="Node2D" unique_id=705864696 groups=["projectile"]]
 script = ExtResource("1_script")
 part_name = "LZ1 Beam"
-sweep_time = 0.5
-linger_time = 0.15
-base_damage = 2
-armor_pen = 5
-heat_damage = 300.0

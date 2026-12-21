@@ -1,14 +1,11 @@
-[gd_resource type="Resource" load_steps=3 format=3 uid="uid://fjxp2dg75867"]
+[gd_resource type="Resource" format=3 uid="uid://fjxp2dg75867"]
 
 [ext_resource type="AudioStream" uid="uid://c72b0bjnjv3hn" path="res://assets/audio/sfx/small_impacts/shield_impact_light4.wav" id="1_jgimg"]
-[ext_resource type="Script" path="res://database/audio/SFX.gd" id="2_u7crg"]
+[ext_resource type="Script" uid="uid://uf26lv7114g8" path="res://database/audio/SFX.gd" id="2_u7crg"]
 
 [resource]
 script = ExtResource("2_u7crg")
 asset = ExtResource("1_jgimg")
-base_db = 0.0
 random_db_var = 0.2
-base_pitch = 1.0
 random_pitch_var = 0.05
-attenuation = 1.0
 max_range = 2500

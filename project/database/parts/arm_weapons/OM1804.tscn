@@ -1,6 +1,6 @@
-[gd_scene load_steps=8 format=3 uid="uid://cmgw7wxljkkib"]
+[gd_scene format=3 uid="uid://cmgw7wxljkkib"]
 
-[ext_resource type="Script" path="res://database/parts/weapon.gd" id="1_obyw8"]
+[ext_resource type="Script" uid="uid://oo5s1k62ue3h" path="res://database/parts/weapon.gd" id="1_obyw8"]
 [ext_resource type="Texture2D" uid="uid://bx5t227vy82l" path="res://assets/images/mechas/arm_weapons/OM1804/OM1804_PV.png" id="2_rstpj"]
 [ext_resource type="PackedScene" uid="uid://cwb3xahle5c6j" path="res://game/ui/effects/PressureMuzzleFlash.tscn" id="3_lpgfo"]
 [ext_resource type="PackedScene" uid="uid://rwxs1b27djpr" path="res://database/parts/projectiles/OM1804_projectile.tscn" id="4_8hb42"]
@@ -8,18 +8,21 @@
 [ext_resource type="Texture2D" uid="uid://0n03ct881jin" path="res://assets/images/mechas/arm_weapons/OM1804/OM1804_main.png" id="6_ej3no"]
 [ext_resource type="Texture2D" uid="uid://cx0xj30kwtgqw" path="res://assets/images/mechas/arm_weapons/OM1804/OM1804_glow.png" id="7_78xvo"]
 
-[node name="Part" type="Node"]
+[node name="Part" type="Node" unique_id=1924863087]
 script = ExtResource("1_obyw8")
 part_name = "OM1804"
-ai_engage_range = 2200
-tech_tier = 1
-composition = Dictionary[String, int]({"steel": 2260, "copper": 180, "electronics": 10})
 manufacturer_name = "Orontes Constructions"
 manufacturer_name_short = "Orontes"
 tagline = "Rivet Gun"
 price = 360.0
 weight = 4.1
 image = ExtResource("2_rstpj")
+composition = Dictionary[String, int]({
+"copper": 180,
+"electronics": 10,
+"steel": 2260
+})
+ai_engage_range = 2200
 muzzle_flash = ExtResource("3_lpgfo")
 muzzle_flash_size = 0.8
 muzzle_flash_speed = 1.1
@@ -43,22 +46,22 @@ shoot_single_sfx = "pressure_gun_light"
 sound_max_range = 7500
 sound_att = 1.75
 
-[node name="Sub" type="Sprite2D" parent="."]
+[node name="Sub" type="Sprite2D" parent="." unique_id=882340795]
 texture = ExtResource("5_aa7ck")
 
-[node name="Main" type="Sprite2D" parent="."]
+[node name="Main" type="Sprite2D" parent="." unique_id=688091923]
 texture = ExtResource("6_ej3no")
 
-[node name="Glow" type="Sprite2D" parent="."]
+[node name="Glow" type="Sprite2D" parent="." unique_id=1944237798]
 texture = ExtResource("7_78xvo")
 
-[node name="AttachPos" type="Marker2D" parent="."]
+[node name="AttachPos" type="Marker2D" parent="." unique_id=1028930376]
 position = Vector2(14.909, 35.9012)
 
-[node name="EjectorPos" type="Marker2D" parent="."]
+[node name="EjectorPos" type="Marker2D" parent="." unique_id=924638994]
 position = Vector2(-0.646783, 40.2722)
 
-[node name="ShootingPosArray" type="Node2D" parent="."]
+[node name="ShootingPosArray" type="Node2D" parent="." unique_id=702431760]
 
-[node name="ShootingPos" type="Marker2D" parent="ShootingPosArray"]
+[node name="ShootingPos" type="Marker2D" parent="ShootingPosArray" unique_id=1989948220]
 position = Vector2(0, -63.403)

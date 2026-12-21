@@ -1,9 +1,9 @@
-[gd_scene load_steps=3 format=3 uid="uid://bukexoji8hmrv"]
+[gd_scene format=3 uid="uid://bukexoji8hmrv"]
 
 [ext_resource type="Theme" uid="uid://d1jq50hkufdkk" path="res://game/customizer_buttons_theme.tres" id="2"]
-[ext_resource type="Script" path="res://game/ui/customizer/StatcardStat_boolean.gd" id="3"]
+[ext_resource type="Script" uid="uid://c1hjxbbhvd58s" path="res://game/ui/customizer/StatcardStat_boolean.gd" id="3"]
 
-[node name="StatcardStat" type="Control"]
+[node name="StatcardStat" type="Control" unique_id=1504211856]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 640.0
@@ -11,32 +11,32 @@ offset_bottom = 46.0
 theme = ExtResource("2")
 script = ExtResource("3")
 
-[node name="PanelContainer" type="PanelContainer" parent="."]
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=1050982171]
 layout_mode = 0
 offset_right = 640.0
 offset_bottom = 47.0
 theme = ExtResource("2")
 
-[node name="Values" type="HBoxContainer" parent="."]
+[node name="Values" type="HBoxContainer" parent="." unique_id=1139520623]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 3.0
 offset_right = 172.0
 offset_bottom = 49.0
 
-[node name="Title" type="Label" parent="Values"]
+[node name="Title" type="Label" parent="Values" unique_id=1922849049]
 custom_minimum_size = Vector2(505, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 30
 text = "Armor"
 
-[node name="Value" type="Label" parent="Values"]
+[node name="Value" type="Label" parent="Values" unique_id=165151807]
 layout_mode = 2
 theme_override_font_sizes/font_size = 35
 text = "Yes"
 vertical_alignment = 1
 
-[node name="Increments" type="Label" parent="Values"]
+[node name="Increments" type="Label" parent="Values" unique_id=575227043]
 layout_mode = 2
 theme_override_font_sizes/font_size = 25
 text = "[+++]"

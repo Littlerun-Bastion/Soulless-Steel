@@ -1,20 +1,20 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bw1ot5xrs7g7t"]
 
-[ext_resource type="Script" path="res://database/maps/Map.gd" id="1_87yrl"]
-[ext_resource type="Script" path="res://game/map/BuildingField.gd" id="2_ef0a7"]
-[ext_resource type="Script" path="res://game/map/props/PropSpriteLayer.gd" id="3_w2k88"]
-[ext_resource type="Texture2D" path="res://assets/images/map/props/vehicle_ambulance.png" id="4_6v0o3"]
-[ext_resource type="Texture2D" path="res://assets/images/map/props/vehicle_estate.png" id="5_uo7xi"]
-[ext_resource type="Texture2D" path="res://assets/images/map/props/vehicle_hatchback.png" id="6_xj053"]
-[ext_resource type="Texture2D" path="res://assets/images/map/props/vehicle_pickup.png" id="7_7kwcp"]
-[ext_resource type="Texture2D" path="res://assets/images/map/props/vehicle_sports.png" id="8_w708v"]
-[ext_resource type="Texture2D" path="res://assets/images/map/props/vehicle_suv.png" id="9_8dq7k"]
-[ext_resource type="Texture2D" path="res://assets/images/map/props/vehicle_fire_engine.png" id="10_pxwvv"]
-[ext_resource type="Texture2D" path="res://assets/images/map/props/vehicle_minibus.png" id="11_vq4ve"]
-[ext_resource type="Script" path="res://game/map/props/PropSpawner.gd" id="12_u0c5d"]
-[ext_resource type="Script" path="res://game/map/props/PropSpawnPoint.gd" id="13_c2nni"]
-[ext_resource type="Script" path="res://game/map/props/VehicleField.gd" id="14_dxmor"]
-[ext_resource type="PackedScene" path="res://game/arena/ExitPoint.tscn" id="15_yppec"]
+[ext_resource type="Script" uid="uid://cvuj4dem66ujh" path="res://database/maps/Map.gd" id="1_87yrl"]
+[ext_resource type="Script" uid="uid://sty0gp8xiee4" path="res://game/map/BuildingField.gd" id="2_ef0a7"]
+[ext_resource type="Script" uid="uid://dju7n2qxab34x" path="res://game/map/props/PropSpriteLayer.gd" id="3_w2k88"]
+[ext_resource type="Texture2D" uid="uid://dvy6cxrrs7un1" path="res://assets/images/map/props/vehicle_ambulance.png" id="4_6v0o3"]
+[ext_resource type="Texture2D" uid="uid://d2m336g2iqey2" path="res://assets/images/map/props/vehicle_estate.png" id="5_uo7xi"]
+[ext_resource type="Texture2D" uid="uid://poay5exl0kk0" path="res://assets/images/map/props/vehicle_hatchback.png" id="6_xj053"]
+[ext_resource type="Texture2D" uid="uid://c24nmgi84pw4h" path="res://assets/images/map/props/vehicle_pickup.png" id="7_7kwcp"]
+[ext_resource type="Texture2D" uid="uid://wnje0o62lhpg" path="res://assets/images/map/props/vehicle_sports.png" id="8_w708v"]
+[ext_resource type="Texture2D" uid="uid://cyg7apof8hl4g" path="res://assets/images/map/props/vehicle_suv.png" id="9_8dq7k"]
+[ext_resource type="Texture2D" uid="uid://jljhn65rpf42" path="res://assets/images/map/props/vehicle_fire_engine.png" id="10_pxwvv"]
+[ext_resource type="Texture2D" uid="uid://ditivuhd4tfrq" path="res://assets/images/map/props/vehicle_minibus.png" id="11_vq4ve"]
+[ext_resource type="Script" uid="uid://b6crm0dv227tv" path="res://game/map/props/PropSpawner.gd" id="12_u0c5d"]
+[ext_resource type="Script" uid="uid://0p2cqotr5832" path="res://game/map/props/PropSpawnPoint.gd" id="13_c2nni"]
+[ext_resource type="Script" uid="uid://equtlqt0x6sc" path="res://game/map/props/VehicleField.gd" id="14_dxmor"]
+[ext_resource type="PackedScene" uid="uid://dwf22ocgt8ucl" path="res://game/arena/ExitPoint.tscn" id="15_yppec"]
 [ext_resource type="PackedScene" path="res://game/arena/StartPoint.tscn" id="17_ehxy7"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_7evry"]
@@ -428,8 +428,9 @@ polygon = PackedVector2Array(-3800, -3400, -3400, -3400, -3400, -3100, -3800, -3
 color = Color(0.16, 0.16, 0.16, 1)
 polygon = PackedVector2Array(-2900, -3000, -2600, -3000, -2600, -2600, -2900, -2600)
 
-[node name="Vehicles" type="Node2D" parent="." unique_id=1383144483]
+[node name="Vehicles" type="Node2D" parent="." unique_id=1383144483 node_paths=PackedStringArray("spawner")]
 script = ExtResource("3_w2k88")
+spawner = NodePath("../PropSpawner")
 spawner_path = NodePath("../PropSpawner")
 kinds = PackedStringArray("vehicle_wreck", "vehicle", "truck")
 textures = {

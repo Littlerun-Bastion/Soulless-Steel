@@ -1,13 +1,12 @@
-[gd_resource type="Resource" script_class="SalvageLoot" format=3]
+[gd_resource type="Resource" script_class="SalvageLoot" format=3 uid="uid://bt41ehgc0jtmu"]
 
-[ext_resource type="Script" path="res://game/map/salvage/SalvageLoot.gd" id="loot"]
-[ext_resource type="Script" path="res://game/map/salvage/SalvageLootEntry.gd" id="entry"]
-[ext_resource type="Resource" path="res://database/items/salvage/solar_panel.tres" id="item_0"]
+[ext_resource type="Script" uid="uid://dbwl10u1vl2st" path="res://game/map/salvage/SalvageLootEntry.gd" id="entry"]
+[ext_resource type="Resource" uid="uid://bt7wo2nntw7an" path="res://database/items/salvage/solar_panel.tres" id="item_0"]
+[ext_resource type="Script" uid="uid://7ma0olvj2lqs" path="res://game/map/salvage/SalvageLoot.gd" id="loot"]
 
 [sub_resource type="Resource" id="e0"]
 script = ExtResource("entry")
 item = ExtResource("item_0")
-chance = 1.0
 count = Vector2i(1, 12)
 per_amount = 4
 

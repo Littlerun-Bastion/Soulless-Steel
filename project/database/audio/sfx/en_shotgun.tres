@@ -1,6 +1,6 @@
-[gd_resource type="Resource" load_steps=3 format=3 uid="uid://d3rmy38lm1nv8"]
+[gd_resource type="Resource" format=3 uid="uid://d3rmy38lm1nv8"]
 
-[ext_resource type="Script" path="res://database/audio/SFX.gd" id="1"]
+[ext_resource type="Script" uid="uid://uf26lv7114g8" path="res://database/audio/SFX.gd" id="1"]
 [ext_resource type="AudioStream" uid="uid://csj5k4d5a3qwr" path="res://assets/audio/sfx/en_shotgun.ogg" id="2"]
 
 [resource]
@@ -8,7 +8,5 @@ script = ExtResource("1")
 asset = ExtResource("2")
 base_db = 4.0
 random_db_var = 1.0
-base_pitch = 1.0
 random_pitch_var = 0.2
-attenuation = 1.0
 max_range = 4500

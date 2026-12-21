@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://cvoq38sowt7x2"]
 
 [ext_resource type="PackedScene" path="res://game/entities/tick/TickSwarm.tscn" id="1_swarm"]
 
-[node name="TickBrood" instance=ExtResource("1_swarm")]
+[node name="TickBrood" unique_id=2090612777 instance=ExtResource("1_swarm")]
 brood = true

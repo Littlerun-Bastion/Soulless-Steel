@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" uid="uid://di6hvhwjjk7g7" path="res://game/ui/mech_os/MechWindow.gd" id="1_vjsfk"]
 [ext_resource type="Theme" uid="uid://c3dgk58unk2ta" path="res://game/ui/mech_os/MechTheme.tres" id="2_iop3p"]
-[ext_resource type="Script" path="res://game/ui/mech_os/WindowCloseButton.gd" id="3_close"]
-[ext_resource type="Script" path="res://game/ui/mech_os/FocusBrackets.gd" id="4_brackets"]
+[ext_resource type="Script" uid="uid://dpstkmplrxeg0" path="res://game/ui/mech_os/WindowCloseButton.gd" id="3_close"]
+[ext_resource type="Script" uid="uid://ca8hiia10udcg" path="res://game/ui/mech_os/FocusBrackets.gd" id="4_brackets"]
 
 [node name="MechWindow" type="Panel" unique_id=1016719863]
 clip_contents = true
@@ -17,6 +17,7 @@ custom_minimum_size = Vector2(0, 32)
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
+offset_bottom = 32.0
 grow_horizontal = 2
 mouse_filter = 1
 theme_type_variation = &"TitleBarUnfocused"
@@ -57,7 +58,7 @@ grow_horizontal = 2
 mouse_filter = 2
 theme_type_variation = &"WindowContent"
 
-[node name="FocusBrackets" type="Control" parent="."]
+[node name="FocusBrackets" type="Control" parent="." unique_id=329875023]
 visible = false
 layout_mode = 1
 anchors_preset = 15

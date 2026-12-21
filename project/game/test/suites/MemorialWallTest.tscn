@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://xrhkwkiwudn5"]
 
-[ext_resource type="Script" path="res://game/test/suites/MemorialWallTest.gd" id="1_memorial"]
+[ext_resource type="Script" uid="uid://b5vcwg7k5j5om" path="res://game/test/suites/MemorialWallTest.gd" id="1_memorial"]
 
-[node name="MemorialWallTest" type="Node"]
+[node name="MemorialWallTest" type="Node" unique_id=50083152]
 script = ExtResource("1_memorial")

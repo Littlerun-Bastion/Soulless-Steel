@@ -100,8 +100,8 @@ func _test_solid() -> void:
 	check(solid.building_at(stalker.global_position) < 0, "an Entity stops at it too")
 	stalker.queue_free()
 
-	var ready := await wait_until(func(): return solid.routes_ready(), 10.0)
-	if check(ready, "the route grid is built"):
+	var built := await wait_until(func(): return solid.routes_ready(), 10.0)
+	if check(built, "the route grid is built"):
 		check(is_inf(solid.route_cost_at(Vector2(200, 200))), "no route goes through the building")
 		check(solid.is_in_solid(Vector2(200, 200)), "and NPC steering reads it as solid")
 

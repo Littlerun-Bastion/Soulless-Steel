@@ -8,15 +8,17 @@
 [node name="Part3" type="Node" unique_id=121581968]
 script = ExtResource("1_1eppx")
 part_name = "'Barong' GTk-1Cr Shoulder"
-frame = "'Barong' GTk-1Cr"
-price = 550.0
-tech_tier = 1
-composition = Dictionary[String, int]({"steel": 3900, "copper": 240, "oil": 195000})
 manufacturer_name = "PT Gajah Teknis"
 manufacturer_name_short = "Gajah Tek"
 tagline = "Heavyweight"
+price = 550.0
+composition = Dictionary[String, int]({
+"copper": 240,
+"oil": 195000,
+"steel": 3900
+})
+frame = "'Barong' GTk-1Cr"
 image = ExtResource("2_s7mal")
-shield_strength = 2.0
 stability = 115.0
 arms_accuracy_modifier = 1.3
 melee_modifier = 1.1

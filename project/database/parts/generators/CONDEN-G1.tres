@@ -1,23 +1,26 @@
-[gd_resource type="Resource" load_steps=2 format=2]
+[gd_resource type="Resource" format=3 uid="uid://cr384wyyuqg37"]
 
-[ext_resource path="res://database/parts/generator.gd" type="Script" id=1]
+[ext_resource type="Script" uid="uid://b2ej1ey0tx5hu" path="res://database/parts/generator.gd" id="1"]
+[ext_resource type="AudioStream" uid="uid://csm1i2ls3ycus" path="res://assets/audio/sfx/generator_ambient/test.mp3" id="1_i4glw"]
 
 [resource]
-script = ExtResource( 1 )
+script = ExtResource("1")
 part_name = "EGV-P1L"
+manufacturer_name = "Espada Electronica"
 price = 850.0
 tech_tier = 2
-composition = Dictionary[String, int]({"steel": 2000, "copper": 750, "cells": 6000, "avi_polymer": 26800, "nt_fluid": 20000, "fissile_materials": 3})
-manufacturer_name = "Espada Electronica"
-tagline = ""
+composition = Dictionary[String, int]({
+"avi_polymer": 26800,
+"cells": 6000,
+"copper": 750,
+"fissile_materials": 3,
+"nt_fluid": 20000,
+"steel": 2000
+})
 description = "Heavier version of the P1 generator, with upgraded shield and heat capacity. Battery performance remains poor. Fairly effective but unnecessarily heavy."
 shield_capacity = 20.0
 shield_strength = 3.0
 shield_regen_rate = 1.5
-shield_break_cooldown = 3.0
-heat_dispersion = 138
-heat_capacity = 272
-idle_threshold = 24.0
 battery_capacity = 500.0
 power_output = 30.0
 weapon_power_rating = 0.66

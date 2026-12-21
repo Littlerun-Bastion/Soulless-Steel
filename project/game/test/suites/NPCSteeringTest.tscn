@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dvipvecmiliup"]
 
-[ext_resource type="Script" path="res://game/test/suites/NPCSteeringTest.gd" id="1_steer"]
+[ext_resource type="Script" uid="uid://bt838557xwr28" path="res://game/test/suites/NPCSteeringTest.gd" id="1_steer"]
 
-[node name="NPCSteeringTest" type="Node"]
+[node name="NPCSteeringTest" type="Node" unique_id=1025751260]
 script = ExtResource("1_steer")

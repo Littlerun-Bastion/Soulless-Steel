@@ -1,10 +1,10 @@
-[gd_scene load_steps=4 format=3 uid="uid://b5gglnlm4ys3c"]
+[gd_scene format=3 uid="uid://b5gglnlm4ys3c"]
 
 [ext_resource type="Theme" uid="uid://d1jq50hkufdkk" path="res://game/customizer_buttons_theme.tres" id="2"]
-[ext_resource type="Script" path="res://game/ui/customizer/StatcardStat_gradient.gd" id="3"]
+[ext_resource type="Script" uid="uid://27muekdn55eo" path="res://game/ui/customizer/StatcardStat_gradient.gd" id="3"]
 [ext_resource type="Texture2D" path="res://game/fx/Heatmaps/Whitehot.tres" id="4"]
 
-[node name="StatcardStat" type="Control"]
+[node name="StatcardStat" type="Control" unique_id=1858324259]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 640.0
@@ -12,13 +12,13 @@ offset_bottom = 46.0
 theme = ExtResource("2")
 script = ExtResource("3")
 
-[node name="PanelContainer" type="PanelContainer" parent="."]
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=949158166]
 layout_mode = 0
 offset_right = 640.0
 offset_bottom = 47.0
 theme = ExtResource("2")
 
-[node name="TextureRect" type="TextureRect" parent="."]
+[node name="TextureRect" type="TextureRect" parent="." unique_id=878581599]
 layout_mode = 0
 offset_left = 5.0
 offset_top = 26.0
@@ -27,14 +27,14 @@ offset_bottom = 39.0
 texture = ExtResource("4")
 expand_mode = 1
 
-[node name="Label" type="Label" parent="TextureRect"]
+[node name="Label" type="Label" parent="TextureRect" unique_id=486207139]
 layout_mode = 0
 offset_top = -14.0
 offset_right = 8.0
 offset_bottom = 2.0
 text = "0"
 
-[node name="Label2" type="Label" parent="TextureRect"]
+[node name="Label2" type="Label" parent="TextureRect" unique_id=82704123]
 layout_mode = 0
 offset_left = 609.0
 offset_top = -14.0
@@ -42,7 +42,7 @@ offset_right = 630.0
 offset_bottom = 5.0
 text = "500"
 
-[node name="Title" type="Label" parent="TextureRect"]
+[node name="Title" type="Label" parent="TextureRect" unique_id=1997644900]
 layout_mode = 0
 offset_left = -2.0
 offset_top = -21.0

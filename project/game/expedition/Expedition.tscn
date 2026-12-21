@@ -1,10 +1,10 @@
-[gd_scene load_steps=12 format=3 uid="uid://rb322e1okgbo"]
+[gd_scene format=3 uid="uid://rb322e1okgbo"]
 
 [ext_resource type="Script" uid="uid://cnmpo0q6dmbu8" path="res://game/expedition/Expedition.gd" id="1_root"]
 [ext_resource type="Script" uid="uid://pdse1py3u5dq" path="res://game/expedition/ExpeditionDirector.gd" id="2_director"]
-[ext_resource type="PackedScene" path="res://database/maps/helwan_master.tscn" id="3_map"]
+[ext_resource type="PackedScene" uid="uid://dufu0jm0n1qyi" path="res://database/maps/helwan_master.tscn" id="3_map"]
 [ext_resource type="PackedScene" uid="uid://coobdqvll7004" path="res://game/ui/PlayerHUD.tscn" id="5_hud"]
-[ext_resource type="Script" path="res://game/arena/CasingsQueue.gd" id="6_casings_script"]
+[ext_resource type="Script" uid="uid://dc3siq22u0mj4" path="res://game/arena/CasingsQueue.gd" id="6_casings_script"]
 [ext_resource type="PackedScene" uid="uid://vvkhuyy3i00d" path="res://game/EjectorParticle.tscn" id="7_casing"]
 [ext_resource type="PackedScene" uid="uid://b2k1xpl1h6tme" path="res://game/ui/HeatmapEffects.tscn" id="8_heatmap"]
 [ext_resource type="PackedScene" uid="uid://d3krjr1dqbv7c" path="res://game/pause/PauseMenu.tscn" id="9_pause"]
@@ -12,67 +12,67 @@
 [ext_resource type="PackedScene" uid="uid://6hk3ar6y8oo8" path="res://game/ui/IntroAnimation.tscn" id="11_intro"]
 [ext_resource type="PackedScene" uid="uid://citfhbbsqdj5i" path="res://game/ui/Camera.tscn" id="12_cam"]
 
-[node name="Expedition" type="Node2D"]
+[node name="Expedition" type="Node2D" unique_id=65254802]
 script = ExtResource("1_root")
 records_losses = true
 
-[node name="Map" parent="." instance=ExtResource("3_map")]
+[node name="Map" parent="." unique_id=55748882 instance=ExtResource("3_map")]
 
-; In-match visual feedback containers (mirrors Arena's structure).
-; Particles and one-shot effects get spawned under these at runtime.
-[node name="Casings" type="Node2D" parent="."]
+[node name="Casings" type="Node2D" parent="." unique_id=92137078]
+editor_description = "In-match visual feedback containers (mirrors Arena's structure).
+Particles and one-shot effects get spawned under these at runtime."
 script = ExtResource("6_casings_script")
 casing = ExtResource("7_casing")
 casings_count = 500
 
-[node name="Mechas" type="Node2D" parent="."]
+[node name="Mechas" type="Node2D" parent="." unique_id=994315791]
 
-[node name="ScrapParts" type="Node2D" parent="."]
+[node name="ScrapParts" type="Node2D" parent="." unique_id=16219001]
 
-[node name="Projectiles" type="Node2D" parent="."]
+[node name="Projectiles" type="Node2D" parent="." unique_id=296604823]
 
-[node name="Trails" type="Node2D" parent="."]
+[node name="Trails" type="Node2D" parent="." unique_id=850979392]
 
-[node name="Flashes" type="Node2D" parent="."]
+[node name="Flashes" type="Node2D" parent="." unique_id=1381802267]
 
-[node name="Smoke" type="Node2D" parent="."]
+[node name="Smoke" type="Node2D" parent="." unique_id=1381911790]
 
-[node name="Explosions" type="Node2D" parent="."]
+[node name="Explosions" type="Node2D" parent="." unique_id=1139819198]
 
-[node name="HeatmapEffects" parent="." instance=ExtResource("8_heatmap")]
+[node name="HeatmapEffects" parent="." unique_id=641588794 instance=ExtResource("8_heatmap")]
 
-; Debug overlay container — populated each frame when Debug.navigation = true.
-; Holds Line2D paths + target sprites for each NPC's current nav route.
-[node name="DebugNavigation" type="Node2D" parent="."]
+[node name="DebugNavigation" type="Node2D" parent="." unique_id=45296056]
+editor_description = "Debug overlay container — populated each frame when Debug.navigation = true.
+Holds Line2D paths + target sprites for each NPC's current nav route."
 
-; Free-cam for orbiting the world during dev. Disabled by default; press
-; debug_1 (insert key) to activate. Wheel zooms, edge pans.
-[node name="ArenaCamera" parent="." instance=ExtResource("12_cam")]
+[node name="ArenaCamera" parent="." unique_id=404478236 instance=ExtResource("12_cam")]
+editor_description = "Free-cam for orbiting the world during dev. Disabled by default; press
+debug_1 (insert key) to activate. Wheel zooms, edge pans."
 enabled = false
 zoom = Vector2(0.1, 0.1)
 position_smoothing_speed = 10.0
 drag_horizontal_enabled = false
 drag_vertical_enabled = false
 
-[node name="PlayerHUD" parent="." instance=ExtResource("5_hud")]
+[node name="PlayerHUD" parent="." unique_id=891547816 instance=ExtResource("5_hud")]
 
-[node name="GameOver" parent="." instance=ExtResource("10_gameover")]
+[node name="GameOver" parent="." unique_id=1397648240 instance=ExtResource("10_gameover")]
 
-[node name="PauseMenu" parent="." instance=ExtResource("9_pause")]
+[node name="PauseMenu" parent="." unique_id=968855047 instance=ExtResource("9_pause")]
 
-; Periodic ambient wind sound timer (currently a stub).
-[node name="WindsTimer" type="Timer" parent="."]
+[node name="WindsTimer" type="Timer" parent="." unique_id=740117777]
+editor_description = "Periodic ambient wind sound timer (currently a stub)."
 wait_time = 20.0
 autostart = true
 
-; Entrance animation. AI mechas stay paused until this animation_ending signal
-; fires (see _on_IntroAnimation_animation_ending in script).
-[node name="Intro" type="CanvasLayer" parent="."]
+[node name="Intro" type="CanvasLayer" parent="." unique_id=238992938]
+editor_description = "Entrance animation. AI mechas stay paused until this animation_ending signal
+fires (see _on_IntroAnimation_animation_ending in script)."
 layer = 2
 
-[node name="IntroAnimation" parent="Intro" instance=ExtResource("11_intro")]
+[node name="IntroAnimation" parent="Intro" unique_id=976911738 instance=ExtResource("11_intro")]
 
-[node name="ExpeditionDirector" type="Node" parent="."]
+[node name="ExpeditionDirector" type="Node" parent="." unique_id=1152332595]
 script = ExtResource("2_director")
 
 [connection signal="pause_toggle" from="PauseMenu" to="." method="_on_PauseMenu_pause_toggle"]

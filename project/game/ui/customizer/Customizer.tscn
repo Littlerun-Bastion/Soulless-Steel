@@ -1,7 +1,7 @@
-[gd_scene load_steps=26 format=3 uid="uid://bsyltjhiirffe"]
+[gd_scene format=3 uid="uid://bsyltjhiirffe"]
 
-[ext_resource type="Script" path="res://game/ui/ParallaxBackgroundScrolling.gd" id="2"]
-[ext_resource type="Script" path="res://game/ui/customizer/Customizer.gd" id="3"]
+[ext_resource type="Script" uid="uid://c4xe3wgl37nv3" path="res://game/ui/ParallaxBackgroundScrolling.gd" id="2"]
+[ext_resource type="Script" uid="uid://8ne2p11q1yni" path="res://game/ui/customizer/Customizer.gd" id="3"]
 [ext_resource type="Texture2D" uid="uid://cra1205ajebpl" path="res://assets/images/ui/menu/hardware_tab_selected.png" id="4"]
 [ext_resource type="Texture2D" uid="uid://d0yi8iberc76q" path="res://assets/images/ui/menu/equipment_tab_selected.png" id="5"]
 [ext_resource type="Theme" uid="uid://butjorp5qm377" path="res://game/ui/HUDFont.tres" id="5_rm4ic"]
@@ -17,28 +17,28 @@
 
 [sub_resource type="Theme" id="14"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vd7ux"]
-bg_color = Color(0.6, 0.6, 0.6, 0)
-border_width_bottom = 2
-border_color = Color(1, 1, 1, 1)
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_b5s5m"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_414lh"]
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_b5s5m"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bgaso"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vd7ux"]
 bg_color = Color(0.6, 0.6, 0.6, 0)
 border_width_bottom = 2
 border_color = Color(1, 1, 1, 1)
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_rot1g"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3nyvn"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bgaso"]
 bg_color = Color(0.6, 0.6, 0.6, 0)
 border_width_bottom = 2
 border_color = Color(1, 1, 1, 1)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_axi2k"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3nyvn"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_uy8tw"]
 bg_color = Color(0, 0, 0, 1)
@@ -60,7 +60,7 @@ border_width_right = 2
 border_width_bottom = 2
 border_color = Color(1, 1, 1, 1)
 
-[node name="Customizer" type="Control"]
+[node name="Customizer" type="Control" unique_id=1160287563]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -70,27 +70,27 @@ grow_vertical = 2
 pivot_offset = Vector2(-611, -230)
 script = ExtResource("3")
 
-[node name="Mecha" parent="." instance=ExtResource("9")]
+[node name="Mecha" parent="." unique_id=1204724151 instance=ExtResource("9")]
 visible = false
 position = Vector2(1558.73, 500)
 scale = Vector2(1.25, 1.25)
 display_mode = true
 
-[node name="ComparisonMecha" parent="." instance=ExtResource("9")]
+[node name="ComparisonMecha" parent="." unique_id=1295747722 instance=ExtResource("9")]
 position = Vector2(1558.73, 500)
 scale = Vector2(1.25, 1.25)
 display_mode = true
 
-[node name="ParallaxBackground" type="ParallaxBackground" parent="."]
+[node name="ParallaxBackground" type="ParallaxBackground" parent="." unique_id=618715477]
 scale = Vector2(0.75, 0.75)
 transform = Transform2D(0.75, 0, 0, 0.75, 0, 0)
 scroll_base_scale = Vector2(3, 1)
 script = ExtResource("2")
 
-[node name="BackLayer" type="ParallaxLayer" parent="ParallaxBackground"]
+[node name="BackLayer" type="ParallaxLayer" parent="ParallaxBackground" unique_id=512832784]
 motion_mirroring = Vector2(4000, 4000)
 
-[node name="ColorRect" type="ColorRect" parent="ParallaxBackground/BackLayer"]
+[node name="ColorRect" type="ColorRect" parent="ParallaxBackground/BackLayer" unique_id=696099413]
 show_behind_parent = true
 offset_left = -605.0
 offset_top = -726.0
@@ -102,10 +102,10 @@ theme = SubResource("14")
 color = Color(0, 0, 0, 1)
 metadata/_edit_use_anchors_ = true
 
-[node name="GridLayer" type="ParallaxLayer" parent="ParallaxBackground"]
+[node name="GridLayer" type="ParallaxLayer" parent="ParallaxBackground" unique_id=519933015]
 motion_mirroring = Vector2(4000, 4000)
 
-[node name="Grid" type="TextureRect" parent="ParallaxBackground/GridLayer"]
+[node name="Grid" type="TextureRect" parent="ParallaxBackground/GridLayer" unique_id=1399737336]
 offset_left = -602.776
 offset_top = -721.705
 offset_right = 3397.22
@@ -113,12 +113,12 @@ offset_bottom = 3278.3
 texture = ExtResource("6")
 metadata/_edit_use_anchors_ = true
 
-[node name="GridLayer2" type="ParallaxLayer" parent="ParallaxBackground"]
+[node name="GridLayer2" type="ParallaxLayer" parent="ParallaxBackground" unique_id=598786673]
 modulate = Color(1, 1, 1, 0.14902)
 motion_scale = Vector2(-0.5, 1)
 motion_mirroring = Vector2(4000, 4000)
 
-[node name="Grid" type="TextureRect" parent="ParallaxBackground/GridLayer2"]
+[node name="Grid" type="TextureRect" parent="ParallaxBackground/GridLayer2" unique_id=1322056414]
 offset_left = -664.0
 offset_top = -794.667
 offset_right = 3336.0
@@ -126,12 +126,12 @@ offset_bottom = 3205.34
 texture = ExtResource("6")
 metadata/_edit_use_anchors_ = true
 
-[node name="BackgroundElements" type="Control" parent="."]
+[node name="BackgroundElements" type="Control" parent="." unique_id=613430674]
 anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 
-[node name="LowerBar" type="ColorRect" parent="BackgroundElements"]
+[node name="LowerBar" type="ColorRect" parent="BackgroundElements" unique_id=1451255308]
 custom_minimum_size = Vector2(0, 15)
 layout_mode = 0
 anchor_top = 0.978755
@@ -142,13 +142,13 @@ offset_bottom = 1036.0
 pivot_offset = Vector2(0.0615444, 39.8171)
 color = Color(0, 0, 0, 1)
 
-[node name="LeftBar" type="ColorRect" parent="BackgroundElements"]
+[node name="LeftBar" type="ColorRect" parent="BackgroundElements" unique_id=438404307]
 layout_mode = 0
 offset_right = 43.0
 offset_bottom = 1084.0
 color = Color(0, 0, 0, 1)
 
-[node name="RightBar" type="ColorRect" parent="BackgroundElements"]
+[node name="RightBar" type="ColorRect" parent="BackgroundElements" unique_id=1935228598]
 visible = false
 layout_mode = 0
 offset_left = 1383.0
@@ -156,7 +156,7 @@ offset_right = 1923.0
 offset_bottom = 1084.0
 color = Color(0, 0, 0, 1)
 
-[node name="UpperBar2" type="ColorRect" parent="BackgroundElements"]
+[node name="UpperBar2" type="ColorRect" parent="BackgroundElements" unique_id=1982279139]
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 1
 anchors_preset = 10
@@ -167,7 +167,7 @@ offset_bottom = 316.0
 grow_horizontal = 2
 color = Color(0, 0, 0, 1)
 
-[node name="UpperBar" type="ColorRect" parent="BackgroundElements"]
+[node name="UpperBar" type="ColorRect" parent="BackgroundElements" unique_id=1555517134]
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 0
 anchor_right = 1.0
@@ -176,28 +176,28 @@ offset_right = 1878.0
 offset_bottom = 207.0
 color = Color(0, 0, 0, 1)
 
-[node name="MainSystemContainer2" type="VBoxContainer" parent="BackgroundElements"]
-layout_mode = 2
+[node name="MainSystemContainer2" type="VBoxContainer" parent="BackgroundElements" unique_id=419038754]
+layout_mode = 0
 offset_left = 32.0
 offset_top = 47.0
 offset_right = 459.0
 offset_bottom = 100.0
 theme_override_constants/separation = -5
 
-[node name="Label" type="Label" parent="BackgroundElements/MainSystemContainer2"]
+[node name="Label" type="Label" parent="BackgroundElements/MainSystemContainer2" unique_id=1373357382]
 layout_mode = 2
 theme = ExtResource("5_rm4ic")
 theme_override_constants/outline_size = 2
 theme_override_font_sizes/font_size = 25
 text = "HANGAR"
 
-[node name="Label2" type="Label" parent="BackgroundElements/MainSystemContainer2"]
+[node name="Label2" type="Label" parent="BackgroundElements/MainSystemContainer2" unique_id=172166086]
 layout_mode = 2
 theme = ExtResource("5_rm4ic")
 theme_override_font_sizes/font_size = 25
 text = "SAV_hUNTERos.EXE -hgr"
 
-[node name="SideBar1" type="ColorRect" parent="BackgroundElements"]
+[node name="SideBar1" type="ColorRect" parent="BackgroundElements" unique_id=1714368192]
 custom_minimum_size = Vector2(2, 0)
 layout_mode = 0
 anchor_bottom = 1.0
@@ -205,7 +205,7 @@ offset_left = 12.0
 offset_right = 14.0
 offset_bottom = 1040.0
 
-[node name="SideBar2" type="ColorRect" parent="BackgroundElements"]
+[node name="SideBar2" type="ColorRect" parent="BackgroundElements" unique_id=40172801]
 custom_minimum_size = Vector2(7, 0)
 layout_mode = 0
 anchor_bottom = 1.0
@@ -213,7 +213,7 @@ offset_left = 17.2305
 offset_right = 24.2305
 offset_bottom = 1040.0
 
-[node name="MissingPartsScroll" type="ScrollContainer" parent="."]
+[node name="MissingPartsScroll" type="ScrollContainer" parent="." unique_id=2018238907]
 layout_mode = 0
 offset_left = 40.0
 offset_top = 213.527
@@ -221,15 +221,15 @@ offset_right = 1206.0
 offset_bottom = 240.527
 theme = ExtResource("8")
 
-[node name="MissingParts" type="Label" parent="MissingPartsScroll"]
+[node name="MissingParts" type="Label" parent="MissingPartsScroll" unique_id=544782121]
 layout_mode = 2
 
-[node name="PartCategories" type="Control" parent="."]
+[node name="PartCategories" type="Control" parent="." unique_id=583167928]
 anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 
-[node name="Hardware" type="GridContainer" parent="PartCategories"]
+[node name="Hardware" type="GridContainer" parent="PartCategories" unique_id=1185037070]
 visible = false
 layout_mode = 0
 offset_left = 40.0
@@ -239,7 +239,7 @@ offset_bottom = 385.0
 theme_override_constants/h_separation = 20
 columns = 4
 
-[node name="head" type="Button" parent="PartCategories/Hardware"]
+[node name="head" type="Button" parent="PartCategories/Hardware" unique_id=2075420749]
 custom_minimum_size = Vector2(275, 45)
 layout_mode = 2
 theme = ExtResource("8")
@@ -248,7 +248,7 @@ text = "Head"
 alignment = 0
 icon_alignment = 2
 
-[node name="core" type="Button" parent="PartCategories/Hardware"]
+[node name="core" type="Button" parent="PartCategories/Hardware" unique_id=1042642388]
 custom_minimum_size = Vector2(275, 45)
 layout_mode = 2
 theme = ExtResource("8")
@@ -257,7 +257,7 @@ text = "Core"
 alignment = 0
 icon_alignment = 2
 
-[node name="shoulders" type="Button" parent="PartCategories/Hardware"]
+[node name="shoulders" type="Button" parent="PartCategories/Hardware" unique_id=1460596310]
 custom_minimum_size = Vector2(275, 45)
 layout_mode = 2
 theme = ExtResource("8")
@@ -266,7 +266,7 @@ text = "Shoulders"
 alignment = 0
 icon_alignment = 2
 
-[node name="chassis" type="Button" parent="PartCategories/Hardware"]
+[node name="chassis" type="Button" parent="PartCategories/Hardware" unique_id=1132787670]
 custom_minimum_size = Vector2(275, 45)
 layout_mode = 2
 theme = ExtResource("8")
@@ -275,7 +275,7 @@ text = "Chassis"
 alignment = 0
 icon_alignment = 2
 
-[node name="Wetware" type="GridContainer" parent="PartCategories"]
+[node name="Wetware" type="GridContainer" parent="PartCategories" unique_id=163814272]
 visible = false
 layout_mode = 0
 offset_left = 40.0
@@ -285,7 +285,7 @@ offset_bottom = 385.0
 theme_override_constants/h_separation = 20
 columns = 4
 
-[node name="chipset" type="Button" parent="PartCategories/Wetware"]
+[node name="chipset" type="Button" parent="PartCategories/Wetware" unique_id=293430947]
 custom_minimum_size = Vector2(275, 45)
 layout_mode = 2
 theme = ExtResource("8")
@@ -294,7 +294,7 @@ text = "Chipset"
 alignment = 0
 icon_alignment = 2
 
-[node name="generator" type="Button" parent="PartCategories/Wetware"]
+[node name="generator" type="Button" parent="PartCategories/Wetware" unique_id=250876198]
 custom_minimum_size = Vector2(275, 45)
 layout_mode = 2
 theme = ExtResource("8")
@@ -303,7 +303,7 @@ text = "Generator"
 alignment = 0
 icon_alignment = 2
 
-[node name="thruster" type="Button" parent="PartCategories/Wetware"]
+[node name="thruster" type="Button" parent="PartCategories/Wetware" unique_id=423564379]
 custom_minimum_size = Vector2(275, 45)
 layout_mode = 2
 theme = ExtResource("8")
@@ -312,7 +312,7 @@ text = "Thruster"
 alignment = 0
 icon_alignment = 2
 
-[node name="Equipment" type="GridContainer" parent="PartCategories"]
+[node name="Equipment" type="GridContainer" parent="PartCategories" unique_id=1837932919]
 layout_mode = 0
 offset_left = 40.0
 offset_top = 325.0
@@ -321,7 +321,7 @@ offset_bottom = 385.0
 theme_override_constants/h_separation = 20
 columns = 4
 
-[node name="arm_weapon_right" type="Button" parent="PartCategories/Equipment"]
+[node name="arm_weapon_right" type="Button" parent="PartCategories/Equipment" unique_id=479515896]
 custom_minimum_size = Vector2(275, 45)
 layout_mode = 2
 theme = ExtResource("8")
@@ -330,7 +330,7 @@ text = "Right Arm"
 alignment = 0
 icon_alignment = 2
 
-[node name="arm_weapon_left" type="Button" parent="PartCategories/Equipment"]
+[node name="arm_weapon_left" type="Button" parent="PartCategories/Equipment" unique_id=967694884]
 custom_minimum_size = Vector2(275, 45)
 layout_mode = 2
 theme = ExtResource("8")
@@ -339,7 +339,7 @@ text = "Left Arm"
 alignment = 0
 icon_alignment = 2
 
-[node name="shoulder_weapon_right" type="Button" parent="PartCategories/Equipment"]
+[node name="shoulder_weapon_right" type="Button" parent="PartCategories/Equipment" unique_id=2054181529]
 custom_minimum_size = Vector2(275, 45)
 layout_mode = 2
 theme = ExtResource("8")
@@ -348,7 +348,7 @@ text = "R Shoulder"
 alignment = 0
 icon_alignment = 2
 
-[node name="shoulder_weapon_left" type="Button" parent="PartCategories/Equipment"]
+[node name="shoulder_weapon_left" type="Button" parent="PartCategories/Equipment" unique_id=1679960309]
 custom_minimum_size = Vector2(275, 45)
 layout_mode = 2
 theme = ExtResource("8")
@@ -357,12 +357,12 @@ text = "L Shoulder"
 alignment = 0
 icon_alignment = 2
 
-[node name="CategorySelectedUI" type="Control" parent="."]
+[node name="CategorySelectedUI" type="Control" parent="." unique_id=734665098]
 anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 
-[node name="Hardware" type="TextureRect" parent="CategorySelectedUI"]
+[node name="Hardware" type="TextureRect" parent="CategorySelectedUI" unique_id=668375825]
 layout_mode = 0
 offset_left = 43.44
 offset_top = 131.72
@@ -370,7 +370,7 @@ offset_right = 1872.44
 offset_bottom = 205.72
 texture = ExtResource("4")
 
-[node name="Wetware" type="TextureRect" parent="CategorySelectedUI"]
+[node name="Wetware" type="TextureRect" parent="CategorySelectedUI" unique_id=994442011]
 visible = false
 layout_mode = 0
 offset_left = 44.0
@@ -379,7 +379,7 @@ offset_right = 1873.0
 offset_bottom = 206.0
 texture = ExtResource("7")
 
-[node name="Equipment" type="TextureRect" parent="CategorySelectedUI"]
+[node name="Equipment" type="TextureRect" parent="CategorySelectedUI" unique_id=293358936]
 visible = false
 layout_mode = 0
 offset_left = 44.0
@@ -388,12 +388,12 @@ offset_right = 1873.0
 offset_bottom = 206.0
 texture = ExtResource("5")
 
-[node name="CategoryButtons" type="Control" parent="."]
+[node name="CategoryButtons" type="Control" parent="." unique_id=479275673]
 anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 
-[node name="Hardware" type="Button" parent="CategoryButtons"]
+[node name="Hardware" type="Button" parent="CategoryButtons" unique_id=208328440]
 layout_mode = 0
 offset_left = 46.0
 offset_top = 139.0
@@ -401,13 +401,13 @@ offset_right = 357.0
 offset_bottom = 199.0
 theme = ExtResource("8")
 theme_override_font_sizes/font_size = 60
-theme_override_styles/hover = SubResource("StyleBoxFlat_vd7ux")
-theme_override_styles/pressed = SubResource("StyleBoxEmpty_414lh")
 theme_override_styles/normal = SubResource("StyleBoxEmpty_b5s5m")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_414lh")
+theme_override_styles/hover = SubResource("StyleBoxFlat_vd7ux")
 text = "Hardware"
 icon_alignment = 1
 
-[node name="Wetware" type="Button" parent="CategoryButtons"]
+[node name="Wetware" type="Button" parent="CategoryButtons" unique_id=622586702]
 layout_mode = 0
 offset_left = 370.0
 offset_top = 139.0
@@ -415,13 +415,13 @@ offset_right = 681.0
 offset_bottom = 199.0
 theme = ExtResource("8")
 theme_override_font_sizes/font_size = 60
-theme_override_styles/hover = SubResource("StyleBoxFlat_bgaso")
-theme_override_styles/pressed = SubResource("StyleBoxEmpty_414lh")
 theme_override_styles/normal = SubResource("StyleBoxEmpty_rot1g")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_414lh")
+theme_override_styles/hover = SubResource("StyleBoxFlat_bgaso")
 text = "Wetware"
 icon_alignment = 1
 
-[node name="Equipment" type="Button" parent="CategoryButtons"]
+[node name="Equipment" type="Button" parent="CategoryButtons" unique_id=1715369405]
 layout_mode = 0
 offset_left = 692.0
 offset_top = 139.0
@@ -429,13 +429,13 @@ offset_right = 1003.0
 offset_bottom = 199.0
 theme = ExtResource("8")
 theme_override_font_sizes/font_size = 60
-theme_override_styles/hover = SubResource("StyleBoxFlat_3nyvn")
-theme_override_styles/pressed = SubResource("StyleBoxEmpty_414lh")
 theme_override_styles/normal = SubResource("StyleBoxTexture_axi2k")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_414lh")
+theme_override_styles/hover = SubResource("StyleBoxFlat_3nyvn")
 text = "weapons"
 icon_alignment = 1
 
-[node name="PartListContainer" type="ScrollContainer" parent="."]
+[node name="PartListContainer" type="ScrollContainer" parent="." unique_id=573898906]
 layout_mode = 0
 offset_left = 40.0
 offset_top = 377.0
@@ -443,18 +443,18 @@ offset_right = 533.0
 offset_bottom = 995.0
 theme = ExtResource("8")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="PartListContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="PartListContainer" unique_id=958179610]
 layout_mode = 2
 theme_override_constants/separation = 120
 
-[node name="WeightNodes" type="Control" parent="."]
+[node name="WeightNodes" type="Control" parent="." unique_id=760902414]
 anchors_preset = 0
 offset_left = 1216.0
 offset_top = 974.0
 offset_right = 1256.0
 offset_bottom = 1014.0
 
-[node name="CurrentBar" type="ProgressBar" parent="WeightNodes"]
+[node name="CurrentBar" type="ProgressBar" parent="WeightNodes" unique_id=1251460393]
 layout_mode = 0
 offset_right = 759.0
 offset_bottom = 44.0
@@ -464,7 +464,7 @@ theme_override_styles/fill = SubResource("StyleBoxFlat_chsvg")
 value = 75.0
 show_percentage = false
 
-[node name="ComparisonBar" type="ProgressBar" parent="WeightNodes"]
+[node name="ComparisonBar" type="ProgressBar" parent="WeightNodes" unique_id=2145631242]
 layout_mode = 0
 offset_left = 21.0
 offset_right = 780.0
@@ -475,7 +475,7 @@ theme_override_styles/fill = SubResource("StyleBoxFlat_chsvg")
 value = 75.0
 show_percentage = false
 
-[node name="WeightAmounts" type="VBoxContainer" parent="WeightNodes"]
+[node name="WeightAmounts" type="VBoxContainer" parent="WeightNodes" unique_id=1197736758]
 layout_mode = 0
 offset_left = -16.0
 offset_top = 5.0
@@ -484,17 +484,17 @@ offset_bottom = 85.0
 theme_override_constants/separation = 3
 alignment = 1
 
-[node name="CurrentWeight" type="HBoxContainer" parent="WeightNodes/WeightAmounts"]
+[node name="CurrentWeight" type="HBoxContainer" parent="WeightNodes/WeightAmounts" unique_id=1548156203]
 layout_mode = 2
 alignment = 1
 
-[node name="Value" type="Label" parent="WeightNodes/WeightAmounts/CurrentWeight"]
+[node name="Value" type="Label" parent="WeightNodes/WeightAmounts/CurrentWeight" unique_id=902248214]
 layout_mode = 2
 theme = ExtResource("8")
 theme_override_font_sizes/font_size = 30
 text = "4000"
 
-[node name="Metric" type="Label" parent="WeightNodes/WeightAmounts/CurrentWeight"]
+[node name="Metric" type="Label" parent="WeightNodes/WeightAmounts/CurrentWeight" unique_id=382097921]
 layout_mode = 2
 theme = ExtResource("8")
 theme_override_font_sizes/font_size = 20
@@ -502,21 +502,21 @@ text = "t"
 horizontal_alignment = 2
 vertical_alignment = 2
 
-[node name="Separator" type="ColorRect" parent="WeightNodes/WeightAmounts"]
+[node name="Separator" type="ColorRect" parent="WeightNodes/WeightAmounts" unique_id=1257947222]
 custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 
-[node name="MaxWeight" type="HBoxContainer" parent="WeightNodes/WeightAmounts"]
+[node name="MaxWeight" type="HBoxContainer" parent="WeightNodes/WeightAmounts" unique_id=484585042]
 layout_mode = 2
 alignment = 1
 
-[node name="Value" type="Label" parent="WeightNodes/WeightAmounts/MaxWeight"]
+[node name="Value" type="Label" parent="WeightNodes/WeightAmounts/MaxWeight" unique_id=1309080704]
 layout_mode = 2
 theme = ExtResource("8")
 theme_override_font_sizes/font_size = 30
 text = "4000"
 
-[node name="Metric" type="Label" parent="WeightNodes/WeightAmounts/MaxWeight"]
+[node name="Metric" type="Label" parent="WeightNodes/WeightAmounts/MaxWeight" unique_id=118610119]
 layout_mode = 2
 theme = ExtResource("8")
 theme_override_font_sizes/font_size = 20
@@ -524,7 +524,7 @@ text = "t"
 horizontal_alignment = 2
 vertical_alignment = 2
 
-[node name="Load" type="Button" parent="."]
+[node name="Load" type="Button" parent="." unique_id=1060584504]
 custom_minimum_size = Vector2(300, 60)
 layout_mode = 0
 offset_left = 1428.63
@@ -538,7 +538,7 @@ text = "SAVE/LOAD"
 alignment = 0
 icon_alignment = 2
 
-[node name="Exit" type="Button" parent="."]
+[node name="Exit" type="Button" parent="." unique_id=1927321245]
 custom_minimum_size = Vector2(300, 60)
 layout_mode = 0
 offset_left = 1660.0
@@ -552,8 +552,9 @@ text = "Exit"
 alignment = 0
 icon_alignment = 2
 
-[node name="Statcard" parent="." instance=ExtResource("10")]
+[node name="Statcard" parent="." unique_id=714665994 instance=ExtResource("10")]
 visible = false
+layout_mode = 0
 anchors_preset = 0
 anchor_right = 0.0
 anchor_bottom = 0.0
@@ -562,8 +563,9 @@ offset_top = 378.0
 offset_right = 1202.0
 offset_bottom = 974.0
 
-[node name="LoadScreen" parent="." instance=ExtResource("11")]
+[node name="LoadScreen" parent="." unique_id=1484270069 instance=ExtResource("11")]
 visible = false
+layout_mode = 0
 anchors_preset = 0
 anchor_right = 0.0
 anchor_bottom = 0.0
@@ -574,7 +576,7 @@ offset_bottom = -743.0
 grow_horizontal = 1
 grow_vertical = 1
 
-[node name="Overweight" type="Label" parent="."]
+[node name="Overweight" type="Label" parent="." unique_id=2135566135]
 visible = false
 layout_mode = 0
 offset_left = 391.217
@@ -586,13 +588,13 @@ theme_override_colors/font_color = Color(1, 0.27451, 0.211765, 1)
 theme_override_font_sizes/font_size = 30
 text = "overweight"
 
-[node name="TopBar" type="Control" parent="."]
+[node name="TopBar" type="Control" parent="." unique_id=149482913]
 anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 scale = Vector2(0.9, 0.9)
 
-[node name="Shield" parent="TopBar" instance=ExtResource("13")]
+[node name="Shield" parent="TopBar" unique_id=372037860 instance=ExtResource("13")]
 layout_mode = 1
 offset_left = 46.9076
 offset_top = 291.824
@@ -601,7 +603,7 @@ offset_bottom = 334.824
 stat_name = "shield_capacity"
 stat_label = "SHD"
 
-[node name="HeatCap" parent="TopBar" instance=ExtResource("13")]
+[node name="HeatCap" parent="TopBar" unique_id=1074928949 instance=ExtResource("13")]
 layout_mode = 1
 offset_left = 240.36
 offset_top = 244.094
@@ -610,7 +612,7 @@ offset_bottom = 287.094
 stat_name = "heat_capacity"
 stat_label = "H"
 
-[node name="HeatCap2" parent="TopBar" instance=ExtResource("13")]
+[node name="HeatCap2" parent="TopBar" unique_id=1856760538 instance=ExtResource("13")]
 layout_mode = 1
 offset_left = 266.165
 offset_top = 299.719
@@ -620,7 +622,7 @@ scale = Vector2(0.8, 0.8)
 stat_name = "heat_dispersion"
 stat_label = "H/S"
 
-[node name="Walkspeed" parent="TopBar" instance=ExtResource("13")]
+[node name="Walkspeed" parent="TopBar" unique_id=1022103360 instance=ExtResource("13")]
 layout_mode = 1
 offset_left = 443.588
 offset_top = 255.139
@@ -630,7 +632,7 @@ scale = Vector2(1.2, 1.2)
 stat_name = "max_speed"
 stat_label = "SPD"
 
-[node name="CurrentItemFrame" parent="." instance=ExtResource("14_75fbo")]
+[node name="CurrentItemFrame" parent="." unique_id=1637550436 instance=ExtResource("14_75fbo")]
 visible = false
 layout_mode = 1
 offset_left = 1322.0
@@ -638,7 +640,7 @@ offset_top = 855.0
 offset_right = -123.0
 offset_bottom = -105.0
 
-[node name="CommandLine" parent="." instance=ExtResource("14_um0cw")]
+[node name="CommandLine" parent="." unique_id=1546060507 instance=ExtResource("14_um0cw")]
 layout_mode = 0
 offset_left = 37.0
 offset_top = 1033.0

@@ -1,43 +1,43 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dufu0jm0n1qyi"]
 
-[ext_resource type="Script" uid="uid://cvuj4dem66ujh" path="res://database/maps/Map.gd" id="map"]
-[ext_resource type="PackedScene" path="res://database/maps/helwan_generated.tscn" id="generated"]
-[ext_resource type="PackedScene" path="res://game/arena/StartPoint.tscn" id="start"]
+[ext_resource type="Script" uid="uid://dsegr1pe7xsvg" path="res://game/map/EditorOnly.gd" id="editor_only"]
 [ext_resource type="PackedScene" uid="uid://dwf22ocgt8ucl" path="res://game/arena/ExitPoint.tscn" id="exit"]
-[ext_resource type="Script" path="res://game/map/EditorOnly.gd" id="editor_only"]
-[ext_resource type="Texture2D" path="res://assets/images/map/helwan/mockup_reference.png" id="mockup"]
+[ext_resource type="PackedScene" uid="uid://bueucd652vd3p" path="res://database/maps/helwan_generated.tscn" id="generated"]
+[ext_resource type="Script" uid="uid://cvuj4dem66ujh" path="res://database/maps/Map.gd" id="map"]
+[ext_resource type="Texture2D" uid="uid://g4aokdl0qgwo" path="res://assets/images/map/helwan/mockup_reference.png" id="mockup"]
 [ext_resource type="Resource" path="res://assets/maps/helwan/props.res" id="props"]
-[ext_resource type="Script" path="res://game/map/props/PropSpawner.gd" id="spawner"]
+[ext_resource type="Script" uid="uid://b6crm0dv227tv" path="res://game/map/props/PropSpawner.gd" id="spawner"]
+[ext_resource type="PackedScene" path="res://game/arena/StartPoint.tscn" id="start"]
 
 [sub_resource type="NavigationPolygon" id="NavPoly_Helwan"]
 vertices = PackedVector2Array(-50000, -50000, 50000, -50000, 50000, 50000, -50000, 50000)
 polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3)])
 outlines = Array[PackedVector2Array]([PackedVector2Array(-50000, -50000, 50000, -50000, 50000, 50000, -50000, 50000)])
 
-; Helwan: the map the game loads. Hand-made content lives here; the
-; generator never rewrites this file once it exists.
-;   BG/Generated   the generated city (helwan_generated.tscn), regenerated
-;                  by tools/helwan_map
-;   KeepOut        Polygon2D children: the generator builds nothing and
-;                  spawns no props inside them; rerun it after drawing one.
-;   DistrictZones  Polygon2D children with a "district" metadata
-;                  (residential, industrial, market or farmland): the
-;                  district painted by hand wins over the generator's.
-;   The outer border band of the map (MapBounds in the generated scene) is
-;   closed to mechas; markers stay in the play area inside it.
-;   PropSpawner    PropZone and PropSpawnPoint children add or clear props.
-;   Overheads      add OverheadPath (Line2D) children for more overpasses.
-;   Buildings      hand-made buildings (draw a KeepOut round each).
-[node name="Helwan" type="Node2D"]
+[node name="Helwan" type="Node2D" unique_id=482015116]
+editor_description = "Helwan: the map the game loads. Hand-made content lives here; the
+generator never rewrites this file once it exists.
+  BG/Generated   the generated city (helwan_generated.tscn), regenerated
+                 by tools/helwan_map
+  KeepOut        Polygon2D children: the generator builds nothing and
+                 spawns no props inside them; rerun it after drawing one.
+  DistrictZones  Polygon2D children with a \"district\" metadata
+                 (residential, industrial, market or farmland): the
+                 district painted by hand wins over the generator's.
+  The outer border band of the map (MapBounds in the generated scene) is
+  closed to mechas; markers stay in the play area inside it.
+  PropSpawner    PropZone and PropSpawnPoint children add or clear props.
+  Overheads      add OverheadPath (Line2D) children for more overpasses.
+  Buildings      hand-made buildings (draw a KeepOut round each)."
 script = ExtResource("map")
 
-[node name="BG" type="Node2D" parent="."]
+[node name="BG" type="Node2D" parent="." unique_id=1008414380]
 
-[node name="Generated" parent="BG" instance=ExtResource("generated")]
+[node name="Generated" parent="BG" unique_id=1441106195 instance=ExtResource("generated")]
 
-; Where props go: the generator's spawn points, plus PropZone (CLEAR or
-; SCATTER areas) and PropSpawnPoint (single props) children added by hand.
-[node name="PropSpawner" type="Node2D" parent="." node_paths=PackedStringArray("building_field")]
+[node name="PropSpawner" type="Node2D" parent="." unique_id=2005364930 node_paths=PackedStringArray("building_field")]
+editor_description = "Where props go: the generator's spawn points, plus PropZone (CLEAR or
+SCATTER areas) and PropSpawnPoint (single props) children added by hand."
 script = ExtResource("spawner")
 spawn_set = ExtResource("props")
 building_field = NodePath("../BG/Generated/BuildingField")
@@ -46,148 +46,148 @@ kept_share = Dictionary[String, float]({
 "vehicle_wreck": 0.8
 })
 
-; Hand-placed elevated structures (OverheadPath children), above foliage.
-[node name="Overheads" type="Node2D" parent="."]
+[node name="Overheads" type="Node2D" parent="." unique_id=332926517]
+editor_description = "Hand-placed elevated structures (OverheadPath children), above foliage."
 z_index = 3
 
-[node name="SurfaceOverlays" type="Node2D" parent="."]
+[node name="SurfaceOverlays" type="Node2D" parent="." unique_id=248114856]
 
-[node name="Decals" type="Node2D" parent="."]
+[node name="Decals" type="Node2D" parent="." unique_id=261159019]
 
-; Map.gd expects these containers to exist, even when empty.
-[node name="Bushes" type="Node2D" parent="."]
+[node name="Bushes" type="Node2D" parent="." unique_id=1735231638]
+editor_description = "Map.gd expects these containers to exist, even when empty."
 
-[node name="Props" type="Node2D" parent="."]
+[node name="Props" type="Node2D" parent="." unique_id=2030131974]
 
-[node name="Walls" type="Node2D" parent="."]
+[node name="Walls" type="Node2D" parent="." unique_id=1751113293]
 
-[node name="Trees" type="Node2D" parent="."]
+[node name="Trees" type="Node2D" parent="." unique_id=342121844]
 
-[node name="Buildings" type="Node2D" parent="."]
+[node name="Buildings" type="Node2D" parent="." unique_id=1926721962]
 
-[node name="Texts" type="Node2D" parent="."]
+[node name="Texts" type="Node2D" parent="." unique_id=1650741252]
 
-[node name="Triggers" type="Node2D" parent="."]
+[node name="Triggers" type="Node2D" parent="." unique_id=155532898]
 
-; Extraction areas (ExitPoint): nothing to see in the world, a white
-; bracket box on the HUD. Each lies across a main road where it meets the
-; edge of the play area (+-50000), its outer side on that edge; `size`
-; covers the road's width there. Found at runtime via the "exit_point" group.
-[node name="Exits" type="Node2D" parent="."]
+[node name="Exits" type="Node2D" parent="." unique_id=680232991]
+editor_description = "Extraction areas (ExitPoint): nothing to see in the world, a white
+bracket box on the HUD. Each lies across a main road where it meets the
+edge of the play area (+-50000), its outer side on that edge; `size`
+covers the road's width there. Found at runtime via the \"exit_point\" group."
 
-[node name="Exit_N" parent="Exits" instance=ExtResource("exit")]
+[node name="Exit_N" parent="Exits" unique_id=474203708 instance=ExtResource("exit")]
 position = Vector2(7488, -49780)
 size = Vector2(800, 440)
 
-[node name="Exit_E" parent="Exits" instance=ExtResource("exit")]
+[node name="Exit_E" parent="Exits" unique_id=2115607656 instance=ExtResource("exit")]
 position = Vector2(49780, -43952)
 size = Vector2(440, 600)
 
-[node name="Exit_S" parent="Exits" instance=ExtResource("exit")]
+[node name="Exit_S" parent="Exits" unique_id=729564762 instance=ExtResource("exit")]
 position = Vector2(-39428, 49780)
 size = Vector2(900, 440)
 
-[node name="Exit_W" parent="Exits" instance=ExtResource("exit")]
+[node name="Exit_W" parent="Exits" unique_id=234619175 instance=ExtResource("exit")]
 position = Vector2(-49780, -30075)
 size = Vector2(440, 1700)
 
-; The first start position is the player spawn; ExpeditionDirector uses the
-; rest for NPCs. All on roads, spread over the map.
-[node name="StartPositions" type="Node2D" parent="."]
+[node name="StartPositions" type="Node2D" parent="." unique_id=424621451]
+editor_description = "The first start position is the player spawn; ExpeditionDirector uses the
+rest for NPCs. All on roads, spread over the map."
 
-[node name="Pos1" parent="StartPositions" instance=ExtResource("start")]
+[node name="Pos1" parent="StartPositions" unique_id=263743830 instance=ExtResource("start")]
 position = Vector2(478, 4094)
 
-[node name="Pos2" parent="StartPositions" instance=ExtResource("start")]
+[node name="Pos2" parent="StartPositions" unique_id=1564129114 instance=ExtResource("start")]
 position = Vector2(-42314, -46853)
 
-[node name="Pos3" parent="StartPositions" instance=ExtResource("start")]
+[node name="Pos3" parent="StartPositions" unique_id=1216382985 instance=ExtResource("start")]
 position = Vector2(46915, -42248)
 
-[node name="Pos4" parent="StartPositions" instance=ExtResource("start")]
+[node name="Pos4" parent="StartPositions" unique_id=1850070133 instance=ExtResource("start")]
 position = Vector2(-39772, 46909)
 
-[node name="Pos5" parent="StartPositions" instance=ExtResource("start")]
+[node name="Pos5" parent="StartPositions" unique_id=988110775 instance=ExtResource("start")]
 position = Vector2(46903, 35593)
 
-[node name="Pos6" parent="StartPositions" instance=ExtResource("start")]
+[node name="Pos6" parent="StartPositions" unique_id=1087263371 instance=ExtResource("start")]
 position = Vector2(-45109, -1016)
 
-[node name="Pos7" parent="StartPositions" instance=ExtResource("start")]
+[node name="Pos7" parent="StartPositions" unique_id=829189419 instance=ExtResource("start")]
 position = Vector2(-1104, -46999)
 
-[node name="Pos8" parent="StartPositions" instance=ExtResource("start")]
+[node name="Pos8" parent="StartPositions" unique_id=425584048 instance=ExtResource("start")]
 position = Vector2(39228, -2863)
 
-[node name="Pos9" parent="StartPositions" instance=ExtResource("start")]
+[node name="Pos9" parent="StartPositions" unique_id=1586165822 instance=ExtResource("start")]
 position = Vector2(-17521, -20844)
 
-; Soft-spawn points for ExpeditionDirector (Map.get_spawn_zones).
-[node name="SpawnZones" type="Node2D" parent="."]
+[node name="SpawnZones" type="Node2D" parent="." unique_id=1802048708]
+editor_description = "Soft-spawn points for ExpeditionDirector (Map.get_spawn_zones)."
 
-[node name="Spawn1" type="Marker2D" parent="SpawnZones"]
+[node name="Spawn1" type="Marker2D" parent="SpawnZones" unique_id=1899704936]
 position = Vector2(36242, -136)
 
-[node name="Spawn2" type="Marker2D" parent="SpawnZones"]
+[node name="Spawn2" type="Marker2D" parent="SpawnZones" unique_id=1331660414]
 position = Vector2(26813, 26810)
 
-[node name="Spawn3" type="Marker2D" parent="SpawnZones"]
+[node name="Spawn3" type="Marker2D" parent="SpawnZones" unique_id=269696915]
 position = Vector2(-128, 37514)
 
-[node name="Spawn4" type="Marker2D" parent="SpawnZones"]
+[node name="Spawn4" type="Marker2D" parent="SpawnZones" unique_id=1063015477]
 position = Vector2(-27603, 26469)
 
-[node name="Spawn5" type="Marker2D" parent="SpawnZones"]
+[node name="Spawn5" type="Marker2D" parent="SpawnZones" unique_id=615410747]
 position = Vector2(-36788, -790)
 
-[node name="Spawn6" type="Marker2D" parent="SpawnZones"]
+[node name="Spawn6" type="Marker2D" parent="SpawnZones" unique_id=80711392]
 position = Vector2(-28649, -29039)
 
-[node name="Spawn7" type="Marker2D" parent="SpawnZones"]
+[node name="Spawn7" type="Marker2D" parent="SpawnZones" unique_id=1538287112]
 position = Vector2(559, -39986)
 
-[node name="Spawn8" type="Marker2D" parent="SpawnZones"]
+[node name="Spawn8" type="Marker2D" parent="SpawnZones" unique_id=629313374]
 position = Vector2(28139, -26537)
 
-; Entity nests (Map.get_cyst_sites), on open ground away from the starts.
-[node name="CystSites" type="Node2D" parent="."]
+[node name="CystSites" type="Node2D" parent="." unique_id=5113537]
+editor_description = "Entity nests (Map.get_cyst_sites), on open ground away from the starts."
 
-[node name="Cyst1" type="Marker2D" parent="CystSites"]
+[node name="Cyst1" type="Marker2D" parent="CystSites" unique_id=1250515106]
 position = Vector2(1122, 41867)
 
-[node name="Cyst2" type="Marker2D" parent="CystSites"]
+[node name="Cyst2" type="Marker2D" parent="CystSites" unique_id=227137624]
 position = Vector2(-45762, -46682)
 
-[node name="Cyst3" type="Marker2D" parent="CystSites"]
+[node name="Cyst3" type="Marker2D" parent="CystSites" unique_id=1816947331]
 position = Vector2(46558, -38475)
 
-[node name="Cyst4" type="Marker2D" parent="CystSites"]
+[node name="Cyst4" type="Marker2D" parent="CystSites" unique_id=55381607]
 position = Vector2(-46205, 13268)
 
-; One square over the play area (the map less its border band).
-[node name="NavigationRegion2D" type="NavigationRegion2D" parent="."]
+[node name="NavigationRegion2D" type="NavigationRegion2D" parent="." unique_id=873378839]
+editor_description = "One square over the play area (the map less its border band)."
 navigation_polygon = SubResource("NavPoly_Helwan")
 
-; The generator reads the Polygon2D children of KeepOut (position, rotation,
-; scale and polygon; KeepOut itself must stay at the origin). Editor only.
-[node name="KeepOut" type="Node2D" parent="."]
+[node name="KeepOut" type="Node2D" parent="." unique_id=44735043]
+editor_description = "The generator reads the Polygon2D children of KeepOut (position, rotation,
+scale and polygon; KeepOut itself must stay at the origin). Editor only."
 script = ExtResource("editor_only")
 
-; The generator reads the Polygon2D children of DistrictZones the same way,
-; each with metadata/district = "industrial" (or residential, market,
-; farmland). A painted polygon wins over the generator; a later one wins
-; over an earlier one. DistrictZones itself must stay at the origin. Editor
-; only.
-[node name="DistrictZones" type="Node2D" parent="."]
+[node name="DistrictZones" type="Node2D" parent="." unique_id=612892763]
+editor_description = "The generator reads the Polygon2D children of DistrictZones the same way,
+each with metadata/district = \"industrial\" (or residential, market,
+farmland). A painted polygon wins over the generator; a later one wins
+over an earlier one. DistrictZones itself must stay at the origin. Editor
+only."
 script = ExtResource("editor_only")
 
-; Editor-only guides, removed when the game runs. The mockup is hidden; show
-; it to compare. Scale 40.0 makes its 2700 px cover the whole map.
-[node name="Reference" type="Node2D" parent="."]
+[node name="Reference" type="Node2D" parent="." unique_id=380764613]
+editor_description = "Editor-only guides, removed when the game runs. The mockup is hidden; show
+it to compare. Scale 40.0 makes its 2700 px cover the whole map."
 script = ExtResource("editor_only")
 
-[node name="MockupUnderlay" type="Sprite2D" parent="Reference"]
+[node name="MockupUnderlay" type="Sprite2D" parent="Reference" unique_id=1602872416]
 visible = false
 modulate = Color(1, 1, 1, 0.5)
-scale = Vector2(40.0, 40.0)
+scale = Vector2(40, 40)
 texture = ExtResource("mockup")

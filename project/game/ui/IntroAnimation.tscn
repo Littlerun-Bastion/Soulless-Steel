@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3 uid="uid://6hk3ar6y8oo8"]
+[gd_scene format=3 uid="uid://6hk3ar6y8oo8"]
 
 [ext_resource type="AudioStream" uid="uid://dsc3t6t8md0lg" path="res://assets/audio/sfx/intro/misc_1.wav" id="1"]
 [ext_resource type="AudioStream" uid="uid://bwgrenwv7y84q" path="res://assets/audio/sfx/entrance.wav" id="2"]
@@ -7,7 +7,7 @@
 [ext_resource type="AudioStream" uid="uid://u86bfbirs6jm" path="res://assets/audio/sfx/intro/misc_2.wav" id="3"]
 [ext_resource type="AudioStream" uid="uid://c7s0xhnjrl644" path="res://assets/audio/sfx/intro/misc_4.wav" id="4"]
 [ext_resource type="AudioStream" uid="uid://cngy1h86b7uk7" path="res://assets/audio/sfx/intro/misc_3.wav" id="5"]
-[ext_resource type="Script" path="res://game/ui/IntroAnimation.gd" id="7"]
+[ext_resource type="Script" uid="uid://x6yvgoy4in7l" path="res://game/ui/IntroAnimation.gd" id="7"]
 
 [sub_resource type="Animation" id="17"]
 resource_name = "Entrance"
@@ -1945,9 +1945,9 @@ tracks/7/keys = {
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_m1tni"]
 _data = {
-"Entrance": SubResource("17"),
-"RESET": SubResource("18"),
-"simEntrance": SubResource("22")
+&"Entrance": SubResource("17"),
+&"RESET": SubResource("18"),
+&"simEntrance": SubResource("22")
 }
 
 [sub_resource type="Shader" id="3"]
@@ -2033,23 +2033,21 @@ shader_parameter/redIntensity = 0.133
 shader_parameter/greenMultiplier = 0.002
 shader_parameter/greenIntensity = 0.13
 
-[node name="IntroAnimation" type="Node2D"]
+[node name="IntroAnimation" type="Node2D" unique_id=1552751679]
 script = ExtResource("7")
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=499940260]
 root_node = NodePath("../..")
-libraries = {
-"": SubResource("AnimationLibrary_m1tni")
-}
+libraries/ = SubResource("AnimationLibrary_m1tni")
 
-[node name="BG" type="ColorRect" parent="."]
+[node name="BG" type="ColorRect" parent="." unique_id=2067117023]
 custom_minimum_size = Vector2(1920, 1080)
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 color = Color(0, 0, 0, 0)
 
-[node name="CommandLine" type="Label" parent="."]
+[node name="CommandLine" type="Label" parent="." unique_id=2058433415]
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
@@ -2064,7 +2062,7 @@ visible_characters = 0
 visible_ratio = 0.0
 metadata/_edit_use_anchors_ = true
 
-[node name="ScreenText" type="Label" parent="."]
+[node name="ScreenText" type="Label" parent="." unique_id=745293405]
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
@@ -2078,28 +2076,28 @@ theme_override_fonts/font = ExtResource("2_n72kf")
 theme_override_font_sizes/font_size = 36
 justification_flags = 0
 
-[node name="EntranceSound" type="AudioStreamPlayer" parent="."]
+[node name="EntranceSound" type="AudioStreamPlayer" parent="." unique_id=911560388]
 stream = ExtResource("2")
 bus = &"SFX"
 
-[node name="Ent_misc1" type="AudioStreamPlayer" parent="."]
+[node name="Ent_misc1" type="AudioStreamPlayer" parent="." unique_id=937871237]
 stream = ExtResource("1")
 bus = &"SFX"
 
-[node name="Ent_misc2" type="AudioStreamPlayer" parent="."]
+[node name="Ent_misc2" type="AudioStreamPlayer" parent="." unique_id=409356276]
 stream = ExtResource("3")
 bus = &"SFX"
 
-[node name="Ent_misc3" type="AudioStreamPlayer" parent="."]
+[node name="Ent_misc3" type="AudioStreamPlayer" parent="." unique_id=497242098]
 stream = ExtResource("5")
 bus = &"SFX"
 
-[node name="Ent_misc4" type="AudioStreamPlayer" parent="."]
+[node name="Ent_misc4" type="AudioStreamPlayer" parent="." unique_id=63447094]
 stream = ExtResource("4")
 volume_db = -6.179
 bus = &"SFX"
 
-[node name="VCREffect" type="ColorRect" parent="."]
+[node name="VCREffect" type="ColorRect" parent="." unique_id=2028004773]
 material = SubResource("23")
 custom_minimum_size = Vector2(1920, 1080)
 anchors_preset = 15
@@ -2107,7 +2105,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="VCREffect2" type="ColorRect" parent="."]
+[node name="VCREffect2" type="ColorRect" parent="." unique_id=2141297496]
 material = SubResource("24")
 custom_minimum_size = Vector2(1920, 1080)
 anchors_preset = 15

@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dwya3vp8s0s30"]
 
-[ext_resource type="Script" path="res://game/test/suites/CombatLogTest.gd" id="1_combat_log"]
+[ext_resource type="Script" uid="uid://bi0rp6p873vx5" path="res://game/test/suites/CombatLogTest.gd" id="1_combat_log"]
 
-[node name="CombatLogTest" type="Node"]
+[node name="CombatLogTest" type="Node" unique_id=548903932]
 script = ExtResource("1_combat_log")

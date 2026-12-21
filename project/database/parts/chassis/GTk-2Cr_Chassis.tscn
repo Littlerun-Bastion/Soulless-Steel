@@ -12,13 +12,19 @@
 [node name="Part3" type="Node" unique_id=674719843]
 script = ExtResource("1_3xd2y")
 part_name = "'Rangda' GTk-2Cr Chassis"
-frame = "'Rangda' GTk-2Cr"
-price = 2100.0
-tech_tier = 3
-composition = Dictionary[String, int]({"steel": 7000, "copper": 500, "oil": 500000, "nt_fluid": 30000, "myofibrilium": 5000})
 manufacturer_name = "PT Gajah Teknis"
 manufacturer_name_short = "Gajah Tek"
 tagline = "Bipedal"
+price = 2100.0
+tech_tier = 3
+composition = Dictionary[String, int]({
+"copper": 500,
+"myofibrilium": 5000,
+"nt_fluid": 30000,
+"oil": 500000,
+"steel": 7000
+})
+frame = "'Rangda' GTk-2Cr"
 description = "A rugged, well balanced bipedal chassis "
 image = ExtResource("2_80a5w")
 is_legs = true

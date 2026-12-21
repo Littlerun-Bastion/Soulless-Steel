@@ -1,6 +1,6 @@
-[gd_scene load_steps=8 format=3 uid="uid://b7oi6l5oodksb"]
+[gd_scene format=3 uid="uid://b7oi6l5oodksb"]
 
-[ext_resource type="Script" path="res://database/parts/weapon.gd" id="1_0fgb2"]
+[ext_resource type="Script" uid="uid://oo5s1k62ue3h" path="res://database/parts/weapon.gd" id="1_0fgb2"]
 [ext_resource type="Texture2D" uid="uid://ca7bwvb5vjued" path="res://assets/images/mechas/arm_weapons/MA-H250/MA-H200_PV.png" id="2_pnixj"]
 [ext_resource type="PackedScene" uid="uid://jfm7yjsrlpo2" path="res://database/parts/projectiles/MA-H250_projectile.tscn" id="4_0sqvx"]
 [ext_resource type="PackedScene" uid="uid://ceiqfceq2wtwi" path="res://game/ui/effects/SmallBallisticMuzzleFlash.tscn" id="5"]
@@ -8,18 +8,21 @@
 [ext_resource type="Texture2D" uid="uid://dd413wdbprxtb" path="res://assets/images/mechas/arm_weapons/MA-H250/MA-H250_main.png" id="6_weagk"]
 [ext_resource type="Texture2D" uid="uid://b7pwkvgetcili" path="res://assets/images/mechas/arm_weapons/MA-H250/MA-H250_glow.png" id="7_8wrj3"]
 
-[node name="Part" type="Node"]
+[node name="Part" type="Node" unique_id=1112147117]
 script = ExtResource("1_0fgb2")
 part_name = "MA-H250"
-ai_engage_range = 2400
-tech_tier = 1
-composition = Dictionary[String, int]({"steel": 3200, "copper": 200, "oil": 80000})
 manufacturer_name = "Martel Shipping and SAV Manufacturing"
 manufacturer_name_short = "Martel"
 tagline = "Autocannon"
 price = 690.0
 weight = 5.8
 image = ExtResource("2_pnixj")
+composition = Dictionary[String, int]({
+"copper": 200,
+"oil": 80000,
+"steel": 3200
+})
+ai_engage_range = 2400
 muzzle_flash = ExtResource("5")
 projectile = ExtResource("4_0sqvx")
 recoil_force = 1.0
@@ -39,22 +42,22 @@ shoot_single_sfx = "medium_auto1"
 sound_max_range = 7500
 sound_att = 1.75
 
-[node name="Sub" type="Sprite2D" parent="."]
+[node name="Sub" type="Sprite2D" parent="." unique_id=1812333834]
 texture = ExtResource("5_5ffdo")
 
-[node name="Main" type="Sprite2D" parent="."]
+[node name="Main" type="Sprite2D" parent="." unique_id=1358085061]
 texture = ExtResource("6_weagk")
 
-[node name="Glow" type="Sprite2D" parent="."]
+[node name="Glow" type="Sprite2D" parent="." unique_id=101411479]
 texture = ExtResource("7_8wrj3")
 
-[node name="AttachPos" type="Marker2D" parent="."]
+[node name="AttachPos" type="Marker2D" parent="." unique_id=380774829]
 position = Vector2(13.4073, 26.0568)
 
-[node name="EjectorPos" type="Marker2D" parent="."]
+[node name="EjectorPos" type="Marker2D" parent="." unique_id=827338076]
 position = Vector2(-0.646783, 40.2722)
 
-[node name="ShootingPosArray" type="Node2D" parent="."]
+[node name="ShootingPosArray" type="Node2D" parent="." unique_id=2114892845]
 
-[node name="ShootingPos" type="Marker2D" parent="ShootingPosArray"]
+[node name="ShootingPos" type="Marker2D" parent="ShootingPosArray" unique_id=2003270822]
 position = Vector2(0, -71.2815)

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="item_data" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="item_data" format=3 uid="uid://cgqqni1cil3h3"]
 
 [ext_resource type="Script" uid="uid://ckrgn8dyju4su" path="res://database/parts/item_data.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://kkndwvma52gs" path="res://assets/images/items/salvage/pilot_capsule.svg" id="2_icon"]
@@ -13,6 +13,10 @@ weight = 0.8
 price = 348
 tags = Array[String](["salvage"])
 item_size = [2, 2]
-max_stack = 1
 tech_tier = 2
-composition = Dictionary[String, int]({"steel": 600, "electronics": 20, "neural_biomatter": 10, "avidendrites": 1})
+composition = Dictionary[String, int]({
+"avidendrites": 1,
+"electronics": 20,
+"neural_biomatter": 10,
+"steel": 600
+})

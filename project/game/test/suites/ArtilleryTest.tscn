@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c481h3cb8eaey"]
 
-[ext_resource type="Script" path="res://game/test/suites/ArtilleryTest.gd" id="1_artillery"]
+[ext_resource type="Script" uid="uid://brg0gdx345w1t" path="res://game/test/suites/ArtilleryTest.gd" id="1_artillery"]
 
-[node name="ArtilleryTest" type="Node"]
+[node name="ArtilleryTest" type="Node" unique_id=2068562879]
 script = ExtResource("1_artillery")

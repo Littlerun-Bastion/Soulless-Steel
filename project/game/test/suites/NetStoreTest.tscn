@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://de4de1t0y4noa"]
 
-[ext_resource type="Script" path="res://game/test/suites/NetStoreTest.gd" id="1_netstore"]
+[ext_resource type="Script" uid="uid://bh55o5c4jqvsi" path="res://game/test/suites/NetStoreTest.gd" id="1_netstore"]
 
-[node name="NetStoreTest" type="Node"]
+[node name="NetStoreTest" type="Node" unique_id=1213564642]
 script = ExtResource("1_netstore")

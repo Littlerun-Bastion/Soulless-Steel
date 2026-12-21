@@ -49,16 +49,16 @@ position = Vector2(-49.7729, 16)
 [node name="RightShoulder" parent="." index="13" unique_id=843084311]
 position = Vector2(51.6457, 16)
 
-[node name="MechaShadowGen" parent="." unique_id=1956748453]
+[node name="MechaShadowGen" parent="." index="26" unique_id=1956748453]
 enabled = false
 energy = 0.6
 
-[node name="AudioListener" type="AudioListener2D" parent="."]
+[node name="AudioListener" type="AudioListener2D" parent="." index="36" unique_id=874618607]
 
-[node name="NearbyProjectile" type="Area2D" parent="."]
+[node name="NearbyProjectile" type="Area2D" parent="." index="37" unique_id=819629429]
 collision_mask = 2
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="NearbyProjectile"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NearbyProjectile" index="0" unique_id=1903779358]
 shape = SubResource("CircleShape2D_nearby")
 
 [connection signal="area_entered" from="NearbyProjectile" to="." method="_on_nearby_projectile_area_entered"]

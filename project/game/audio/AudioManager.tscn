@@ -1,16 +1,16 @@
-[gd_scene load_steps=2 format=3 uid="uid://7baabbev4p5t"]
+[gd_scene format=3 uid="uid://7baabbev4p5t"]
 
-[ext_resource type="Script" path="res://game/audio/AudioManager.gd" id="1"]
+[ext_resource type="Script" uid="uid://b0bbnd54ffr1n" path="res://game/audio/AudioManager.gd" id="1"]
 
-[node name="AudioManager" type="Node2D"]
+[node name="AudioManager" type="Node2D" unique_id=2099968536]
 script = ExtResource("1")
 
-[node name="BGMS" type="Node2D" parent="."]
+[node name="BGMS" type="Node2D" parent="." unique_id=981614946]
 
-[node name="BGMPlayer1" type="AudioStreamPlayer" parent="BGMS"]
+[node name="BGMPlayer1" type="AudioStreamPlayer" parent="BGMS" unique_id=1772999303]
 
-[node name="FadeOutBGMPlayer1" type="AudioStreamPlayer" parent="BGMS"]
+[node name="FadeOutBGMPlayer1" type="AudioStreamPlayer" parent="BGMS" unique_id=301405912]
 
-[node name="SFXS" type="Node2D" parent="."]
+[node name="SFXS" type="Node2D" parent="." unique_id=76021150]
 
-[node name="PositionalSFXS" type="Node2D" parent="."]
+[node name="PositionalSFXS" type="Node2D" parent="." unique_id=1134570682]

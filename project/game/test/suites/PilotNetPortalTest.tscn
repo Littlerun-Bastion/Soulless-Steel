@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://mdp5k8ym4uk5"]
 
-[ext_resource type="Script" path="res://game/test/suites/PilotNetPortalTest.gd" id="1_portal"]
+[ext_resource type="Script" uid="uid://hs43f8htxujo" path="res://game/test/suites/PilotNetPortalTest.gd" id="1_portal"]
 
-[node name="PilotNetPortalTest" type="Node"]
+[node name="PilotNetPortalTest" type="Node" unique_id=392046511]
 script = ExtResource("1_portal")

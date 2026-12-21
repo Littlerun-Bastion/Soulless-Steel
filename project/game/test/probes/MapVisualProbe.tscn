@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b2vqi6f4f7qs5"]
 
-[ext_resource type="Script" path="res://game/test/probes/MapVisualProbe.gd" id="1"]
+[ext_resource type="Script" uid="uid://djyr4asea7e21" path="res://game/test/probes/MapVisualProbe.gd" id="1"]
 
-[node name="MapVisualProbe" type="Node"]
+[node name="MapVisualProbe" type="Node" unique_id=920361026]
 script = ExtResource("1")

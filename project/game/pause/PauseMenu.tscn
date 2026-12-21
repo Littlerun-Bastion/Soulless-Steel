@@ -55,9 +55,9 @@ offset_left = -605.0
 offset_top = -726.0
 offset_right = 7395.0
 offset_bottom = 7274.0
-mouse_filter = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+mouse_filter = 2
 theme = SubResource("13")
 color = Color(0, 0, 0, 0)
 
@@ -154,7 +154,7 @@ layout_mode = 2
 texture_normal = ExtResource("2")
 texture_hover = ExtResource("5")
 
-[node name="QuitWarning" type="Label" parent="SubViewportContainer/SubViewport/Control"]
+[node name="QuitWarning" type="Label" parent="SubViewportContainer/SubViewport/Control" unique_id=1677983696]
 visible = false
 layout_mode = 0
 offset_left = 40.6972

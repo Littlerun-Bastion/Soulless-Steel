@@ -1,18 +1,17 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3 uid="uid://ct2ubtlt3v7th"]
 
-[ext_resource type="Script" path="res://game/entities/Cyst.gd" id="1_cyst"]
-[ext_resource type="Script" path="res://game/entities/CystBody.gd" id="2_body"]
-[ext_resource type="Resource" path="res://database/loot-tables/entity_cyst.tres" id="3_loot"]
+[ext_resource type="Script" uid="uid://c6finul8soqc3" path="res://game/entities/Cyst.gd" id="1_cyst"]
+[ext_resource type="Script" uid="uid://bdvye4e8ylo4p" path="res://game/entities/CystBody.gd" id="2_body"]
+[ext_resource type="Resource" uid="uid://cwcobms1b2ytu" path="res://database/loot-tables/entity_cyst.tres" id="3_loot"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_body"]
 radius = 130.0
 
-[node name="Cyst" type="CharacterBody2D"]
+[node name="Cyst" type="CharacterBody2D" unique_id=1235719876]
 motion_mode = 1
 script = ExtResource("1_cyst")
 species = "Cyst"
 max_hp = 40.0
-armor_rating = 1
 radius = 130.0
 walk_speed = 0.0
 run_speed = 0.0
@@ -23,10 +22,10 @@ loot_table = ExtResource("3_loot")
 loot_rolls = Vector2i(4, 5)
 carcass_grid = Vector2i(6, 6)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=30766367]
 shape = SubResource("CircleShape2D_body")
 
-[node name="Body" type="Node2D" parent="."]
+[node name="Body" type="Node2D" parent="." unique_id=1409075698]
 script = ExtResource("2_body")
 length = 300.0
 width = 300.0

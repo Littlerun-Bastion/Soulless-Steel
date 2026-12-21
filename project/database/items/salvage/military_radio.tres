@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="item_data" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="item_data" format=3 uid="uid://dum111ubpthrt"]
 
 [ext_resource type="Script" uid="uid://ckrgn8dyju4su" path="res://database/parts/item_data.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://d3pdwpki6ypsq" path="res://assets/images/items/salvage/military_radio.svg" id="2_icon"]
@@ -12,7 +12,9 @@ icon = ExtResource("2_icon")
 weight = 0.02
 price = 11
 tags = Array[String](["salvage"])
-item_size = [1, 1]
-max_stack = 1
 tech_tier = 2
-composition = Dictionary[String, int]({"copper": 3, "electronics": 10, "noble_metals": 1})
+composition = Dictionary[String, int]({
+"copper": 3,
+"electronics": 10,
+"noble_metals": 1
+})

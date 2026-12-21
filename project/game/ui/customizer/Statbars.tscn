@@ -1,120 +1,50 @@
-[gd_scene load_steps=17 format=2]
+[gd_scene format=3 uid="uid://7d8xs5jclcya"]
 
-[ext_resource path="res://game/customizer_buttons_theme.tres" type="Theme" id=1]
-[ext_resource path="res://assets/fonts/stats_font.tres" type="FontFile" id=2]
-[ext_resource path="res://assets/fonts/data/TheJewishBitmap/TheJewishBitmap.otf" type="FontFile" id=3]
-[ext_resource path="res://game/ui/customizer/Statbars.gd" type="Script" id=4]
-[ext_resource path="res://game/ui/customizer/Stat.gd" type="Script" id=5]
+[ext_resource type="Theme" uid="uid://d1jq50hkufdkk" path="res://game/customizer_buttons_theme.tres" id="1"]
+[ext_resource type="Script" uid="uid://b02u3hqbu138n" path="res://game/ui/customizer/Statbars.gd" id="4"]
+[ext_resource type="Script" uid="uid://bao03xhqgxe4p" path="res://game/ui/customizer/Stat.gd" id="5"]
 
-[sub_resource type="StyleBoxFlat" id=28]
-bg_color = Color( 0, 0, 0, 1 )
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color( 1, 1, 1, 1 )
-
-[sub_resource type="StyleBoxFlat" id=20]
-bg_color = Color( 0, 0, 0, 1 )
-
-[sub_resource type="FontFile" id=21]
-size = 21
-spacing_top = 1
-spacing_bottom = -6
-extra_spacing_space = 1
-font_data = ExtResource( 3 )
-
-[sub_resource type="FontFile" id=22]
-size = 25
-spacing_top = 1
-spacing_bottom = -6
-extra_spacing_space = 1
-font_data = ExtResource( 3 )
-
-[sub_resource type="StyleBoxFlat" id=23]
-bg_color = Color( 1, 1, 1, 1 )
-border_width_bottom = 2
-border_color = Color( 0, 0, 0, 1 )
-
-[sub_resource type="StyleBoxFlat" id=24]
-bg_color = Color( 0, 0, 0, 1 )
-border_width_left = 2
-border_width_bottom = 2
-border_color = Color( 1, 1, 1, 1 )
-expand_margin_left = 2.0
-expand_margin_bottom = 2.0
-
-[sub_resource type="StyleBoxFlat" id=25]
-bg_color = Color( 1, 1, 1, 1 )
-border_color = Color( 0, 0, 0, 1 )
-
-[sub_resource type="StyleBoxFlat" id=26]
-bg_color = Color( 0.00784314, 0.00392157, 0.00392157, 1 )
-border_color = Color( 1, 1, 1, 1 )
-
-[sub_resource type="FontFile" id=27]
-size = 25
-spacing_top = 1
-spacing_bottom = -6
-extra_spacing_char = 2
-extra_spacing_space = 2
-font_data = ExtResource( 3 )
-
-[sub_resource type="FontFile" id=29]
-size = 40
-outline_color = Color( 0, 0, 0, 1 )
-spacing_top = 1
-spacing_bottom = -6
-extra_spacing_char = 2
-extra_spacing_space = 2
-font_data = ExtResource( 3 )
-
-[sub_resource type="StyleBoxFlat" id=30]
-bg_color = Color( 1, 1, 1, 1 )
-border_width_left = 5
-border_width_top = 5
-border_width_right = 5
-border_width_bottom = 5
-border_color = Color( 1, 1, 1, 1 )
-
-[node name="Statbars" type="Control"]
+[node name="Statbars" type="Control" unique_id=295545625]
+layout_mode = 3
+anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
-script = ExtResource( 4 )
+script = ExtResource("4")
 
-[node name="PanelContainer" type="PanelContainer" parent="."]
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=554415450]
+layout_mode = 0
 offset_left = 1281.0
 offset_top = 215.0
 offset_right = 1873.0
 offset_bottom = 1047.0
-custom_styles/panel = SubResource( 28 )
 
-[node name="CategoryContainers" type="Control" parent="."]
+[node name="CategoryContainers" type="Control" parent="." unique_id=599040550]
+anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 
-[node name="ElectronicsContainer" type="ScrollContainer" parent="CategoryContainers"]
+[node name="ElectronicsContainer" type="ScrollContainer" parent="CategoryContainers" unique_id=615003995]
 visible = false
+layout_mode = 0
 offset_left = 1294.0
 offset_top = 290.0
 offset_right = 1869.0
 offset_bottom = 1002.0
-pivot_offset = Vector2( -163, 79 )
-mouse_filter = 1
-theme = ExtResource( 1 )
+pivot_offset = Vector2(-163, 79)
+theme = ExtResource("1")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CategoryContainers/ElectronicsContainer"]
-offset_bottom = 640.0
+[node name="VBoxContainer" type="VBoxContainer" parent="CategoryContainers/ElectronicsContainer" unique_id=2005333679]
+layout_mode = 2
 mouse_filter = 2
-custom_constants/separation = 80
 
-[node name="LockSpeed" type="Panel" parent="CategoryContainers/ElectronicsContainer/VBoxContainer"]
+[node name="LockSpeed" type="Panel" parent="CategoryContainers/ElectronicsContainer/VBoxContainer" unique_id=1189293243]
+layout_mode = 2
 mouse_filter = 1
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+script = ExtResource("5")
 stat_name = "lock_on_speed"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/LockSpeed"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/LockSpeed" unique_id=1388033850]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
@@ -127,63 +57,57 @@ Mainly modified by the SAV's
 chipset and electronic support 
 modules."
 mouse_filter = 0
-custom_fonts/font = ExtResource( 2 )
 text = "Lock Speed"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/LockSpeed"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/LockSpeed" unique_id=1631538498]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "1000 > 1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/LockSpeed"]
+[node name="RealValue" type="Label" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/LockSpeed" unique_id=1380814033]
+layout_mode = 0
 offset_left = 497.0
 offset_top = 43.0
 offset_right = 553.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealBar" type="ProgressBar" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/LockSpeed"]
+[node name="RealBar" type="ProgressBar" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/LockSpeed" unique_id=1892940343]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 66.0
-custom_minimum_size = Vector2( 0, 20 )
-custom_styles/fg = SubResource( 23 )
-custom_styles/bg = SubResource( 24 )
 value = 50.0
-percent_visible = false
 
-[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/LockSpeed"]
+[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/LockSpeed" unique_id=679974465]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 56.0
-custom_minimum_size = Vector2( 0, 10 )
-custom_styles/fg = SubResource( 25 )
-custom_styles/bg = SubResource( 26 )
 value = 61.51
-percent_visible = false
 
-[node name="LockStrength" type="Panel" parent="CategoryContainers/ElectronicsContainer/VBoxContainer"]
-offset_top = 160.0
-offset_bottom = 160.0
+[node name="LockStrength" type="Panel" parent="CategoryContainers/ElectronicsContainer/VBoxContainer" unique_id=1298814396]
+layout_mode = 2
 mouse_filter = 1
-theme = ExtResource( 1 )
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+theme = ExtResource("1")
+script = ExtResource("5")
 stat_name = "lock_on_strength"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/LockStrength"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/LockStrength" unique_id=1088881911]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
@@ -200,64 +124,58 @@ Modified
 by the SAV's chipset and electronic
 support modules."
 mouse_filter = 0
-theme = ExtResource( 1 )
-custom_fonts/font = ExtResource( 2 )
+theme = ExtResource("1")
 text = "Lock Strength"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/LockStrength"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/LockStrength" unique_id=196260855]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "1000 > 1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/LockStrength"]
+[node name="RealValue" type="Label" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/LockStrength" unique_id=1556760450]
+layout_mode = 0
 offset_left = 497.0
 offset_top = 43.0
 offset_right = 553.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealBar" type="ProgressBar" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/LockStrength"]
+[node name="RealBar" type="ProgressBar" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/LockStrength" unique_id=167386549]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 66.0
-custom_minimum_size = Vector2( 0, 20 )
-custom_styles/fg = SubResource( 23 )
-custom_styles/bg = SubResource( 24 )
 value = 50.0
-percent_visible = false
 
-[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/LockStrength"]
+[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/LockStrength" unique_id=118076143]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 56.0
-custom_minimum_size = Vector2( 0, 10 )
-custom_styles/fg = SubResource( 25 )
-custom_styles/bg = SubResource( 26 )
 value = 45.0
-percent_visible = false
 
-[node name="ECMStrength" type="Panel" parent="CategoryContainers/ElectronicsContainer/VBoxContainer"]
-offset_top = 240.0
-offset_bottom = 240.0
+[node name="ECMStrength" type="Panel" parent="CategoryContainers/ElectronicsContainer/VBoxContainer" unique_id=2111064954]
+layout_mode = 2
 mouse_filter = 1
-theme = ExtResource( 1 )
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+theme = ExtResource("1")
+script = ExtResource("5")
 stat_name = "ECM"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/ECMStrength"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/ECMStrength" unique_id=1733771789]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
@@ -272,64 +190,58 @@ progress.
 Modified by the SAV's chipset
 and electronic support modules."
 mouse_filter = 0
-theme = ExtResource( 1 )
-custom_fonts/font = ExtResource( 2 )
+theme = ExtResource("1")
 text = "ECM Strength"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/ECMStrength"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/ECMStrength" unique_id=1700141986]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "1000 > 1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/ECMStrength"]
+[node name="RealValue" type="Label" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/ECMStrength" unique_id=1227473300]
+layout_mode = 0
 offset_left = 497.0
 offset_top = 43.0
 offset_right = 553.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealBar" type="ProgressBar" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/ECMStrength"]
+[node name="RealBar" type="ProgressBar" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/ECMStrength" unique_id=156177390]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 66.0
-custom_minimum_size = Vector2( 0, 20 )
-custom_styles/fg = SubResource( 23 )
-custom_styles/bg = SubResource( 24 )
 value = 50.0
-percent_visible = false
 
-[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/ECMStrength"]
+[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/ECMStrength" unique_id=195335013]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 56.0
-custom_minimum_size = Vector2( 0, 10 )
-custom_styles/fg = SubResource( 25 )
-custom_styles/bg = SubResource( 26 )
 value = 45.0
-percent_visible = false
 
-[node name="ECMFrequency" type="Panel" parent="CategoryContainers/ElectronicsContainer/VBoxContainer"]
-offset_top = 320.0
-offset_bottom = 320.0
+[node name="ECMFrequency" type="Panel" parent="CategoryContainers/ElectronicsContainer/VBoxContainer" unique_id=387127346]
+layout_mode = 2
 mouse_filter = 1
-theme = ExtResource( 1 )
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+theme = ExtResource("1")
+script = ExtResource("5")
 stat_name = "ECM_frequency"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/ECMFrequency"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/ECMFrequency" unique_id=847325215]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
@@ -344,64 +256,58 @@ the lock either fails or is interrupted.
 Modified by the SAV's chipset and 
 electronic support modules."
 mouse_filter = 0
-theme = ExtResource( 1 )
-custom_fonts/font = ExtResource( 2 )
+theme = ExtResource("1")
 text = "ECM Frequency"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/ECMFrequency"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/ECMFrequency" unique_id=828369008]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "1000 > 1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/ECMFrequency"]
+[node name="RealValue" type="Label" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/ECMFrequency" unique_id=817135117]
+layout_mode = 0
 offset_left = 497.0
 offset_top = 43.0
 offset_right = 553.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealBar" type="ProgressBar" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/ECMFrequency"]
+[node name="RealBar" type="ProgressBar" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/ECMFrequency" unique_id=923405176]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 66.0
-custom_minimum_size = Vector2( 0, 20 )
-custom_styles/fg = SubResource( 23 )
-custom_styles/bg = SubResource( 24 )
 value = 50.0
-percent_visible = false
 
-[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/ECMFrequency"]
+[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/ECMFrequency" unique_id=822009268]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 56.0
-custom_minimum_size = Vector2( 0, 10 )
-custom_styles/fg = SubResource( 25 )
-custom_styles/bg = SubResource( 26 )
 value = 45.0
-percent_visible = false
 
-[node name="SearchTime" type="Panel" parent="CategoryContainers/ElectronicsContainer/VBoxContainer"]
-offset_top = 560.0
-offset_bottom = 560.0
+[node name="SearchTime" type="Panel" parent="CategoryContainers/ElectronicsContainer/VBoxContainer" unique_id=1054191194]
+layout_mode = 2
 mouse_filter = 1
-theme = ExtResource( 1 )
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+theme = ExtResource("1")
+script = ExtResource("5")
 stat_name = "loot_search_time"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/SearchTime"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/SearchTime" unique_id=1521043955]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
@@ -415,77 +321,68 @@ other conditions.
 
 Modified by the SAV's chipset."
 mouse_filter = 0
-theme = ExtResource( 1 )
-custom_fonts/font = ExtResource( 2 )
+theme = ExtResource("1")
 text = "Search Time"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/SearchTime"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/SearchTime" unique_id=1518608298]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "1000 > 1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/SearchTime"]
+[node name="RealValue" type="Label" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/SearchTime" unique_id=1871815250]
+layout_mode = 0
 offset_left = 497.0
 offset_top = 43.0
 offset_right = 553.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealBar" type="ProgressBar" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/SearchTime"]
+[node name="RealBar" type="ProgressBar" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/SearchTime" unique_id=526337168]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 66.0
-custom_minimum_size = Vector2( 0, 20 )
-custom_styles/fg = SubResource( 23 )
-custom_styles/bg = SubResource( 24 )
 value = 50.0
-percent_visible = false
 
-[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/SearchTime"]
+[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/ElectronicsContainer/VBoxContainer/SearchTime" unique_id=1676578294]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 56.0
-custom_minimum_size = Vector2( 0, 10 )
-custom_styles/fg = SubResource( 25 )
-custom_styles/bg = SubResource( 26 )
 value = 45.0
-percent_visible = false
 
-[node name="BlankSpace" type="Panel" parent="CategoryContainers/ElectronicsContainer/VBoxContainer"]
-offset_top = 640.0
-offset_bottom = 640.0
-custom_styles/panel = SubResource( 20 )
+[node name="BlankSpace" type="Panel" parent="CategoryContainers/ElectronicsContainer/VBoxContainer" unique_id=1060306498]
+layout_mode = 2
 
-[node name="DefensesContainer" type="ScrollContainer" parent="CategoryContainers"]
+[node name="DefensesContainer" type="ScrollContainer" parent="CategoryContainers" unique_id=136548014]
 visible = false
+layout_mode = 0
 offset_left = 1294.0
 offset_top = 290.0
 offset_right = 1869.0
 offset_bottom = 1002.0
-pivot_offset = Vector2( -163, 79 )
-mouse_filter = 1
-theme = ExtResource( 1 )
+pivot_offset = Vector2(-163, 79)
+theme = ExtResource("1")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CategoryContainers/DefensesContainer"]
-offset_bottom = 400.0
+[node name="VBoxContainer" type="VBoxContainer" parent="CategoryContainers/DefensesContainer" unique_id=1420154328]
+layout_mode = 2
 mouse_filter = 2
-custom_constants/separation = 80
 
-[node name="Shields" type="Panel" parent="CategoryContainers/DefensesContainer/VBoxContainer"]
-offset_top = 80.0
-offset_bottom = 80.0
+[node name="Shields" type="Panel" parent="CategoryContainers/DefensesContainer/VBoxContainer" unique_id=400162986]
+layout_mode = 2
 tooltip_text = "Shield Capacity: the shield's pool.
 Hits that get through the Shield
 Strength take it away. At zero the
@@ -494,12 +391,12 @@ short cooldown.
 
 Set by the SAV's Generator."
 mouse_filter = 1
-theme = ExtResource( 1 )
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+theme = ExtResource("1")
+script = ExtResource("5")
 stat_name = "shield_capacity"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/DefensesContainer/VBoxContainer/Shields"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/DefensesContainer/VBoxContainer/Shields" unique_id=982124973]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
@@ -512,67 +409,61 @@ short cooldown.
 
 Set by the SAV's Generator."
 mouse_filter = 1
-custom_fonts/font = ExtResource( 2 )
 text = "Shield Capacity"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/DefensesContainer/VBoxContainer/Shields"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/DefensesContainer/VBoxContainer/Shields" unique_id=727823483]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "1000 > 1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/DefensesContainer/VBoxContainer/Shields"]
+[node name="RealValue" type="Label" parent="CategoryContainers/DefensesContainer/VBoxContainer/Shields" unique_id=579615]
+layout_mode = 0
 offset_left = 497.0
 offset_top = 43.0
 offset_right = 553.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealBar" type="ProgressBar" parent="CategoryContainers/DefensesContainer/VBoxContainer/Shields"]
+[node name="RealBar" type="ProgressBar" parent="CategoryContainers/DefensesContainer/VBoxContainer/Shields" unique_id=42423104]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 66.0
-custom_minimum_size = Vector2( 0, 20 )
-custom_styles/fg = SubResource( 23 )
-custom_styles/bg = SubResource( 24 )
 value = 50.0
-percent_visible = false
 
-[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/DefensesContainer/VBoxContainer/Shields"]
+[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/DefensesContainer/VBoxContainer/Shields" unique_id=1332478255]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 56.0
-custom_minimum_size = Vector2( 0, 10 )
-custom_styles/fg = SubResource( 25 )
-custom_styles/bg = SubResource( 26 )
 value = 45.0
-percent_visible = false
 
-[node name="ShieldRecoveryRate" type="Panel" parent="CategoryContainers/DefensesContainer/VBoxContainer"]
-offset_top = 160.0
-offset_bottom = 160.0
+[node name="ShieldRecoveryRate" type="Panel" parent="CategoryContainers/DefensesContainer/VBoxContainer" unique_id=1437926233]
+layout_mode = 2
 tooltip_text = "Shield Capacity regained a second
 while the shield is down.
 
 Set by the SAV's Generator."
 mouse_filter = 1
-theme = ExtResource( 1 )
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+theme = ExtResource("1")
+script = ExtResource("5")
 stat_name = "shield_regen_rate"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/DefensesContainer/VBoxContainer/ShieldRecoveryRate"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/DefensesContainer/VBoxContainer/ShieldRecoveryRate" unique_id=407661067]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
@@ -582,67 +473,61 @@ while the shield is down.
 
 Set by the SAV's Generator."
 mouse_filter = 1
-custom_fonts/font = ExtResource( 2 )
 text = "Shield Regen Rate"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/DefensesContainer/VBoxContainer/ShieldRecoveryRate"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/DefensesContainer/VBoxContainer/ShieldRecoveryRate" unique_id=1956290120]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "1000 > 1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/DefensesContainer/VBoxContainer/ShieldRecoveryRate"]
+[node name="RealValue" type="Label" parent="CategoryContainers/DefensesContainer/VBoxContainer/ShieldRecoveryRate" unique_id=480571978]
+layout_mode = 0
 offset_left = 497.0
 offset_top = 43.0
 offset_right = 553.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealBar" type="ProgressBar" parent="CategoryContainers/DefensesContainer/VBoxContainer/ShieldRecoveryRate"]
+[node name="RealBar" type="ProgressBar" parent="CategoryContainers/DefensesContainer/VBoxContainer/ShieldRecoveryRate" unique_id=1784381905]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 66.0
-custom_minimum_size = Vector2( 0, 20 )
-custom_styles/fg = SubResource( 23 )
-custom_styles/bg = SubResource( 24 )
 value = 50.0
-percent_visible = false
 
-[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/DefensesContainer/VBoxContainer/ShieldRecoveryRate"]
+[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/DefensesContainer/VBoxContainer/ShieldRecoveryRate" unique_id=1954876347]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 56.0
-custom_minimum_size = Vector2( 0, 10 )
-custom_styles/fg = SubResource( 25 )
-custom_styles/bg = SubResource( 26 )
 value = 45.0
-percent_visible = false
 
-[node name="ShieldReactionDelay" type="Panel" parent="CategoryContainers/DefensesContainer/VBoxContainer"]
-offset_top = 240.0
-offset_bottom = 240.0
+[node name="ShieldReactionDelay" type="Panel" parent="CategoryContainers/DefensesContainer/VBoxContainer" unique_id=1005984456]
+layout_mode = 2
 tooltip_text = "How long the shield regains nothing
 after its Shield Capacity hits zero.
 
 Set by the SAV's Generator."
 mouse_filter = 1
-theme = ExtResource( 1 )
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+theme = ExtResource("1")
+script = ExtResource("5")
 stat_name = "shield_break_cooldown"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/DefensesContainer/VBoxContainer/ShieldReactionDelay"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/DefensesContainer/VBoxContainer/ShieldReactionDelay" unique_id=48478253]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
@@ -652,57 +537,51 @@ after its Shield Capacity hits zero.
 
 Set by the SAV's Generator."
 mouse_filter = 1
-theme = ExtResource( 1 )
-custom_fonts/font = ExtResource( 2 )
+theme = ExtResource("1")
 text = "Shield Break Cooldown"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/DefensesContainer/VBoxContainer/ShieldReactionDelay"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/DefensesContainer/VBoxContainer/ShieldReactionDelay" unique_id=941100354]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "1000 > 1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/DefensesContainer/VBoxContainer/ShieldReactionDelay"]
+[node name="RealValue" type="Label" parent="CategoryContainers/DefensesContainer/VBoxContainer/ShieldReactionDelay" unique_id=898884069]
+layout_mode = 0
 offset_left = 497.0
 offset_top = 43.0
 offset_right = 553.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealBar" type="ProgressBar" parent="CategoryContainers/DefensesContainer/VBoxContainer/ShieldReactionDelay"]
+[node name="RealBar" type="ProgressBar" parent="CategoryContainers/DefensesContainer/VBoxContainer/ShieldReactionDelay" unique_id=612134531]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 66.0
-custom_minimum_size = Vector2( 0, 20 )
-custom_styles/fg = SubResource( 23 )
-custom_styles/bg = SubResource( 24 )
 value = 50.0
-percent_visible = false
 
-[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/DefensesContainer/VBoxContainer/ShieldReactionDelay"]
+[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/DefensesContainer/VBoxContainer/ShieldReactionDelay" unique_id=909200436]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 56.0
-custom_minimum_size = Vector2( 0, 10 )
-custom_styles/fg = SubResource( 25 )
-custom_styles/bg = SubResource( 26 )
 value = 45.0
-percent_visible = false
 
-[node name="Stability" type="Panel" parent="CategoryContainers/DefensesContainer/VBoxContainer"]
-offset_top = 320.0
-offset_bottom = 320.0
+[node name="Stability" type="Panel" parent="CategoryContainers/DefensesContainer/VBoxContainer" unique_id=631562504]
+layout_mode = 2
 tooltip_text = "The stability of the SAV.
 Higher stability values make the
 SAV harder to stagger or apply
@@ -711,12 +590,12 @@ knockback.
 Modified by the SAV's Head, Core and
 Chassis."
 mouse_filter = 1
-theme = ExtResource( 1 )
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+theme = ExtResource("1")
+script = ExtResource("5")
 stat_name = "stability"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/DefensesContainer/VBoxContainer/Stability"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/DefensesContainer/VBoxContainer/Stability" unique_id=596094261]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
@@ -729,79 +608,72 @@ knockback.
 Modified by the SAV's Head, Core and
 Chassis."
 mouse_filter = 1
-theme = ExtResource( 1 )
-custom_fonts/font = ExtResource( 2 )
+theme = ExtResource("1")
 text = "Stability"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/DefensesContainer/VBoxContainer/Stability"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/DefensesContainer/VBoxContainer/Stability" unique_id=564771716]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "1000 > 1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/DefensesContainer/VBoxContainer/Stability"]
+[node name="RealValue" type="Label" parent="CategoryContainers/DefensesContainer/VBoxContainer/Stability" unique_id=473890484]
+layout_mode = 0
 offset_left = 497.0
 offset_top = 43.0
 offset_right = 553.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealBar" type="ProgressBar" parent="CategoryContainers/DefensesContainer/VBoxContainer/Stability"]
+[node name="RealBar" type="ProgressBar" parent="CategoryContainers/DefensesContainer/VBoxContainer/Stability" unique_id=328901583]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 66.0
-custom_minimum_size = Vector2( 0, 20 )
-custom_styles/fg = SubResource( 23 )
-custom_styles/bg = SubResource( 24 )
 value = 50.0
-percent_visible = false
 
-[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/DefensesContainer/VBoxContainer/Stability"]
+[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/DefensesContainer/VBoxContainer/Stability" unique_id=1316408595]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 56.0
-custom_minimum_size = Vector2( 0, 10 )
-custom_styles/fg = SubResource( 25 )
-custom_styles/bg = SubResource( 26 )
 value = 45.0
-percent_visible = false
 
-[node name="BlankSpace" type="Panel" parent="CategoryContainers/DefensesContainer/VBoxContainer"]
-offset_top = 400.0
-offset_bottom = 400.0
-custom_styles/panel = SubResource( 20 )
+[node name="BlankSpace" type="Panel" parent="CategoryContainers/DefensesContainer/VBoxContainer" unique_id=282656917]
+layout_mode = 2
 
-[node name="MobilityContainer" type="ScrollContainer" parent="CategoryContainers"]
+[node name="MobilityContainer" type="ScrollContainer" parent="CategoryContainers" unique_id=845484309]
 visible = false
+layout_mode = 0
 offset_left = 1294.0
 offset_top = 290.0
 offset_right = 1869.0
 offset_bottom = 1002.0
-pivot_offset = Vector2( -163, 79 )
-mouse_filter = 1
-theme = ExtResource( 1 )
+pivot_offset = Vector2(-163, 79)
+theme = ExtResource("1")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CategoryContainers/MobilityContainer"]
-offset_bottom = 480.0
-custom_constants/separation = 80
+[node name="VBoxContainer" type="VBoxContainer" parent="CategoryContainers/MobilityContainer" unique_id=556127598]
+layout_mode = 2
 
-[node name="WeightCapacity" type="Panel" parent="CategoryContainers/MobilityContainer/VBoxContainer"]
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+[node name="WeightCapacity" type="Panel" parent="CategoryContainers/MobilityContainer/VBoxContainer" unique_id=1413232762]
+layout_mode = 2
+script = ExtResource("5")
 stat_name = "weight_capacity"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/MobilityContainer/VBoxContainer/WeightCapacity"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/MobilityContainer/VBoxContainer/WeightCapacity" unique_id=645328552]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
@@ -811,62 +683,56 @@ SAV.
 
 Modified by the SAV's Chassis."
 mouse_filter = 1
-theme = ExtResource( 1 )
-custom_fonts/font = ExtResource( 2 )
+theme = ExtResource("1")
 text = "Weight Capacity (t)"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/MobilityContainer/VBoxContainer/WeightCapacity"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/MobilityContainer/VBoxContainer/WeightCapacity" unique_id=1385404991]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "1000 > 1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/MobilityContainer/VBoxContainer/WeightCapacity"]
+[node name="RealValue" type="Label" parent="CategoryContainers/MobilityContainer/VBoxContainer/WeightCapacity" unique_id=1160619531]
+layout_mode = 0
 offset_left = 497.0
 offset_top = 43.0
 offset_right = 553.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealBar" type="ProgressBar" parent="CategoryContainers/MobilityContainer/VBoxContainer/WeightCapacity"]
+[node name="RealBar" type="ProgressBar" parent="CategoryContainers/MobilityContainer/VBoxContainer/WeightCapacity" unique_id=1736166841]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 66.0
-custom_minimum_size = Vector2( 0, 20 )
-custom_styles/fg = SubResource( 23 )
-custom_styles/bg = SubResource( 24 )
 value = 50.0
-percent_visible = false
 
-[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/MobilityContainer/VBoxContainer/WeightCapacity"]
+[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/MobilityContainer/VBoxContainer/WeightCapacity" unique_id=629192529]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 56.0
-custom_minimum_size = Vector2( 0, 10 )
-custom_styles/fg = SubResource( 25 )
-custom_styles/bg = SubResource( 26 )
 value = 45.0
-percent_visible = false
 
-[node name="WalkSpeed" type="Panel" parent="CategoryContainers/MobilityContainer/VBoxContainer"]
-offset_top = 80.0
-offset_bottom = 80.0
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+[node name="WalkSpeed" type="Panel" parent="CategoryContainers/MobilityContainer/VBoxContainer" unique_id=2052706625]
+layout_mode = 2
+script = ExtResource("5")
 stat_name = "max_speed"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/MobilityContainer/VBoxContainer/WalkSpeed"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/MobilityContainer/VBoxContainer/WalkSpeed" unique_id=2020000961]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
@@ -876,62 +742,56 @@ SAV while walking.
 
 Modified by the SAV's Chassis."
 mouse_filter = 1
-theme = ExtResource( 1 )
-custom_fonts/font = ExtResource( 2 )
+theme = ExtResource("1")
 text = "Walk Speed"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/MobilityContainer/VBoxContainer/WalkSpeed"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/MobilityContainer/VBoxContainer/WalkSpeed" unique_id=1175975815]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "1000 > 1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/MobilityContainer/VBoxContainer/WalkSpeed"]
+[node name="RealValue" type="Label" parent="CategoryContainers/MobilityContainer/VBoxContainer/WalkSpeed" unique_id=458447891]
+layout_mode = 0
 offset_left = 497.0
 offset_top = 43.0
 offset_right = 553.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealBar" type="ProgressBar" parent="CategoryContainers/MobilityContainer/VBoxContainer/WalkSpeed"]
+[node name="RealBar" type="ProgressBar" parent="CategoryContainers/MobilityContainer/VBoxContainer/WalkSpeed" unique_id=1183657785]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 66.0
-custom_minimum_size = Vector2( 0, 20 )
-custom_styles/fg = SubResource( 23 )
-custom_styles/bg = SubResource( 24 )
 value = 50.0
-percent_visible = false
 
-[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/MobilityContainer/VBoxContainer/WalkSpeed"]
+[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/MobilityContainer/VBoxContainer/WalkSpeed" unique_id=745101854]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 56.0
-custom_minimum_size = Vector2( 0, 10 )
-custom_styles/fg = SubResource( 25 )
-custom_styles/bg = SubResource( 26 )
 value = 45.0
-percent_visible = false
 
-[node name="WalkHeatEmission" type="Panel" parent="CategoryContainers/MobilityContainer/VBoxContainer"]
-offset_top = 160.0
-offset_bottom = 160.0
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+[node name="WalkHeatEmission" type="Panel" parent="CategoryContainers/MobilityContainer/VBoxContainer" unique_id=807391398]
+layout_mode = 2
+script = ExtResource("5")
 stat_name = "move_heat"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/MobilityContainer/VBoxContainer/WalkHeatEmission"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/MobilityContainer/VBoxContainer/WalkHeatEmission" unique_id=2028756433]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
@@ -941,61 +801,55 @@ SAV while walking.
 
 Modified by the SAV's Chassis."
 mouse_filter = 1
-custom_fonts/font = ExtResource( 2 )
 text = "Walk Heat Emission"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/MobilityContainer/VBoxContainer/WalkHeatEmission"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/MobilityContainer/VBoxContainer/WalkHeatEmission" unique_id=39361652]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "1000 > 1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/MobilityContainer/VBoxContainer/WalkHeatEmission"]
+[node name="RealValue" type="Label" parent="CategoryContainers/MobilityContainer/VBoxContainer/WalkHeatEmission" unique_id=1549146465]
+layout_mode = 0
 offset_left = 497.0
 offset_top = 43.0
 offset_right = 553.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealBar" type="ProgressBar" parent="CategoryContainers/MobilityContainer/VBoxContainer/WalkHeatEmission"]
+[node name="RealBar" type="ProgressBar" parent="CategoryContainers/MobilityContainer/VBoxContainer/WalkHeatEmission" unique_id=1514969375]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 66.0
-custom_minimum_size = Vector2( 0, 20 )
-custom_styles/fg = SubResource( 23 )
-custom_styles/bg = SubResource( 24 )
 value = 50.0
-percent_visible = false
 
-[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/MobilityContainer/VBoxContainer/WalkHeatEmission"]
+[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/MobilityContainer/VBoxContainer/WalkHeatEmission" unique_id=853738843]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 56.0
-custom_minimum_size = Vector2( 0, 10 )
-custom_styles/fg = SubResource( 25 )
-custom_styles/bg = SubResource( 26 )
 value = 45.0
-percent_visible = false
 
-[node name="DashDistance" type="Panel" parent="CategoryContainers/MobilityContainer/VBoxContainer"]
-offset_top = 240.0
-offset_bottom = 240.0
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+[node name="DashDistance" type="Panel" parent="CategoryContainers/MobilityContainer/VBoxContainer" unique_id=793440066]
+layout_mode = 2
+script = ExtResource("5")
 stat_name = "dash_distance"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/MobilityContainer/VBoxContainer/DashDistance"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/MobilityContainer/VBoxContainer/DashDistance" unique_id=1262075562]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
@@ -1007,62 +861,56 @@ and further.
 
 Modified by the SAV's Thrusters."
 mouse_filter = 1
-theme = ExtResource( 1 )
-custom_fonts/font = ExtResource( 2 )
+theme = ExtResource("1")
 text = "Dash Force"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/MobilityContainer/VBoxContainer/DashDistance"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/MobilityContainer/VBoxContainer/DashDistance" unique_id=1582547321]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "1000 > 1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/MobilityContainer/VBoxContainer/DashDistance"]
+[node name="RealValue" type="Label" parent="CategoryContainers/MobilityContainer/VBoxContainer/DashDistance" unique_id=241119234]
+layout_mode = 0
 offset_left = 497.0
 offset_top = 43.0
 offset_right = 553.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealBar" type="ProgressBar" parent="CategoryContainers/MobilityContainer/VBoxContainer/DashDistance"]
+[node name="RealBar" type="ProgressBar" parent="CategoryContainers/MobilityContainer/VBoxContainer/DashDistance" unique_id=832172059]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 66.0
-custom_minimum_size = Vector2( 0, 20 )
-custom_styles/fg = SubResource( 23 )
-custom_styles/bg = SubResource( 24 )
 value = 50.0
-percent_visible = false
 
-[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/MobilityContainer/VBoxContainer/DashDistance"]
+[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/MobilityContainer/VBoxContainer/DashDistance" unique_id=353266407]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 56.0
-custom_minimum_size = Vector2( 0, 10 )
-custom_styles/fg = SubResource( 25 )
-custom_styles/bg = SubResource( 26 )
 value = 45.0
-percent_visible = false
 
-[node name="DashRechargeRate" type="Panel" parent="CategoryContainers/MobilityContainer/VBoxContainer"]
-offset_top = 320.0
-offset_bottom = 320.0
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+[node name="DashRechargeRate" type="Panel" parent="CategoryContainers/MobilityContainer/VBoxContainer" unique_id=1325715232]
+layout_mode = 2
+script = ExtResource("5")
 stat_name = "dash_recharge_rate"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/MobilityContainer/VBoxContainer/DashRechargeRate"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/MobilityContainer/VBoxContainer/DashRechargeRate" unique_id=1099492132]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
@@ -1072,62 +920,56 @@ function to recharge.
 
 Modified by the SAV's Thrusters."
 mouse_filter = 1
-theme = ExtResource( 1 )
-custom_fonts/font = ExtResource( 2 )
+theme = ExtResource("1")
 text = "Dash Recharge Rate"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/MobilityContainer/VBoxContainer/DashRechargeRate"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/MobilityContainer/VBoxContainer/DashRechargeRate" unique_id=1421954240]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "1000 > 1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/MobilityContainer/VBoxContainer/DashRechargeRate"]
+[node name="RealValue" type="Label" parent="CategoryContainers/MobilityContainer/VBoxContainer/DashRechargeRate" unique_id=291642441]
+layout_mode = 0
 offset_left = 497.0
 offset_top = 43.0
 offset_right = 553.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealBar" type="ProgressBar" parent="CategoryContainers/MobilityContainer/VBoxContainer/DashRechargeRate"]
+[node name="RealBar" type="ProgressBar" parent="CategoryContainers/MobilityContainer/VBoxContainer/DashRechargeRate" unique_id=1469251531]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 66.0
-custom_minimum_size = Vector2( 0, 20 )
-custom_styles/fg = SubResource( 23 )
-custom_styles/bg = SubResource( 24 )
 value = 50.0
-percent_visible = false
 
-[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/MobilityContainer/VBoxContainer/DashRechargeRate"]
+[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/MobilityContainer/VBoxContainer/DashRechargeRate" unique_id=1861610538]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 56.0
-custom_minimum_size = Vector2( 0, 10 )
-custom_styles/fg = SubResource( 25 )
-custom_styles/bg = SubResource( 26 )
 value = 45.0
-percent_visible = false
 
-[node name="DashHeat" type="Panel" parent="CategoryContainers/MobilityContainer/VBoxContainer"]
-offset_top = 400.0
-offset_bottom = 400.0
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+[node name="DashHeat" type="Panel" parent="CategoryContainers/MobilityContainer/VBoxContainer" unique_id=1381504957]
+layout_mode = 2
+script = ExtResource("5")
 stat_name = "dash_heat"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/MobilityContainer/VBoxContainer/DashHeat"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/MobilityContainer/VBoxContainer/DashHeat" unique_id=1866793927]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
@@ -1137,78 +979,71 @@ dash.
 
 Modified by the SAV's Thrusters."
 mouse_filter = 1
-theme = ExtResource( 1 )
-custom_fonts/font = ExtResource( 2 )
+theme = ExtResource("1")
 text = "Dash Heat"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/MobilityContainer/VBoxContainer/DashHeat"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/MobilityContainer/VBoxContainer/DashHeat" unique_id=708725895]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "1000 > 1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/MobilityContainer/VBoxContainer/DashHeat"]
+[node name="RealValue" type="Label" parent="CategoryContainers/MobilityContainer/VBoxContainer/DashHeat" unique_id=1310475025]
+layout_mode = 0
 offset_left = 497.0
 offset_top = 43.0
 offset_right = 553.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealBar" type="ProgressBar" parent="CategoryContainers/MobilityContainer/VBoxContainer/DashHeat"]
+[node name="RealBar" type="ProgressBar" parent="CategoryContainers/MobilityContainer/VBoxContainer/DashHeat" unique_id=1164059430]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 66.0
-custom_minimum_size = Vector2( 0, 20 )
-custom_styles/fg = SubResource( 23 )
-custom_styles/bg = SubResource( 24 )
 value = 50.0
-percent_visible = false
 
-[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/MobilityContainer/VBoxContainer/DashHeat"]
+[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/MobilityContainer/VBoxContainer/DashHeat" unique_id=240192592]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 56.0
-custom_minimum_size = Vector2( 0, 10 )
-custom_styles/fg = SubResource( 25 )
-custom_styles/bg = SubResource( 26 )
 value = 45.0
-percent_visible = false
 
-[node name="BlankSpace" type="Panel" parent="CategoryContainers/MobilityContainer/VBoxContainer"]
-offset_top = 480.0
-offset_bottom = 480.0
-custom_styles/panel = SubResource( 20 )
+[node name="BlankSpace" type="Panel" parent="CategoryContainers/MobilityContainer/VBoxContainer" unique_id=282802457]
+layout_mode = 2
 
-[node name="EnergyContainer" type="ScrollContainer" parent="CategoryContainers"]
+[node name="EnergyContainer" type="ScrollContainer" parent="CategoryContainers" unique_id=1069841264]
+layout_mode = 0
 offset_left = 1294.0
 offset_top = 290.0
 offset_right = 1869.0
 offset_bottom = 1002.0
-pivot_offset = Vector2( -163, 79 )
-mouse_filter = 1
-theme = ExtResource( 1 )
+pivot_offset = Vector2(-163, 79)
+theme = ExtResource("1")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CategoryContainers/EnergyContainer"]
-offset_bottom = 400.0
-custom_constants/separation = 80
+[node name="VBoxContainer" type="VBoxContainer" parent="CategoryContainers/EnergyContainer" unique_id=1599038345]
+layout_mode = 2
 
-[node name="HeatCapacity" type="Panel" parent="CategoryContainers/EnergyContainer/VBoxContainer"]
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+[node name="HeatCapacity" type="Panel" parent="CategoryContainers/EnergyContainer/VBoxContainer" unique_id=278047093]
+layout_mode = 2
+script = ExtResource("5")
 stat_name = "heat_capacity"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/EnergyContainer/VBoxContainer/HeatCapacity"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/EnergyContainer/VBoxContainer/HeatCapacity" unique_id=890443702]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
@@ -1219,254 +1054,230 @@ damage.
 
 Modified by the SAV's Generator."
 mouse_filter = 1
-theme = ExtResource( 1 )
-custom_fonts/font = ExtResource( 2 )
+theme = ExtResource("1")
 text = "Heat Capacity"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/EnergyContainer/VBoxContainer/HeatCapacity"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/EnergyContainer/VBoxContainer/HeatCapacity" unique_id=682502296]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "1000 > 1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/EnergyContainer/VBoxContainer/HeatCapacity"]
+[node name="RealValue" type="Label" parent="CategoryContainers/EnergyContainer/VBoxContainer/HeatCapacity" unique_id=785211366]
+layout_mode = 0
 offset_left = 497.0
 offset_top = 43.0
 offset_right = 553.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealBar" type="ProgressBar" parent="CategoryContainers/EnergyContainer/VBoxContainer/HeatCapacity"]
+[node name="RealBar" type="ProgressBar" parent="CategoryContainers/EnergyContainer/VBoxContainer/HeatCapacity" unique_id=1428869974]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 66.0
-custom_minimum_size = Vector2( 0, 20 )
-custom_styles/fg = SubResource( 23 )
-custom_styles/bg = SubResource( 24 )
 value = 50.0
-percent_visible = false
 
-[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/EnergyContainer/VBoxContainer/HeatCapacity"]
+[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/EnergyContainer/VBoxContainer/HeatCapacity" unique_id=1716694839]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 56.0
-custom_minimum_size = Vector2( 0, 10 )
-custom_styles/fg = SubResource( 25 )
-custom_styles/bg = SubResource( 26 )
 value = 45.0
-percent_visible = false
 
-[node name="HeatDissipation" type="Panel" parent="CategoryContainers/EnergyContainer/VBoxContainer"]
-offset_top = 80.0
-offset_bottom = 80.0
+[node name="HeatDissipation" type="Panel" parent="CategoryContainers/EnergyContainer/VBoxContainer" unique_id=39171785]
+layout_mode = 2
 tooltip_text = "The rate at which the mecha's heat 
 is dissipated per second.
 
 Modified by the SAV's Generator."
 mouse_filter = 1
-theme = ExtResource( 1 )
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+theme = ExtResource("1")
+script = ExtResource("5")
 stat_name = "heat_dispersion"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/EnergyContainer/VBoxContainer/HeatDissipation"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/EnergyContainer/VBoxContainer/HeatDissipation" unique_id=1955603692]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
 offset_bottom = 42.0
-custom_fonts/font = ExtResource( 2 )
 text = "Heat Dissipation"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/EnergyContainer/VBoxContainer/HeatDissipation"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/EnergyContainer/VBoxContainer/HeatDissipation" unique_id=1019806201]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "1000 > 1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/EnergyContainer/VBoxContainer/HeatDissipation"]
+[node name="RealValue" type="Label" parent="CategoryContainers/EnergyContainer/VBoxContainer/HeatDissipation" unique_id=1152600710]
+layout_mode = 0
 offset_left = 497.0
 offset_top = 43.0
 offset_right = 553.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealBar" type="ProgressBar" parent="CategoryContainers/EnergyContainer/VBoxContainer/HeatDissipation"]
+[node name="RealBar" type="ProgressBar" parent="CategoryContainers/EnergyContainer/VBoxContainer/HeatDissipation" unique_id=217169072]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 66.0
-custom_minimum_size = Vector2( 0, 20 )
-custom_styles/fg = SubResource( 23 )
-custom_styles/bg = SubResource( 24 )
 value = 50.0
-percent_visible = false
 
-[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/EnergyContainer/VBoxContainer/HeatDissipation"]
+[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/EnergyContainer/VBoxContainer/HeatDissipation" unique_id=1138411199]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 56.0
-custom_minimum_size = Vector2( 0, 10 )
-custom_styles/fg = SubResource( 25 )
-custom_styles/bg = SubResource( 26 )
 value = 45.0
-percent_visible = false
 
-[node name="BatteryCapacity" type="Panel" parent="CategoryContainers/EnergyContainer/VBoxContainer"]
-offset_top = 160.0
-offset_bottom = 160.0
+[node name="BatteryCapacity" type="Panel" parent="CategoryContainers/EnergyContainer/VBoxContainer" unique_id=1400901119]
+layout_mode = 2
 tooltip_text = "The battery, in kWh: the one reserve
 every energy weapon on the SAV
 reloads its clip from.
 
 Set by the SAV's Generator."
 mouse_filter = 1
-theme = ExtResource( 1 )
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+theme = ExtResource("1")
+script = ExtResource("5")
 stat_name = "battery_capacity"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/EnergyContainer/VBoxContainer/BatteryCapacity"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/EnergyContainer/VBoxContainer/BatteryCapacity" unique_id=932599115]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
 offset_bottom = 42.0
-custom_fonts/font = ExtResource( 2 )
 text = "Battery Capacity (kWh)"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/EnergyContainer/VBoxContainer/BatteryCapacity"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/EnergyContainer/VBoxContainer/BatteryCapacity" unique_id=873121788]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "1000 > 1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/EnergyContainer/VBoxContainer/BatteryCapacity"]
+[node name="RealValue" type="Label" parent="CategoryContainers/EnergyContainer/VBoxContainer/BatteryCapacity" unique_id=1954117751]
+layout_mode = 0
 offset_left = 497.0
 offset_top = 43.0
 offset_right = 553.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealBar" type="ProgressBar" parent="CategoryContainers/EnergyContainer/VBoxContainer/BatteryCapacity"]
+[node name="RealBar" type="ProgressBar" parent="CategoryContainers/EnergyContainer/VBoxContainer/BatteryCapacity" unique_id=779138802]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 66.0
-custom_minimum_size = Vector2( 0, 20 )
-custom_styles/fg = SubResource( 23 )
-custom_styles/bg = SubResource( 24 )
 value = 50.0
-percent_visible = false
 
-[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/EnergyContainer/VBoxContainer/BatteryCapacity"]
+[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/EnergyContainer/VBoxContainer/BatteryCapacity" unique_id=1613260542]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 56.0
-custom_minimum_size = Vector2( 0, 10 )
-custom_styles/fg = SubResource( 25 )
-custom_styles/bg = SubResource( 26 )
 value = 45.0
-percent_visible = false
 
-[node name="BatteryRechargeRate" type="Panel" parent="CategoryContainers/EnergyContainer/VBoxContainer"]
-offset_top = 240.0
-offset_bottom = 240.0
+[node name="BatteryRechargeRate" type="Panel" parent="CategoryContainers/EnergyContainer/VBoxContainer" unique_id=1153045818]
+layout_mode = 2
 tooltip_text = "Power Output, in kW: the kWh a second
 the generator puts back into the
 battery.
 
 Set by the SAV's Generator."
 mouse_filter = 1
-theme = ExtResource( 1 )
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+theme = ExtResource("1")
+script = ExtResource("5")
 stat_name = "power_output"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/EnergyContainer/VBoxContainer/BatteryRechargeRate"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/EnergyContainer/VBoxContainer/BatteryRechargeRate" unique_id=1355845337]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
 offset_bottom = 42.0
-custom_fonts/font = ExtResource( 2 )
 text = "Power Output (kW)"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/EnergyContainer/VBoxContainer/BatteryRechargeRate"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/EnergyContainer/VBoxContainer/BatteryRechargeRate" unique_id=570843509]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "1000 > 1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/EnergyContainer/VBoxContainer/BatteryRechargeRate"]
+[node name="RealValue" type="Label" parent="CategoryContainers/EnergyContainer/VBoxContainer/BatteryRechargeRate" unique_id=456544944]
+layout_mode = 0
 offset_left = 497.0
 offset_top = 43.0
 offset_right = 553.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealBar" type="ProgressBar" parent="CategoryContainers/EnergyContainer/VBoxContainer/BatteryRechargeRate"]
+[node name="RealBar" type="ProgressBar" parent="CategoryContainers/EnergyContainer/VBoxContainer/BatteryRechargeRate" unique_id=247770549]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 66.0
-custom_minimum_size = Vector2( 0, 20 )
-custom_styles/fg = SubResource( 23 )
-custom_styles/bg = SubResource( 24 )
 value = 50.0
-percent_visible = false
 
-[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/EnergyContainer/VBoxContainer/BatteryRechargeRate"]
+[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/EnergyContainer/VBoxContainer/BatteryRechargeRate" unique_id=850376650]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 56.0
-custom_minimum_size = Vector2( 0, 10 )
-custom_styles/fg = SubResource( 25 )
-custom_styles/bg = SubResource( 26 )
 value = 45.0
-percent_visible = false
 
-[node name="PowerOutput" type="Panel" parent="CategoryContainers/EnergyContainer/VBoxContainer"]
-offset_top = 320.0
-offset_bottom = 320.0
+[node name="PowerOutput" type="Panel" parent="CategoryContainers/EnergyContainer/VBoxContainer" unique_id=2050556027]
+layout_mode = 2
 tooltip_text = "Weapon Power Output Rating, 0 to 1:
 energy weapons fire, reload and hold
 up to half as much again. Some need
@@ -1474,1153 +1285,1048 @@ a minimum rating to fire at all.
 
 Set by the SAV's Generator."
 mouse_filter = 1
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+script = ExtResource("5")
 stat_name = "weapon_power_rating"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/EnergyContainer/VBoxContainer/PowerOutput"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/EnergyContainer/VBoxContainer/PowerOutput" unique_id=134144626]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
 offset_bottom = 42.0
-custom_fonts/font = ExtResource( 2 )
 text = "Weapon Power Rating"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/EnergyContainer/VBoxContainer/PowerOutput"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/EnergyContainer/VBoxContainer/PowerOutput" unique_id=685867301]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "1000 > 1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/EnergyContainer/VBoxContainer/PowerOutput"]
+[node name="RealValue" type="Label" parent="CategoryContainers/EnergyContainer/VBoxContainer/PowerOutput" unique_id=1649122390]
+layout_mode = 0
 offset_left = 497.0
 offset_top = 43.0
 offset_right = 553.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealBar" type="ProgressBar" parent="CategoryContainers/EnergyContainer/VBoxContainer/PowerOutput"]
+[node name="RealBar" type="ProgressBar" parent="CategoryContainers/EnergyContainer/VBoxContainer/PowerOutput" unique_id=1713976735]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 66.0
-custom_minimum_size = Vector2( 0, 20 )
-custom_styles/fg = SubResource( 23 )
-custom_styles/bg = SubResource( 24 )
 value = 50.0
-percent_visible = false
 
-[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/EnergyContainer/VBoxContainer/PowerOutput"]
+[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/EnergyContainer/VBoxContainer/PowerOutput" unique_id=354639359]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 56.0
-custom_minimum_size = Vector2( 0, 10 )
-custom_styles/fg = SubResource( 25 )
-custom_styles/bg = SubResource( 26 )
 value = 45.0
-percent_visible = false
 
-[node name="BlankSpace" type="Panel" parent="CategoryContainers/EnergyContainer/VBoxContainer"]
-offset_top = 400.0
-offset_bottom = 400.0
-custom_styles/panel = SubResource( 20 )
+[node name="BlankSpace" type="Panel" parent="CategoryContainers/EnergyContainer/VBoxContainer" unique_id=1219938675]
+layout_mode = 2
 
-[node name="RArmContainer" type="ScrollContainer" parent="CategoryContainers"]
+[node name="RArmContainer" type="ScrollContainer" parent="CategoryContainers" unique_id=1763429991]
 visible = false
+layout_mode = 0
 offset_left = 1294.0
 offset_top = 290.0
 offset_right = 1869.0
 offset_bottom = 1002.0
-pivot_offset = Vector2( -163, 79 )
-mouse_filter = 1
-theme = ExtResource( 1 )
+pivot_offset = Vector2(-163, 79)
+theme = ExtResource("1")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CategoryContainers/RArmContainer"]
-offset_bottom = 720.0
-custom_constants/separation = 80
+[node name="VBoxContainer" type="VBoxContainer" parent="CategoryContainers/RArmContainer" unique_id=584364395]
+layout_mode = 2
 
-[node name="ArmorDamage" type="Panel" parent="CategoryContainers/RArmContainer/VBoxContainer"]
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+[node name="ArmorDamage" type="Panel" parent="CategoryContainers/RArmContainer/VBoxContainer" unique_id=1558153291]
+layout_mode = 2
+script = ExtResource("5")
 stat_name = "armor_damage"
 weapon_position = "arm_weapon_right"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/ArmorDamage"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/ArmorDamage" unique_id=1047425157]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
 offset_bottom = 42.0
-custom_fonts/font = ExtResource( 2 )
 text = "Armor Damage"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/ArmorDamage"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/ArmorDamage" unique_id=1496486089]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "1000 > 1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/ArmorDamage"]
+[node name="RealValue" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/ArmorDamage" unique_id=1952283291]
+layout_mode = 0
 offset_left = 497.0
 offset_top = 43.0
 offset_right = 553.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealBar" type="ProgressBar" parent="CategoryContainers/RArmContainer/VBoxContainer/ArmorDamage"]
+[node name="RealBar" type="ProgressBar" parent="CategoryContainers/RArmContainer/VBoxContainer/ArmorDamage" unique_id=147296528]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 66.0
-custom_minimum_size = Vector2( 0, 20 )
-custom_styles/fg = SubResource( 23 )
-custom_styles/bg = SubResource( 24 )
 value = 50.0
-percent_visible = false
 
-[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/RArmContainer/VBoxContainer/ArmorDamage"]
+[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/RArmContainer/VBoxContainer/ArmorDamage" unique_id=260382193]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 56.0
-custom_minimum_size = Vector2( 0, 10 )
-custom_styles/fg = SubResource( 25 )
-custom_styles/bg = SubResource( 26 )
 value = 45.0
-percent_visible = false
 
-[node name="ShieldDamage" type="Panel" parent="CategoryContainers/RArmContainer/VBoxContainer"]
-offset_top = 80.0
-offset_bottom = 80.0
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+[node name="ShieldDamage" type="Panel" parent="CategoryContainers/RArmContainer/VBoxContainer" unique_id=353999669]
+layout_mode = 2
+script = ExtResource("5")
 stat_name = "shield_damage"
 weapon_position = "arm_weapon_right"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/ShieldDamage"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/ShieldDamage" unique_id=2052959063]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
 offset_bottom = 42.0
-custom_fonts/font = ExtResource( 2 )
 text = "Shield Damage"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/ShieldDamage"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/ShieldDamage" unique_id=139610321]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "1000 > 1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/ShieldDamage"]
+[node name="RealValue" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/ShieldDamage" unique_id=1703200982]
+layout_mode = 0
 offset_left = 497.0
 offset_top = 43.0
 offset_right = 553.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealBar" type="ProgressBar" parent="CategoryContainers/RArmContainer/VBoxContainer/ShieldDamage"]
+[node name="RealBar" type="ProgressBar" parent="CategoryContainers/RArmContainer/VBoxContainer/ShieldDamage" unique_id=1563471725]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 66.0
-custom_minimum_size = Vector2( 0, 20 )
-custom_styles/fg = SubResource( 23 )
-custom_styles/bg = SubResource( 24 )
 value = 50.0
-percent_visible = false
 
-[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/RArmContainer/VBoxContainer/ShieldDamage"]
+[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/RArmContainer/VBoxContainer/ShieldDamage" unique_id=2078304283]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 56.0
-custom_minimum_size = Vector2( 0, 10 )
-custom_styles/fg = SubResource( 25 )
-custom_styles/bg = SubResource( 26 )
 value = 45.0
-percent_visible = false
 
-[node name="ProjectileType" type="Panel" parent="CategoryContainers/RArmContainer/VBoxContainer"]
-offset_top = 160.0
-offset_bottom = 160.0
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+[node name="ProjectileType" type="Panel" parent="CategoryContainers/RArmContainer/VBoxContainer" unique_id=1529753448]
+layout_mode = 2
+script = ExtResource("5")
 stat_name = "projectile_type"
 weapon_position = "arm_weapon_right"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/ProjectileType"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/ProjectileType" unique_id=1460462460]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
 offset_bottom = 42.0
-custom_fonts/font = ExtResource( 2 )
 text = "Projectile Type"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/ProjectileType"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/ProjectileType" unique_id=923768310]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "Shell > Laser"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/ProjectileType"]
+[node name="RealValue" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/ProjectileType" unique_id=1004535561]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 43.0
 offset_right = 571.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "Hi-Calibre Shell"
-valign = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="FireRate" type="Panel" parent="CategoryContainers/RArmContainer/VBoxContainer"]
-offset_top = 240.0
-offset_bottom = 240.0
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+[node name="FireRate" type="Panel" parent="CategoryContainers/RArmContainer/VBoxContainer" unique_id=1888413248]
+layout_mode = 2
+script = ExtResource("5")
 stat_name = "fire_rate"
 weapon_position = "arm_weapon_right"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/FireRate"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/FireRate" unique_id=790988079]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
 offset_bottom = 42.0
-custom_fonts/font = ExtResource( 2 )
 text = "Fire Rate"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/FireRate"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/FireRate" unique_id=14712903]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "1000 > 1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/FireRate"]
+[node name="RealValue" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/FireRate" unique_id=115396654]
+layout_mode = 0
 offset_left = 497.0
 offset_top = 43.0
 offset_right = 553.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealBar" type="ProgressBar" parent="CategoryContainers/RArmContainer/VBoxContainer/FireRate"]
+[node name="RealBar" type="ProgressBar" parent="CategoryContainers/RArmContainer/VBoxContainer/FireRate" unique_id=1381738722]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 66.0
-custom_minimum_size = Vector2( 0, 20 )
-custom_styles/fg = SubResource( 23 )
-custom_styles/bg = SubResource( 24 )
 value = 50.0
-percent_visible = false
 
-[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/RArmContainer/VBoxContainer/FireRate"]
+[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/RArmContainer/VBoxContainer/FireRate" unique_id=1849122381]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 56.0
-custom_minimum_size = Vector2( 0, 10 )
-custom_styles/fg = SubResource( 25 )
-custom_styles/bg = SubResource( 26 )
 value = 45.0
-percent_visible = false
 
-[node name="Accuracy" type="Panel" parent="CategoryContainers/RArmContainer/VBoxContainer"]
-offset_top = 320.0
-offset_bottom = 320.0
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+[node name="Accuracy" type="Panel" parent="CategoryContainers/RArmContainer/VBoxContainer" unique_id=1701406301]
+layout_mode = 2
+script = ExtResource("5")
 stat_name = "bullet_accuracy_margin"
 weapon_position = "arm_weapon_right"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/Accuracy"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/Accuracy" unique_id=1529490105]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
 offset_bottom = 42.0
-custom_fonts/font = ExtResource( 2 )
 text = "Accuracy"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/Accuracy"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/Accuracy" unique_id=77018250]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "1000 > 1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/Accuracy"]
+[node name="RealValue" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/Accuracy" unique_id=84852261]
+layout_mode = 0
 offset_left = 497.0
 offset_top = 43.0
 offset_right = 553.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealBar" type="ProgressBar" parent="CategoryContainers/RArmContainer/VBoxContainer/Accuracy"]
+[node name="RealBar" type="ProgressBar" parent="CategoryContainers/RArmContainer/VBoxContainer/Accuracy" unique_id=1874101902]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 66.0
-custom_minimum_size = Vector2( 0, 20 )
-custom_styles/fg = SubResource( 23 )
-custom_styles/bg = SubResource( 24 )
 value = 50.0
-percent_visible = false
 
-[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/RArmContainer/VBoxContainer/Accuracy"]
+[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/RArmContainer/VBoxContainer/Accuracy" unique_id=595677060]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 56.0
-custom_minimum_size = Vector2( 0, 10 )
-custom_styles/fg = SubResource( 25 )
-custom_styles/bg = SubResource( 26 )
 value = 45.0
-percent_visible = false
 
-[node name="RequiresLock" type="Panel" parent="CategoryContainers/RArmContainer/VBoxContainer"]
-offset_top = 480.0
-offset_bottom = 480.0
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+[node name="RequiresLock" type="Panel" parent="CategoryContainers/RArmContainer/VBoxContainer" unique_id=542058345]
+layout_mode = 2
+script = ExtResource("5")
 stat_name = "requires_lock"
 weapon_position = "arm_weapon_right"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/RequiresLock"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/RequiresLock" unique_id=1864160827]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
 offset_bottom = 42.0
-custom_fonts/font = ExtResource( 2 )
 text = "Requires Lock?"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/RequiresLock"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/RequiresLock" unique_id=1788711761]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "Yes > No"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/RequiresLock"]
+[node name="RealValue" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/RequiresLock" unique_id=833349492]
+layout_mode = 0
 offset_left = 8.0
 offset_top = 43.0
 offset_right = 64.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "Yes"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="Magazine Capacity" type="Panel" parent="CategoryContainers/RArmContainer/VBoxContainer"]
-offset_top = 560.0
-offset_bottom = 560.0
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+[node name="Magazine Capacity" type="Panel" parent="CategoryContainers/RArmContainer/VBoxContainer" unique_id=1158525571]
+layout_mode = 2
+script = ExtResource("5")
 stat_name = "clip_size"
 weapon_position = "arm_weapon_right"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/Magazine Capacity"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/Magazine Capacity" unique_id=1452522636]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
 offset_bottom = 42.0
-custom_fonts/font = ExtResource( 2 )
 text = "Magazine Capacity"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/Magazine Capacity"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/Magazine Capacity" unique_id=2019576437]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "1000 > 1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/Magazine Capacity"]
+[node name="RealValue" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/Magazine Capacity" unique_id=905100109]
+layout_mode = 0
 offset_left = 497.0
 offset_top = 43.0
 offset_right = 553.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealBar" type="ProgressBar" parent="CategoryContainers/RArmContainer/VBoxContainer/Magazine Capacity"]
+[node name="RealBar" type="ProgressBar" parent="CategoryContainers/RArmContainer/VBoxContainer/Magazine Capacity" unique_id=566345318]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 66.0
-custom_minimum_size = Vector2( 0, 20 )
-custom_styles/fg = SubResource( 23 )
-custom_styles/bg = SubResource( 24 )
 value = 50.0
-percent_visible = false
 
-[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/RArmContainer/VBoxContainer/Magazine Capacity"]
+[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/RArmContainer/VBoxContainer/Magazine Capacity" unique_id=408263630]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 56.0
-custom_minimum_size = Vector2( 0, 10 )
-custom_styles/fg = SubResource( 25 )
-custom_styles/bg = SubResource( 26 )
 value = 45.0
-percent_visible = false
 
-[node name="ReserveAmmunition" type="Panel" parent="CategoryContainers/RArmContainer/VBoxContainer"]
-offset_top = 640.0
-offset_bottom = 640.0
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+[node name="ReserveAmmunition" type="Panel" parent="CategoryContainers/RArmContainer/VBoxContainer" unique_id=757018493]
+layout_mode = 2
+script = ExtResource("5")
 stat_name = "max_ammo"
 weapon_position = "arm_weapon_right"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/ReserveAmmunition"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/ReserveAmmunition" unique_id=395780735]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
 offset_bottom = 42.0
-custom_fonts/font = ExtResource( 2 )
 text = "Reserve Ammunition"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/ReserveAmmunition"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/ReserveAmmunition" unique_id=1203835142]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "1000 > 1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/ReserveAmmunition"]
+[node name="RealValue" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/ReserveAmmunition" unique_id=152784454]
+layout_mode = 0
 offset_left = 497.0
 offset_top = 43.0
 offset_right = 553.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealBar" type="ProgressBar" parent="CategoryContainers/RArmContainer/VBoxContainer/ReserveAmmunition"]
+[node name="RealBar" type="ProgressBar" parent="CategoryContainers/RArmContainer/VBoxContainer/ReserveAmmunition" unique_id=1802258455]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 66.0
-custom_minimum_size = Vector2( 0, 20 )
-custom_styles/fg = SubResource( 23 )
-custom_styles/bg = SubResource( 24 )
 value = 50.0
-percent_visible = false
 
-[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/RArmContainer/VBoxContainer/ReserveAmmunition"]
+[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/RArmContainer/VBoxContainer/ReserveAmmunition" unique_id=2050134357]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 56.0
-custom_minimum_size = Vector2( 0, 10 )
-custom_styles/fg = SubResource( 25 )
-custom_styles/bg = SubResource( 26 )
 value = 45.0
-percent_visible = false
 
-[node name="BatteryPowerDrain" type="Panel" parent="CategoryContainers/RArmContainer/VBoxContainer"]
-offset_top = 720.0
-offset_bottom = 720.0
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+[node name="BatteryPowerDrain" type="Panel" parent="CategoryContainers/RArmContainer/VBoxContainer" unique_id=1831407588]
+layout_mode = 2
+script = ExtResource("5")
 stat_name = "battery_drain"
 weapon_position = "arm_weapon_right"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/BatteryPowerDrain"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/BatteryPowerDrain" unique_id=802433712]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
 offset_bottom = 42.0
-custom_fonts/font = ExtResource( 2 )
 text = "Battery Power Drain"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/BatteryPowerDrain"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/BatteryPowerDrain" unique_id=1113981510]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "1000 > 1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/BatteryPowerDrain"]
+[node name="RealValue" type="Label" parent="CategoryContainers/RArmContainer/VBoxContainer/BatteryPowerDrain" unique_id=1230179644]
+layout_mode = 0
 offset_left = 497.0
 offset_top = 43.0
 offset_right = 553.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealBar" type="ProgressBar" parent="CategoryContainers/RArmContainer/VBoxContainer/BatteryPowerDrain"]
+[node name="RealBar" type="ProgressBar" parent="CategoryContainers/RArmContainer/VBoxContainer/BatteryPowerDrain" unique_id=917941393]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 66.0
-custom_minimum_size = Vector2( 0, 20 )
-custom_styles/fg = SubResource( 23 )
-custom_styles/bg = SubResource( 24 )
 value = 50.0
-percent_visible = false
 
-[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/RArmContainer/VBoxContainer/BatteryPowerDrain"]
+[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/RArmContainer/VBoxContainer/BatteryPowerDrain" unique_id=700343385]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 56.0
-custom_minimum_size = Vector2( 0, 10 )
-custom_styles/fg = SubResource( 25 )
-custom_styles/bg = SubResource( 26 )
 value = 45.0
-percent_visible = false
 
-[node name="BlankSpace" type="Panel" parent="CategoryContainers/RArmContainer/VBoxContainer"]
-offset_top = 800.0
-offset_bottom = 800.0
-custom_styles/panel = SubResource( 20 )
+[node name="BlankSpace" type="Panel" parent="CategoryContainers/RArmContainer/VBoxContainer" unique_id=666870903]
+layout_mode = 2
 
-[node name="LArmContainer" type="ScrollContainer" parent="CategoryContainers"]
+[node name="LArmContainer" type="ScrollContainer" parent="CategoryContainers" unique_id=1974040740]
 visible = false
+layout_mode = 0
 offset_left = 1294.0
 offset_top = 290.0
 offset_right = 1869.0
 offset_bottom = 1002.0
-pivot_offset = Vector2( -163, 79 )
-mouse_filter = 1
-theme = ExtResource( 1 )
+pivot_offset = Vector2(-163, 79)
+theme = ExtResource("1")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CategoryContainers/LArmContainer"]
-offset_bottom = 720.0
-custom_constants/separation = 80
+[node name="VBoxContainer" type="VBoxContainer" parent="CategoryContainers/LArmContainer" unique_id=345078229]
+layout_mode = 2
 
-[node name="ArmorDamage" type="Panel" parent="CategoryContainers/LArmContainer/VBoxContainer"]
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+[node name="ArmorDamage" type="Panel" parent="CategoryContainers/LArmContainer/VBoxContainer" unique_id=502477112]
+layout_mode = 2
+script = ExtResource("5")
 stat_name = "armor_damage"
 weapon_position = "arm_weapon_left"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/ArmorDamage"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/ArmorDamage" unique_id=1029316736]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
 offset_bottom = 42.0
-custom_fonts/font = ExtResource( 2 )
 text = "Armor Damage"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/ArmorDamage"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/ArmorDamage" unique_id=1050049678]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "1000 > 1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/ArmorDamage"]
+[node name="RealValue" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/ArmorDamage" unique_id=1481973679]
+layout_mode = 0
 offset_left = 497.0
 offset_top = 43.0
 offset_right = 553.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealBar" type="ProgressBar" parent="CategoryContainers/LArmContainer/VBoxContainer/ArmorDamage"]
+[node name="RealBar" type="ProgressBar" parent="CategoryContainers/LArmContainer/VBoxContainer/ArmorDamage" unique_id=679712811]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 66.0
-custom_minimum_size = Vector2( 0, 20 )
-custom_styles/fg = SubResource( 23 )
-custom_styles/bg = SubResource( 24 )
 value = 50.0
-percent_visible = false
 
-[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/LArmContainer/VBoxContainer/ArmorDamage"]
+[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/LArmContainer/VBoxContainer/ArmorDamage" unique_id=916093317]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 56.0
-custom_minimum_size = Vector2( 0, 10 )
-custom_styles/fg = SubResource( 25 )
-custom_styles/bg = SubResource( 26 )
 value = 45.0
-percent_visible = false
 
-[node name="ShieldDamage" type="Panel" parent="CategoryContainers/LArmContainer/VBoxContainer"]
-offset_top = 80.0
-offset_bottom = 80.0
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+[node name="ShieldDamage" type="Panel" parent="CategoryContainers/LArmContainer/VBoxContainer" unique_id=933529347]
+layout_mode = 2
+script = ExtResource("5")
 stat_name = "shield_damage"
 weapon_position = "arm_weapon_left"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/ShieldDamage"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/ShieldDamage" unique_id=369047553]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
 offset_bottom = 42.0
-custom_fonts/font = ExtResource( 2 )
 text = "Shield Damage"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/ShieldDamage"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/ShieldDamage" unique_id=136719272]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "1000 > 1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/ShieldDamage"]
+[node name="RealValue" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/ShieldDamage" unique_id=331546930]
+layout_mode = 0
 offset_left = 497.0
 offset_top = 43.0
 offset_right = 553.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealBar" type="ProgressBar" parent="CategoryContainers/LArmContainer/VBoxContainer/ShieldDamage"]
+[node name="RealBar" type="ProgressBar" parent="CategoryContainers/LArmContainer/VBoxContainer/ShieldDamage" unique_id=1951102424]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 66.0
-custom_minimum_size = Vector2( 0, 20 )
-custom_styles/fg = SubResource( 23 )
-custom_styles/bg = SubResource( 24 )
 value = 50.0
-percent_visible = false
 
-[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/LArmContainer/VBoxContainer/ShieldDamage"]
+[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/LArmContainer/VBoxContainer/ShieldDamage" unique_id=2088748307]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 56.0
-custom_minimum_size = Vector2( 0, 10 )
-custom_styles/fg = SubResource( 25 )
-custom_styles/bg = SubResource( 26 )
 value = 45.0
-percent_visible = false
 
-[node name="ProjectileType" type="Panel" parent="CategoryContainers/LArmContainer/VBoxContainer"]
-offset_top = 160.0
-offset_bottom = 160.0
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+[node name="ProjectileType" type="Panel" parent="CategoryContainers/LArmContainer/VBoxContainer" unique_id=79888495]
+layout_mode = 2
+script = ExtResource("5")
 stat_name = "projectile_type"
 weapon_position = "arm_weapon_left"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/ProjectileType"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/ProjectileType" unique_id=1648141175]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
 offset_bottom = 42.0
-custom_fonts/font = ExtResource( 2 )
 text = "Projectile Type"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/ProjectileType"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/ProjectileType" unique_id=1091124342]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "Shell > Laser"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/ProjectileType"]
+[node name="RealValue" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/ProjectileType" unique_id=1597179970]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 43.0
 offset_right = 571.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "Hi-Calibre Shell"
-valign = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="FireRate" type="Panel" parent="CategoryContainers/LArmContainer/VBoxContainer"]
-offset_top = 240.0
-offset_bottom = 240.0
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+[node name="FireRate" type="Panel" parent="CategoryContainers/LArmContainer/VBoxContainer" unique_id=529394831]
+layout_mode = 2
+script = ExtResource("5")
 stat_name = "fire_rate"
 weapon_position = "arm_weapon_left"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/FireRate"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/FireRate" unique_id=988948338]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
 offset_bottom = 42.0
-custom_fonts/font = ExtResource( 2 )
 text = "Fire Rate"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/FireRate"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/FireRate" unique_id=545887833]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "1000 > 1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/FireRate"]
+[node name="RealValue" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/FireRate" unique_id=1162527376]
+layout_mode = 0
 offset_left = 497.0
 offset_top = 43.0
 offset_right = 553.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealBar" type="ProgressBar" parent="CategoryContainers/LArmContainer/VBoxContainer/FireRate"]
+[node name="RealBar" type="ProgressBar" parent="CategoryContainers/LArmContainer/VBoxContainer/FireRate" unique_id=1668073657]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 66.0
-custom_minimum_size = Vector2( 0, 20 )
-custom_styles/fg = SubResource( 23 )
-custom_styles/bg = SubResource( 24 )
 value = 50.0
-percent_visible = false
 
-[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/LArmContainer/VBoxContainer/FireRate"]
+[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/LArmContainer/VBoxContainer/FireRate" unique_id=309110744]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 56.0
-custom_minimum_size = Vector2( 0, 10 )
-custom_styles/fg = SubResource( 25 )
-custom_styles/bg = SubResource( 26 )
 value = 45.0
-percent_visible = false
 
-[node name="Accuracy" type="Panel" parent="CategoryContainers/LArmContainer/VBoxContainer"]
-offset_top = 320.0
-offset_bottom = 320.0
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+[node name="Accuracy" type="Panel" parent="CategoryContainers/LArmContainer/VBoxContainer" unique_id=1853764132]
+layout_mode = 2
+script = ExtResource("5")
 stat_name = "bullet_accuracy_margin"
 weapon_position = "arm_weapon_left"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/Accuracy"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/Accuracy" unique_id=1617125174]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
 offset_bottom = 42.0
-custom_fonts/font = ExtResource( 2 )
 text = "Accuracy"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/Accuracy"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/Accuracy" unique_id=1675083499]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "1000 > 1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/Accuracy"]
+[node name="RealValue" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/Accuracy" unique_id=1009844099]
+layout_mode = 0
 offset_left = 497.0
 offset_top = 43.0
 offset_right = 553.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealBar" type="ProgressBar" parent="CategoryContainers/LArmContainer/VBoxContainer/Accuracy"]
+[node name="RealBar" type="ProgressBar" parent="CategoryContainers/LArmContainer/VBoxContainer/Accuracy" unique_id=114477735]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 66.0
-custom_minimum_size = Vector2( 0, 20 )
-custom_styles/fg = SubResource( 23 )
-custom_styles/bg = SubResource( 24 )
 value = 50.0
-percent_visible = false
 
-[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/LArmContainer/VBoxContainer/Accuracy"]
+[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/LArmContainer/VBoxContainer/Accuracy" unique_id=611711483]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 56.0
-custom_minimum_size = Vector2( 0, 10 )
-custom_styles/fg = SubResource( 25 )
-custom_styles/bg = SubResource( 26 )
 value = 45.0
-percent_visible = false
 
-[node name="RequiresLock" type="Panel" parent="CategoryContainers/LArmContainer/VBoxContainer"]
-offset_top = 480.0
-offset_bottom = 480.0
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+[node name="RequiresLock" type="Panel" parent="CategoryContainers/LArmContainer/VBoxContainer" unique_id=1772125635]
+layout_mode = 2
+script = ExtResource("5")
 stat_name = "requires_lock"
 weapon_position = "arm_weapon_left"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/RequiresLock"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/RequiresLock" unique_id=1875386029]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
 offset_bottom = 42.0
-custom_fonts/font = ExtResource( 2 )
 text = "Requires Lock?"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/RequiresLock"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/RequiresLock" unique_id=1272446045]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "Yes > No"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/RequiresLock"]
+[node name="RealValue" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/RequiresLock" unique_id=1705306149]
+layout_mode = 0
 offset_left = 8.0
 offset_top = 43.0
 offset_right = 64.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "Yes"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="Magazine Capacity" type="Panel" parent="CategoryContainers/LArmContainer/VBoxContainer"]
-offset_top = 560.0
-offset_bottom = 560.0
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+[node name="Magazine Capacity" type="Panel" parent="CategoryContainers/LArmContainer/VBoxContainer" unique_id=1997306250]
+layout_mode = 2
+script = ExtResource("5")
 stat_name = "clip_size"
 weapon_position = "arm_weapon_left"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/Magazine Capacity"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/Magazine Capacity" unique_id=1911612436]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
 offset_bottom = 42.0
-custom_fonts/font = ExtResource( 2 )
 text = "Magazine Capacity"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/Magazine Capacity"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/Magazine Capacity" unique_id=1864093717]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "1000 > 1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/Magazine Capacity"]
+[node name="RealValue" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/Magazine Capacity" unique_id=775812418]
+layout_mode = 0
 offset_left = 497.0
 offset_top = 43.0
 offset_right = 553.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealBar" type="ProgressBar" parent="CategoryContainers/LArmContainer/VBoxContainer/Magazine Capacity"]
+[node name="RealBar" type="ProgressBar" parent="CategoryContainers/LArmContainer/VBoxContainer/Magazine Capacity" unique_id=1517596977]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 66.0
-custom_minimum_size = Vector2( 0, 20 )
-custom_styles/fg = SubResource( 23 )
-custom_styles/bg = SubResource( 24 )
 value = 50.0
-percent_visible = false
 
-[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/LArmContainer/VBoxContainer/Magazine Capacity"]
+[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/LArmContainer/VBoxContainer/Magazine Capacity" unique_id=657890910]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 56.0
-custom_minimum_size = Vector2( 0, 10 )
-custom_styles/fg = SubResource( 25 )
-custom_styles/bg = SubResource( 26 )
 value = 45.0
-percent_visible = false
 
-[node name="ReserveAmmunition" type="Panel" parent="CategoryContainers/LArmContainer/VBoxContainer"]
-offset_top = 640.0
-offset_bottom = 640.0
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+[node name="ReserveAmmunition" type="Panel" parent="CategoryContainers/LArmContainer/VBoxContainer" unique_id=105600631]
+layout_mode = 2
+script = ExtResource("5")
 stat_name = "max_ammo"
 weapon_position = "arm_weapon_left"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/ReserveAmmunition"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/ReserveAmmunition" unique_id=1656430334]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
 offset_bottom = 42.0
-custom_fonts/font = ExtResource( 2 )
 text = "Reserve Ammunition"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/ReserveAmmunition"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/ReserveAmmunition" unique_id=1389773744]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "1000 > 1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/ReserveAmmunition"]
+[node name="RealValue" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/ReserveAmmunition" unique_id=1763573461]
+layout_mode = 0
 offset_left = 497.0
 offset_top = 43.0
 offset_right = 553.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealBar" type="ProgressBar" parent="CategoryContainers/LArmContainer/VBoxContainer/ReserveAmmunition"]
+[node name="RealBar" type="ProgressBar" parent="CategoryContainers/LArmContainer/VBoxContainer/ReserveAmmunition" unique_id=444585545]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 66.0
-custom_minimum_size = Vector2( 0, 20 )
-custom_styles/fg = SubResource( 23 )
-custom_styles/bg = SubResource( 24 )
 value = 50.0
-percent_visible = false
 
-[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/LArmContainer/VBoxContainer/ReserveAmmunition"]
+[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/LArmContainer/VBoxContainer/ReserveAmmunition" unique_id=1347647793]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 56.0
-custom_minimum_size = Vector2( 0, 10 )
-custom_styles/fg = SubResource( 25 )
-custom_styles/bg = SubResource( 26 )
 value = 45.0
-percent_visible = false
 
-[node name="BatteryPowerDrain" type="Panel" parent="CategoryContainers/LArmContainer/VBoxContainer"]
-offset_top = 720.0
-offset_bottom = 720.0
-custom_styles/panel = SubResource( 20 )
-script = ExtResource( 5 )
+[node name="BatteryPowerDrain" type="Panel" parent="CategoryContainers/LArmContainer/VBoxContainer" unique_id=1979326620]
+layout_mode = 2
+script = ExtResource("5")
 stat_name = "battery_drain"
 weapon_position = "arm_weapon_left"
 
-[node name="StatTitle" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/BatteryPowerDrain"]
+[node name="StatTitle" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/BatteryPowerDrain" unique_id=1925653991]
+layout_mode = 0
 offset_left = 11.0
 offset_top = 13.0
 offset_right = 399.0
 offset_bottom = 42.0
-custom_fonts/font = ExtResource( 2 )
 text = "Battery Power Drain"
 
-[node name="ComparisonValue" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/BatteryPowerDrain"]
+[node name="ComparisonValue" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/BatteryPowerDrain" unique_id=1201105242]
+layout_mode = 0
 offset_left = 342.0
 offset_top = 11.0
 offset_right = 554.0
 offset_bottom = 40.0
-custom_fonts/font = SubResource( 21 )
 text = "1000 > 1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealValue" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/BatteryPowerDrain"]
+[node name="RealValue" type="Label" parent="CategoryContainers/LArmContainer/VBoxContainer/BatteryPowerDrain" unique_id=1813083316]
+layout_mode = 0
 offset_left = 497.0
 offset_top = 43.0
 offset_right = 553.0
 offset_bottom = 70.0
-custom_fonts/font = SubResource( 22 )
 text = "1000"
-align = 2
-valign = 2
+horizontal_alignment = 2
+vertical_alignment = 2
 clip_text = true
 
-[node name="RealBar" type="ProgressBar" parent="CategoryContainers/LArmContainer/VBoxContainer/BatteryPowerDrain"]
+[node name="RealBar" type="ProgressBar" parent="CategoryContainers/LArmContainer/VBoxContainer/BatteryPowerDrain" unique_id=1316673617]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 66.0
-custom_minimum_size = Vector2( 0, 20 )
-custom_styles/fg = SubResource( 23 )
-custom_styles/bg = SubResource( 24 )
 value = 50.0
-percent_visible = false
 
-[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/LArmContainer/VBoxContainer/BatteryPowerDrain"]
+[node name="ComparisonBar" type="ProgressBar" parent="CategoryContainers/LArmContainer/VBoxContainer/BatteryPowerDrain" unique_id=1845152509]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 0
 offset_left = 11.0
 offset_top = 46.0
 offset_right = 492.612
 offset_bottom = 56.0
-custom_minimum_size = Vector2( 0, 10 )
-custom_styles/fg = SubResource( 25 )
-custom_styles/bg = SubResource( 26 )
 value = 45.0
-percent_visible = false
 
-[node name="BlankSpace" type="Panel" parent="CategoryContainers/LArmContainer/VBoxContainer"]
-offset_top = 800.0
-offset_bottom = 800.0
-custom_styles/panel = SubResource( 20 )
+[node name="BlankSpace" type="Panel" parent="CategoryContainers/LArmContainer/VBoxContainer" unique_id=1707124081]
+layout_mode = 2
 
-[node name="RShoulderContainer" type="ScrollContainer" parent="CategoryContainers"]
+[node name="RShoulderContainer" type="ScrollContainer" parent="CategoryContainers" unique_id=637295260]
 visible = false
+layout_mode = 0
 offset_left = 1294.0
 offset_top = 290.0
 offset_right = 1869.0
 offset_bottom = 1002.0
-pivot_offset = Vector2( -163, 79 )
-mouse_filter = 1
-theme = ExtResource( 1 )
+pivot_offset = Vector2(-163, 79)
+theme = ExtResource("1")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CategoryContainers/RShoulderContainer"]
-custom_constants/separation = 80
+[node name="VBoxContainer" type="VBoxContainer" parent="CategoryContainers/RShoulderContainer" unique_id=1657503090]
+layout_mode = 2
 
-[node name="BlankSpace" type="Panel" parent="CategoryContainers/RShoulderContainer/VBoxContainer"]
-custom_styles/panel = SubResource( 20 )
+[node name="BlankSpace" type="Panel" parent="CategoryContainers/RShoulderContainer/VBoxContainer" unique_id=532118845]
+layout_mode = 2
 
-[node name="LShoulderContainer" type="ScrollContainer" parent="CategoryContainers"]
+[node name="LShoulderContainer" type="ScrollContainer" parent="CategoryContainers" unique_id=1334472673]
 visible = false
+layout_mode = 0
 offset_left = 1294.0
 offset_top = 290.0
 offset_right = 1869.0
 offset_bottom = 1002.0
-pivot_offset = Vector2( -163, 79 )
-mouse_filter = 1
-theme = ExtResource( 1 )
+pivot_offset = Vector2(-163, 79)
+theme = ExtResource("1")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CategoryContainers/LShoulderContainer"]
-custom_constants/separation = 80
+[node name="VBoxContainer" type="VBoxContainer" parent="CategoryContainers/LShoulderContainer" unique_id=1523168700]
+layout_mode = 2
 
-[node name="BlankSpace" type="Panel" parent="CategoryContainers/LShoulderContainer/VBoxContainer"]
-custom_styles/panel = SubResource( 20 )
+[node name="BlankSpace" type="Panel" parent="CategoryContainers/LShoulderContainer/VBoxContainer" unique_id=814915788]
+layout_mode = 2
 
-[node name="SwitchRight" type="Button" parent="."]
+[node name="SwitchRight" type="Button" parent="." unique_id=433745469]
+layout_mode = 0
 offset_left = 1645.0
 offset_top = 1009.0
 offset_right = 1865.0
 offset_bottom = 1036.0
-theme = ExtResource( 1 )
-custom_fonts/font = SubResource( 27 )
+theme = ExtResource("1")
 text = "Switch >>>"
-align = 0
 icon_alignment = 2
 
-[node name="SwitchLeft" type="Button" parent="."]
+[node name="SwitchLeft" type="Button" parent="." unique_id=1522639806]
+layout_mode = 0
 offset_left = 1408.0
 offset_top = 1009.0
 offset_right = 1628.0
 offset_bottom = 1036.0
-theme = ExtResource( 1 )
-custom_fonts/font = SubResource( 27 )
+theme = ExtResource("1")
 text = "<<< Switch"
-align = 2
 icon_alignment = 2
 
-[node name="CategoryTitle" type="Label" parent="."]
+[node name="CategoryTitle" type="Label" parent="." unique_id=867157561]
+layout_mode = 0
 offset_left = 1294.0
 offset_top = 230.0
 offset_right = 1860.0
 offset_bottom = 275.0
-custom_colors/font_color = Color( 0, 0, 0, 1 )
-custom_fonts/font = SubResource( 29 )
-custom_styles/normal = SubResource( 30 )
 text = " Electronics"
 
 [connection signal="pressed" from="SwitchRight" to="." method="_on_SwitchRight_pressed"]

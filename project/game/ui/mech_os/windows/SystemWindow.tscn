@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cbdfcqygssg5o"]
 
 [ext_resource type="PackedScene" uid="uid://bhhfpeexxaqjn" path="res://game/ui/mech_os/MechWindow.tscn" id="1_window"]
-[ext_resource type="Script" path="res://game/ui/mech_os/windows/SystemWindow.gd" id="2_script"]
+[ext_resource type="Script" uid="uid://po15maj47j6t" path="res://game/ui/mech_os/windows/SystemWindow.gd" id="2_script"]
 
-[node name="SystemWindow" instance=ExtResource("1_window")]
+[node name="SystemWindow" unique_id=1662257977 instance=ExtResource("1_window")]
 script = ExtResource("2_script")
 window_title = "SYSTEM"
 min_size = Vector2(560, 720)

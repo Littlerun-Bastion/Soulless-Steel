@@ -32,7 +32,7 @@ var shots := 0  # globs fired (tests, tuning)
 
 var _side := 1.0  # which side of the prey it works round to
 
-@onready var spitter_body: CoyoteSpitterBody = $Body as CoyoteSpitterBody
+@onready var spitter_body: CoyoteSpitterBody = $Body
 
 
 func _ready() -> void:

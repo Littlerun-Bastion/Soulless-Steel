@@ -1,7 +1,7 @@
-[gd_scene load_steps=13 format=3 uid="uid://c1gvtycr16g5n"]
+[gd_scene format=3 uid="uid://c1gvtycr16g5n"]
 
 [ext_resource type="Texture2D" uid="uid://8vyib7idhw2s" path="res://assets/images/fx/long_spark.png" id="1_bcc5v"]
-[ext_resource type="Script" path="res://game/ui/effects/SparkEffect.gd" id="2"]
+[ext_resource type="Script" uid="uid://c6ylxxgdh0a43" path="res://game/ui/effects/SparkEffect.gd" id="2"]
 
 [sub_resource type="Gradient" id="Gradient_p3cgd"]
 offsets = PackedFloat32Array(0.555556, 0.91358)
@@ -11,8 +11,7 @@ colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
 gradient = SubResource("Gradient_p3cgd")
 
 [sub_resource type="Curve" id="5"]
-min_value = -400.01
-max_value = 200.0
+_limits = [-400.01, 200.0, 0.0, 1.0]
 _data = [Vector2(0, -11.3636), 0.0, 0.0, 0, 0, Vector2(0.149123, -400.01), 0.0, 0.0, 0, 0]
 point_count = 2
 
@@ -25,11 +24,9 @@ particle_flag_align_y = true
 particle_flag_disable_z = true
 direction = Vector3(0, 1, 0)
 spread = 50.0
-gravity = Vector3(0, 0, 0)
 initial_velocity_min = 100.0
 initial_velocity_max = 300.0
-orbit_velocity_min = 0.0
-orbit_velocity_max = 0.0
+gravity = Vector3(0, 0, 0)
 linear_accel_curve = SubResource("6")
 scale_min = 0.2
 scale_max = 0.5
@@ -48,8 +45,7 @@ colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
 gradient = SubResource("Gradient_8f6ur")
 
 [sub_resource type="Curve" id="Curve_0yyw4"]
-min_value = -400.01
-max_value = 200.0
+_limits = [-400.01, 200.0, 0.0, 1.0]
 _data = [Vector2(0, -11.3636), 0.0, 0.0, 0, 0, Vector2(0.149123, -400.01), 0.0, 0.0, 0, 0]
 point_count = 2
 
@@ -62,11 +58,9 @@ particle_flag_align_y = true
 particle_flag_disable_z = true
 direction = Vector3(0, 1, 0)
 spread = 50.0
-gravity = Vector3(0, 0, 0)
 initial_velocity_min = 100.0
 initial_velocity_max = 300.0
-orbit_velocity_min = 0.0
-orbit_velocity_max = 0.0
+gravity = Vector3(0, 0, 0)
 linear_accel_curve = SubResource("CurveTexture_a8dt7")
 scale_min = 0.2
 scale_max = 0.5
@@ -76,23 +70,23 @@ turbulence_noise_speed_random = 10.0
 turbulence_influence_min = 0.01
 turbulence_influence_max = 0.02
 
-[node name="SparkEffect" type="GPUParticles2D"]
+[node name="SparkEffect" type="GPUParticles2D" unique_id=1364192215]
 emitting = false
 amount = 10
-process_material = SubResource("2")
 texture = ExtResource("1_bcc5v")
 one_shot = true
 speed_scale = 7.5
 explosiveness = 1.0
 fixed_fps = 240
+process_material = SubResource("2")
 script = ExtResource("2")
 
-[node name="smallSparkEffect" type="GPUParticles2D" parent="."]
+[node name="smallSparkEffect" type="GPUParticles2D" parent="." unique_id=372893758]
 emitting = false
 amount = 20
-process_material = SubResource("ParticleProcessMaterial_4r4ly")
 texture = ExtResource("1_bcc5v")
 one_shot = true
 speed_scale = 3.0
 explosiveness = 1.0
 fixed_fps = 240
+process_material = SubResource("ParticleProcessMaterial_4r4ly")

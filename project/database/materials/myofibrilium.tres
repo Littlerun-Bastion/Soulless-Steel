@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="MaterialData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="MaterialData" format=3 uid="uid://bjsifds48a65u"]
 
-[ext_resource type="Script" path="res://database/materials/MaterialData.gd" id="1_material"]
+[ext_resource type="Script" uid="uid://8l8gnkicbowq" path="res://database/materials/MaterialData.gd" id="1_material"]
 
 [resource]
 script = ExtResource("1_material")
@@ -8,7 +8,6 @@ id = "myofibrilium"
 display_name = "Myofibrilium"
 origin = 1
 unit = "g"
-display_unit = "kg"
 kg_per_unit = 0.001
 value = 0.02
 description = "The glue and muscle that holds an Entity's AVI-Polymer together. Extraordinarily tough, lightweight and flexible, it contracts or expands with the electrical signals it receives, like biological muscle. Entities hold small amounts; the actuator bundles of higher-tech SAVs hold more. Used in the actuators of higher-tech SAV parts."

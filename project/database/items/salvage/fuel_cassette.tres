@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="item_data" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="item_data" format=3 uid="uid://cryg4ydjry5kb"]
 
 [ext_resource type="Script" uid="uid://ckrgn8dyju4su" path="res://database/parts/item_data.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://do2w1ognlsy7g" path="res://assets/images/items/salvage/fuel_cassette.svg" id="2_icon"]
@@ -12,7 +12,9 @@ icon = ExtResource("2_icon")
 weight = 0.05
 price = 132
 tags = Array[String](["salvage"])
-item_size = [1, 1]
 max_stack = 2
 tech_tier = 3
-composition = Dictionary[String, int]({"steel": 40, "fissile_materials": 2})
+composition = Dictionary[String, int]({
+"fissile_materials": 2,
+"steel": 40
+})

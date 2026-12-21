@@ -101,7 +101,7 @@ the main-road point nearest that edge.
 
 - Python 3.11 or newer, with `shapely`, `numpy`, `scipy`, `opencv-python`
   and `Pillow`.
-- Godot 4.7.
+- Godot 4.8.
 - At least 8 GB of memory. The generator uses approximately 6 GB for the
   5.4 km map. It takes approximately 10 minutes on a fast computer and
   20 minutes or more on a slow one.

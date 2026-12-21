@@ -9,13 +9,19 @@
 [node name="Part" type="Node" unique_id=1262009843]
 script = ExtResource("1")
 part_name = "Percival-Chassis"
-frame = "Percival"
-price = 2600.0
-tech_tier = 3
-composition = Dictionary[String, int]({"steel": 5520, "copper": 460, "oil": 307000, "nt_fluid": 30000, "myofibrilium": 10000})
 manufacturer_name = "Claymore International"
 manufacturer_name_short = "Claymore"
 tagline = "Wheeled"
+price = 2600.0
+tech_tier = 3
+composition = Dictionary[String, int]({
+"copper": 460,
+"myofibrilium": 10000,
+"nt_fluid": 30000,
+"oil": 307000,
+"steel": 5520
+})
+frame = "Percival"
 image = ExtResource("5")
 movement_type = "tank"
 max_speed = 920

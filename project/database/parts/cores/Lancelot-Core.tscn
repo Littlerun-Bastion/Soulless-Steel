@@ -1,6 +1,6 @@
-[gd_scene load_steps=15 format=3 uid="uid://bm52jhh6dg0b2"]
+[gd_scene format=3 uid="uid://bm52jhh6dg0b2"]
 
-[ext_resource type="Script" path="res://database/parts/core.gd" id="1"]
+[ext_resource type="Script" uid="uid://bcaqcgxt35lmw" path="res://database/parts/core.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://43ytg7e1hhbu" path="res://assets/images/mechas/cores/Lancelot/Lancelot-Core_main.png" id="2"]
 [ext_resource type="Texture2D" uid="uid://jiqpsq2g84m8" path="res://assets/images/mechas/cores/head_slot_rusty.png" id="3"]
 [ext_resource type="Texture2D" uid="uid://bmo3j1d7dcws1" path="res://assets/images/mechas/heads/MSV-L3J/msv-l3j_head_main.png" id="4"]
@@ -15,117 +15,124 @@
 [ext_resource type="Texture2D" uid="uid://m5q7ipe5yuvi" path="res://assets/images/mechas/cores/Lancelot/Lancelot-Core_PV.png" id="13"]
 [ext_resource type="Resource" uid="uid://desy5awnwa571" path="res://database/parts/coolants/water_coolant.tres" id="coolant_default"]
 
-[node name="Part" type="Node"]
+[node name="Part" type="Node" unique_id=2137594481]
 script = ExtResource("1")
-coolant_type = ExtResource("coolant_default")
 part_name = "Lancelot-Core"
-frame = "Lancelot"
-price = 3200.0
-tech_tier = 3
-composition = Dictionary[String, int]({"steel": 5490, "copper": 820, "electronics": 40, "nt_fluid": 40000, "avidendrites": 4, "nt_engines": 2})
 manufacturer_name = "Claymore International"
 manufacturer_name_short = "Claymore"
 tagline = "Light3D Core"
+price = 3200.0
+tech_tier = 3
+composition = Dictionary[String, int]({
+"avidendrites": 4,
+"copper": 820,
+"electronics": 40,
+"nt_engines": 2,
+"nt_fluid": 40000,
+"steel": 5490
+})
+frame = "Lancelot"
 description = "An ultralight core constructed only from a bare skeleton and paper-thin plating suitable only for protecting against armor. Revered for its excellent stability and mobility performance. No space for shoulder armament."
 image = ExtResource("13")
 shield_strength = 4.0
 stability = 140.0
 rotation_range = 46.0
 weight = 11.0
+coolant_type = ExtResource("coolant_default")
 
-[node name="LeftChassisOffset" type="Marker2D" parent="."]
+[node name="LeftChassisOffset" type="Marker2D" parent="." unique_id=1923097348]
 position = Vector2(-28, 52)
 
-[node name="RefCounted" type="Sprite2D" parent="LeftChassisOffset"]
+[node name="RefCounted" type="Sprite2D" parent="LeftChassisOffset" unique_id=85323282]
 texture = ExtResource("10")
 
-[node name="RightChassisOffset" type="Marker2D" parent="."]
+[node name="RightChassisOffset" type="Marker2D" parent="." unique_id=958932235]
 position = Vector2(28, 52)
 
-[node name="RefCounted" type="Sprite2D" parent="RightChassisOffset"]
+[node name="RefCounted" type="Sprite2D" parent="RightChassisOffset" unique_id=698807961]
 texture = ExtResource("9")
 
-[node name="HeadPort" type="Sprite2D" parent="."]
+[node name="HeadPort" type="Sprite2D" parent="." unique_id=1785818785]
 position = Vector2(0, -13.7985)
 texture = ExtResource("3")
 
-[node name="CoreSub" type="Sprite2D" parent="."]
+[node name="CoreSub" type="Sprite2D" parent="." unique_id=155034144]
 texture = ExtResource("8")
 
-[node name="Core" type="Sprite2D" parent="."]
+[node name="Core" type="Sprite2D" parent="." unique_id=1715501593]
 texture = ExtResource("2")
 
-[node name="CoreGlow" type="Sprite2D" parent="."]
+[node name="CoreGlow" type="Sprite2D" parent="." unique_id=632209082]
 modulate = Color(1, 1, 1, 0.556863)
 texture = ExtResource("5")
 
-[node name="OverheatOffset1" type="Marker2D" parent="."]
+[node name="OverheatOffset1" type="Marker2D" parent="." unique_id=99808387]
 position = Vector2(0, -53)
 
-[node name="OverheatOffset2" type="Marker2D" parent="."]
+[node name="OverheatOffset2" type="Marker2D" parent="." unique_id=1752869038]
 position = Vector2(0, 43)
 
-[node name="OverheatOffset3" type="Marker2D" parent="."]
+[node name="OverheatOffset3" type="Marker2D" parent="." unique_id=972273752]
 position = Vector2(-28, -10)
 
-[node name="OverheatOffset4" type="Marker2D" parent="."]
+[node name="OverheatOffset4" type="Marker2D" parent="." unique_id=123956833]
 position = Vector2(28, -10)
 
-[node name="LeftArmWeaponOffset" type="Marker2D" parent="."]
+[node name="LeftArmWeaponOffset" type="Marker2D" parent="." unique_id=1338164879]
 position = Vector2(-47, -14)
 
-[node name="RefCounted" type="Sprite2D" parent="LeftArmWeaponOffset"]
+[node name="RefCounted" type="Sprite2D" parent="LeftArmWeaponOffset" unique_id=440955464]
 visible = false
 texture = ExtResource("12")
 offset = Vector2(4, -36)
 
-[node name="RightArmWeaponOffset" type="Marker2D" parent="."]
+[node name="RightArmWeaponOffset" type="Marker2D" parent="." unique_id=1337011951]
 position = Vector2(47, -14)
 
-[node name="RefCounted" type="Sprite2D" parent="RightArmWeaponOffset"]
+[node name="RefCounted" type="Sprite2D" parent="RightArmWeaponOffset" unique_id=564957617]
 visible = false
 scale = Vector2(-1, 1)
 texture = ExtResource("12")
 offset = Vector2(4, -36)
 
-[node name="LeftShoulderWeaponOffset" type="Marker2D" parent="."]
+[node name="LeftShoulderWeaponOffset" type="Marker2D" parent="." unique_id=321436080]
 visible = false
 position = Vector2(-30, 17)
 
-[node name="RefCounted" type="Sprite2D" parent="LeftShoulderWeaponOffset"]
+[node name="RefCounted" type="Sprite2D" parent="LeftShoulderWeaponOffset" unique_id=1024156063]
 texture = ExtResource("11")
 offset = Vector2(-9, -23)
 
-[node name="RightShoulderWeaponOffset" type="Marker2D" parent="."]
+[node name="RightShoulderWeaponOffset" type="Marker2D" parent="." unique_id=1017258142]
 visible = false
 position = Vector2(30, 17)
 
-[node name="RefCounted" type="Sprite2D" parent="RightShoulderWeaponOffset"]
+[node name="RefCounted" type="Sprite2D" parent="RightShoulderWeaponOffset" unique_id=1278944955]
 scale = Vector2(-1, 1)
 texture = ExtResource("11")
 offset = Vector2(-9, -23)
 
-[node name="HeadOffset" type="Marker2D" parent="."]
+[node name="HeadOffset" type="Marker2D" parent="." unique_id=689444108]
 position = Vector2(0, -14)
 
-[node name="RefCounted" type="Sprite2D" parent="HeadOffset"]
+[node name="RefCounted" type="Sprite2D" parent="HeadOffset" unique_id=2056761560]
 visible = false
 texture = ExtResource("4")
 
-[node name="LeftShoulderOffset" type="Marker2D" parent="."]
+[node name="LeftShoulderOffset" type="Marker2D" parent="." unique_id=681393629]
 position = Vector2(-44, -9)
 
-[node name="RefCounted" type="Sprite2D" parent="LeftShoulderOffset"]
+[node name="RefCounted" type="Sprite2D" parent="LeftShoulderOffset" unique_id=980273593]
 visible = false
 texture = ExtResource("6")
 
-[node name="RightShoulderOffset" type="Marker2D" parent="."]
+[node name="RightShoulderOffset" type="Marker2D" parent="." unique_id=1765947534]
 position = Vector2(44, -9)
 
-[node name="RefCounted" type="Sprite2D" parent="RightShoulderOffset"]
+[node name="RefCounted" type="Sprite2D" parent="RightShoulderOffset" unique_id=1956103948]
 visible = false
 texture = ExtResource("7")
 
-[node name="Collision" type="Polygon2D" parent="."]
+[node name="Collision" type="Polygon2D" parent="." unique_id=654009318]
 color = Color(1, 0, 0, 0.176471)
 polygon = PackedVector2Array(-21.0013, -75.5055, 21.0486, -75.8205, 24.8283, -57.0792, 33.8875, -52.8913, 50.5231, 0.274078, 35.1495, 45.1616, 24.633, 53.297, 12.7486, 72.6225, -0.0488319, 77.0366, -12.9719, 72.3865, -23.9812, 52.7017, -34.6961, 45.9553, -51.7272, -0.336342, -32.9818, -53.6851, -24.3086, -56.6067)

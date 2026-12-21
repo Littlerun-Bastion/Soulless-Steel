@@ -1,18 +1,18 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dx6nfwval166c"]
 
-[ext_resource type="Script" path="res://game/mecha/devices/Decoy.gd" id="1_decoy"]
-[ext_resource type="Texture2D" path="res://assets/images/mechas/projectiles/TORI-ML_subprojectile.png" id="2_sprite"]
+[ext_resource type="Script" uid="uid://b3tvdq0n488yc" path="res://game/mecha/devices/Decoy.gd" id="1_decoy"]
+[ext_resource type="Texture2D" uid="uid://b6ymcg8kxavpl" path="res://assets/images/mechas/projectiles/TORI-ML_subprojectile.png" id="2_sprite"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_decoy"]
 radius = 30.0
 
-[node name="Decoy" type="StaticBody2D"]
+[node name="Decoy" type="StaticBody2D" unique_id=2030084315]
 script = ExtResource("1_decoy")
 kind = "decoy"
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=592282440]
 scale = Vector2(1.5, 1.5)
 texture = ExtResource("2_sprite")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=576200289]
 shape = SubResource("CircleShape2D_decoy")

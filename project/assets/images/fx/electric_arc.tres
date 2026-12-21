@@ -1,20 +1,19 @@
-[gd_resource type="AnimatedTexture" load_steps=6 format=2]
+[gd_resource type="AnimatedTexture" format=3 uid="uid://d0r4pd5x28dkf"]
 
-[ext_resource path="res://assets/images/fx/electric_arc1.png" type="Texture2D" id=1]
-[ext_resource path="res://assets/images/fx/electric_arc2.png" type="Texture2D" id=2]
-[ext_resource path="res://assets/images/fx/electric_arc3.png" type="Texture2D" id=3]
-[ext_resource path="res://assets/images/fx/electric_arc4.png" type="Texture2D" id=4]
-[ext_resource path="res://assets/images/fx/electric_arc5.png" type="Texture2D" id=5]
+[ext_resource type="Texture2D" uid="uid://b1bagirgsb5m0" path="res://assets/images/fx/electric_arc1.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://bxj5i6m7sdxg7" path="res://assets/images/fx/electric_arc2.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://dgslg6plqtn5b" path="res://assets/images/fx/electric_arc3.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://bl8ivhehq43rl" path="res://assets/images/fx/electric_arc4.png" id="4"]
+[ext_resource type="Texture2D" uid="uid://c6b7f0altf3fs" path="res://assets/images/fx/electric_arc5.png" id="5"]
 
 [resource]
-flags = 4
 frames = 5
-frame_0/texture = ExtResource( 1 )
-frame_1/texture = ExtResource( 2 )
-frame_1/delay_sec = 0.0
-frame_2/texture = ExtResource( 3 )
-frame_2/delay_sec = 0.0
-frame_3/texture = ExtResource( 4 )
-frame_3/delay_sec = 0.0
-frame_4/texture = ExtResource( 5 )
-frame_4/delay_sec = 0.0
+frame_0/texture = ExtResource("1")
+frame_1/texture = ExtResource("2")
+frame_1/duration = 1.0
+frame_2/texture = ExtResource("3")
+frame_2/duration = 1.0
+frame_3/texture = ExtResource("4")
+frame_3/duration = 1.0
+frame_4/texture = ExtResource("5")
+frame_4/duration = 1.0

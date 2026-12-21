@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bryor01nr2kgd"]
 
 [ext_resource type="PackedScene" uid="uid://bhhfpeexxaqjn" path="res://game/ui/mech_os/MechWindow.tscn" id="1_window"]
-[ext_resource type="Script" path="res://game/ui/mech_os/windows/KillRecordWindow.gd" id="2_script"]
+[ext_resource type="Script" uid="uid://opvkgagk8vry" path="res://game/ui/mech_os/windows/KillRecordWindow.gd" id="2_script"]
 
-[node name="KillRecordWindow" instance=ExtResource("1_window")]
+[node name="KillRecordWindow" unique_id=1200583371 instance=ExtResource("1_window")]
 script = ExtResource("2_script")
 window_title = "KILL RECORD"
 min_size = Vector2(440, 400)

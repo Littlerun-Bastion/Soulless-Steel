@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=22 format=3 uid="uid://bsq5ybsckbso5"]
+[gd_resource type="Theme" format=3 uid="uid://bsq5ybsckbso5"]
 
 [ext_resource type="FontFile" uid="uid://dpxltenmvdn1h" path="res://assets/fonts/data/TheJewishBitmap/TheJewishBitmap.otf" id="1_xm8de"]
 [ext_resource type="StyleBox" uid="uid://dnl46ah115hwe" path="res://game/ui/styles/ButtonDisabled.tres" id="2_viukt"]

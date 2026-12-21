@@ -1,10 +1,10 @@
-[gd_scene load_steps=12 format=3 uid="uid://jv4g5y13talv"]
+[gd_scene format=3 uid="uid://jv4g5y13talv"]
 
 [ext_resource type="Theme" uid="uid://d1jq50hkufdkk" path="res://game/customizer_buttons_theme.tres" id="2"]
 [ext_resource type="Texture2D" uid="uid://chi01g4yoj78d" path="res://assets/images/ui/menu/x_button_black_bordered.png" id="6"]
 [ext_resource type="Texture2D" uid="uid://crt8ehrjk0jk8" path="res://assets/images/ui/menu/x_button_grey.png" id="8"]
 [ext_resource type="Texture2D" uid="uid://dmyd6esayn31j" path="res://assets/images/ui/menu/x_button_black.png" id="9"]
-[ext_resource type="Script" path="res://game/ui/customizer/LoadScreen.gd" id="10"]
+[ext_resource type="Script" uid="uid://r4ae146gbrdr" path="res://game/ui/customizer/LoadScreen.gd" id="10"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kow70"]
 bg_color = Color(0, 0, 0, 1)
@@ -43,7 +43,7 @@ border_width_right = 2
 border_width_bottom = 2
 border_color = Color(1, 1, 1, 1)
 
-[node name="LoadScreen" type="Control"]
+[node name="LoadScreen" type="Control" unique_id=415158464]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -54,13 +54,13 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("10")
 
-[node name="PanelContainer" type="PanelContainer" parent="."]
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=1372117006]
 layout_mode = 0
 offset_right = 1000.0
 offset_bottom = 600.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_kow70")
 
-[node name="PanelContainer2" type="PanelContainer" parent="."]
+[node name="PanelContainer2" type="PanelContainer" parent="." unique_id=105005996]
 layout_mode = 0
 offset_left = 18.0
 offset_top = 59.0
@@ -68,16 +68,16 @@ offset_right = 543.0
 offset_bottom = 509.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_amgbo")
 
-[node name="ScrollContainer" type="ScrollContainer" parent="PanelContainer2"]
+[node name="ScrollContainer" type="ScrollContainer" parent="PanelContainer2" unique_id=296658830]
 layout_mode = 2
 theme = ExtResource("2")
 
-[node name="DesignContainer" type="VBoxContainer" parent="PanelContainer2/ScrollContainer"]
+[node name="DesignContainer" type="VBoxContainer" parent="PanelContainer2/ScrollContainer" unique_id=156225653]
 custom_minimum_size = Vector2(500, 0)
 layout_mode = 2
 theme_override_constants/separation = 20
 
-[node name="PanelContainer4" type="PanelContainer" parent="."]
+[node name="PanelContainer4" type="PanelContainer" parent="." unique_id=741772]
 layout_mode = 0
 offset_left = 553.0
 offset_top = 59.0
@@ -85,7 +85,7 @@ offset_right = 990.0
 offset_bottom = 509.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_270xa")
 
-[node name="PanelContainer3" type="PanelContainer" parent="."]
+[node name="PanelContainer3" type="PanelContainer" parent="." unique_id=1452049749]
 layout_mode = 0
 offset_left = 558.0
 offset_top = 63.0
@@ -93,225 +93,225 @@ offset_right = 986.0
 offset_bottom = 505.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_fn123")
 
-[node name="ScrollContainer" type="ScrollContainer" parent="PanelContainer3"]
+[node name="ScrollContainer" type="ScrollContainer" parent="PanelContainer3" unique_id=2084447162]
 layout_mode = 2
 theme = ExtResource("2")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer3/ScrollContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer3/ScrollContainer" unique_id=1570362928]
 custom_minimum_size = Vector2(415, 0)
 layout_mode = 2
 
-[node name="Blank" type="Panel" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="Blank" type="Panel" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=1243237924]
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxEmpty_cibu2")
 
-[node name="Head" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="Head" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=457362215]
 layout_mode = 2
 theme_override_font_sizes/font_size = 25
 text = "Head"
 
-[node name="ColorRect" type="ColorRect" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="ColorRect" type="ColorRect" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=1011349909]
 custom_minimum_size = Vector2(0, 2)
 layout_mode = 2
 
-[node name="HeadName" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="HeadName" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=506026044]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 
-[node name="Blank2" type="Panel" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="Blank2" type="Panel" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=1689202411]
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxEmpty_cibu2")
 
-[node name="Core" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="Core" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=2091021086]
 layout_mode = 2
 theme_override_font_sizes/font_size = 25
 text = "Core"
 
-[node name="ColorRect2" type="ColorRect" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="ColorRect2" type="ColorRect" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=276341356]
 custom_minimum_size = Vector2(0, 2)
 layout_mode = 2
 
-[node name="CoreName" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="CoreName" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=358034071]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 
-[node name="Blank12" type="Panel" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="Blank12" type="Panel" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=2051633674]
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxEmpty_cibu2")
 
-[node name="Shoulders" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="Shoulders" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=1768426525]
 layout_mode = 2
 theme_override_font_sizes/font_size = 25
 text = "Shoulders"
 
-[node name="ColorRect11" type="ColorRect" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="ColorRect11" type="ColorRect" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=386269151]
 custom_minimum_size = Vector2(0, 2)
 layout_mode = 2
 
-[node name="ShouldersName" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="ShouldersName" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=1970024696]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 
-[node name="Blank3" type="Panel" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="Blank3" type="Panel" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=1613645403]
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxEmpty_cibu2")
 
-[node name="Chassis" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="Chassis" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=2113556146]
 layout_mode = 2
 theme_override_font_sizes/font_size = 25
 text = "Chassis"
 
-[node name="ColorRect3" type="ColorRect" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="ColorRect3" type="ColorRect" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=453121424]
 custom_minimum_size = Vector2(0, 2)
 layout_mode = 2
 
-[node name="ChassisName" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="ChassisName" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=1590591203]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 
-[node name="Blank4" type="Panel" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="Blank4" type="Panel" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=1410599414]
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxEmpty_cibu2")
 
-[node name="Generator" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="Generator" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=1582251225]
 layout_mode = 2
 theme_override_font_sizes/font_size = 25
 text = "Generator"
 
-[node name="ColorRect4" type="ColorRect" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="ColorRect4" type="ColorRect" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=1420207066]
 custom_minimum_size = Vector2(0, 2)
 layout_mode = 2
 
-[node name="GeneratorName" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="GeneratorName" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=472142906]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 
-[node name="Blank5" type="Panel" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="Blank5" type="Panel" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=528408766]
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxEmpty_cibu2")
 
-[node name="Chipset" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="Chipset" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=1005442363]
 layout_mode = 2
 theme_override_font_sizes/font_size = 25
 text = "Chipset"
 
-[node name="ColorRect5" type="ColorRect" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="ColorRect5" type="ColorRect" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=1717905675]
 custom_minimum_size = Vector2(0, 2)
 layout_mode = 2
 
-[node name="ChipsetName" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="ChipsetName" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=135053337]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 
-[node name="Blank6" type="Panel" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="Blank6" type="Panel" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=755724611]
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxEmpty_cibu2")
 
-[node name="Thrusters" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="Thrusters" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=520532624]
 layout_mode = 2
 theme_override_font_sizes/font_size = 25
 text = "Thrusters"
 
-[node name="ColorRect6" type="ColorRect" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="ColorRect6" type="ColorRect" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=1551151570]
 custom_minimum_size = Vector2(0, 2)
 layout_mode = 2
 
-[node name="ThrusterName" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="ThrusterName" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=1746874629]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 
-[node name="Blank7" type="Panel" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="Blank7" type="Panel" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=2093675093]
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxEmpty_cibu2")
 
-[node name="RightArm" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="RightArm" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=581270990]
 layout_mode = 2
 theme_override_font_sizes/font_size = 25
 text = "Right Arm"
 
-[node name="ColorRect7" type="ColorRect" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="ColorRect7" type="ColorRect" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=267958367]
 custom_minimum_size = Vector2(0, 2)
 layout_mode = 2
 
-[node name="RightArmName" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="RightArmName" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=245033092]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 
-[node name="Blank8" type="Panel" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="Blank8" type="Panel" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=2049664996]
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxEmpty_cibu2")
 
-[node name="LeftArm" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="LeftArm" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=1521382310]
 layout_mode = 2
 theme_override_font_sizes/font_size = 25
 text = "Left Arm"
 
-[node name="ColorRect8" type="ColorRect" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="ColorRect8" type="ColorRect" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=1912493025]
 custom_minimum_size = Vector2(0, 2)
 layout_mode = 2
 
-[node name="LeftArmName" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="LeftArmName" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=1314115610]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 
-[node name="Blank9" type="Panel" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="Blank9" type="Panel" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=871073045]
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxEmpty_cibu2")
 
-[node name="RightShoulder" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="RightShoulder" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=833866383]
 layout_mode = 2
 theme_override_font_sizes/font_size = 25
 text = "Right Shoulder"
 
-[node name="ColorRect9" type="ColorRect" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="ColorRect9" type="ColorRect" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=1874053250]
 custom_minimum_size = Vector2(0, 2)
 layout_mode = 2
 
-[node name="RightShoulderName" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="RightShoulderName" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=1436210039]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 
-[node name="Blank10" type="Panel" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="Blank10" type="Panel" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=374638643]
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxEmpty_cibu2")
 
-[node name="LeftShoulder" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="LeftShoulder" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=1770813433]
 layout_mode = 2
 theme_override_font_sizes/font_size = 25
 text = "Left Shoulder"
 
-[node name="ColorRect10" type="ColorRect" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="ColorRect10" type="ColorRect" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=863736010]
 custom_minimum_size = Vector2(0, 2)
 layout_mode = 2
 
-[node name="LeftShoulderName" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="LeftShoulderName" type="Label" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=1689232357]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 
-[node name="Blank11" type="Panel" parent="PanelContainer3/ScrollContainer/VBoxContainer"]
+[node name="Blank11" type="Panel" parent="PanelContainer3/ScrollContainer/VBoxContainer" unique_id=929067231]
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxEmpty_cibu2")
 
-[node name="topbar" type="ColorRect" parent="."]
+[node name="topbar" type="ColorRect" parent="." unique_id=168883620]
 layout_mode = 0
 offset_left = 7.0
 offset_top = 8.0
 offset_right = 993.0
 offset_bottom = 38.0
 
-[node name="exit" type="TextureButton" parent="topbar"]
+[node name="exit" type="TextureButton" parent="topbar" unique_id=443866701]
 custom_minimum_size = Vector2(30, 30)
 layout_mode = 0
 offset_left = 956.0
@@ -325,7 +325,7 @@ texture_focused = ExtResource("8")
 ignore_texture_size = true
 stretch_mode = 4
 
-[node name="Label" type="Label" parent="topbar"]
+[node name="Label" type="Label" parent="topbar" unique_id=1718945747]
 layout_mode = 0
 offset_left = 5.0
 offset_top = 4.0
@@ -336,7 +336,7 @@ theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 30
 text = "sav_hunteros.exe -builddata"
 
-[node name="DesignNameEntry" type="LineEdit" parent="."]
+[node name="DesignNameEntry" type="LineEdit" parent="." unique_id=1847028408]
 layout_mode = 0
 offset_left = 18.0
 offset_top = 514.0
@@ -349,7 +349,7 @@ placeholder_text = "Build Name"
 context_menu_enabled = false
 middle_mouse_paste_enabled = false
 
-[node name="SaveButton" type="Button" parent="."]
+[node name="SaveButton" type="Button" parent="." unique_id=1889984614]
 layout_mode = 0
 offset_left = 20.0
 offset_top = 557.0
@@ -359,7 +359,7 @@ theme = ExtResource("2")
 theme_override_font_sizes/font_size = 20
 text = "Save"
 
-[node name="SaveSuccessful" type="Label" parent="."]
+[node name="SaveSuccessful" type="Label" parent="." unique_id=1878688463]
 visible = false
 layout_mode = 0
 offset_left = 552.0
@@ -368,7 +368,7 @@ offset_right = 956.0
 offset_bottom = 541.0
 text = "SAVE SUCCESSFUL."
 
-[node name="RenameButton" type="Button" parent="."]
+[node name="RenameButton" type="Button" parent="." unique_id=2081528656]
 layout_mode = 0
 offset_left = 415.0
 offset_top = 516.0
@@ -379,7 +379,7 @@ theme_override_font_sizes/font_size = 20
 disabled = true
 text = "Rename"
 
-[node name="LoadButton" type="Button" parent="."]
+[node name="LoadButton" type="Button" parent="." unique_id=163949816]
 layout_mode = 0
 offset_left = 162.0
 offset_top = 557.0
@@ -390,7 +390,7 @@ theme_override_font_sizes/font_size = 20
 disabled = true
 text = "Load"
 
-[node name="RefreshButton" type="Button" parent="."]
+[node name="RefreshButton" type="Button" parent="." unique_id=1277481019]
 layout_mode = 0
 offset_left = 861.0
 offset_top = 557.0

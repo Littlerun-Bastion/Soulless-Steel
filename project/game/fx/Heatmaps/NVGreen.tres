@@ -1,4 +1,4 @@
-[gd_resource type="GradientTexture2D" load_steps=2 format=3 uid="uid://df8aij0flhom3"]
+[gd_resource type="GradientTexture2D" format=3 uid="uid://df8aij0flhom3"]
 
 [sub_resource type="Gradient" id="1"]
 offsets = PackedFloat32Array(0, 0.643357, 0.825175, 1)

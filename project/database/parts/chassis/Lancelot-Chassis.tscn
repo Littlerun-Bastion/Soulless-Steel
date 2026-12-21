@@ -9,13 +9,19 @@
 [node name="Part" type="Node" unique_id=551979650]
 script = ExtResource("1")
 part_name = "Lancelot-Chassis"
-frame = "Lancelot"
-price = 2900.0
-tech_tier = 3
-composition = Dictionary[String, int]({"steel": 4960, "copper": 370, "oil": 297000, "nt_fluid": 30000, "myofibrilium": 10000})
 manufacturer_name = "Claymore International"
 manufacturer_name_short = "Claymore"
 tagline = "Wheeled"
+price = 2900.0
+tech_tier = 3
+composition = Dictionary[String, int]({
+"copper": 370,
+"myofibrilium": 10000,
+"nt_fluid": 30000,
+"oil": 297000,
+"steel": 4960
+})
+frame = "Lancelot"
 image = ExtResource("5")
 movement_type = "tank"
 max_speed = 1000

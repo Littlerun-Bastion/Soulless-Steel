@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dlclx1v5xon5u"]
 
-[ext_resource type="Script" path="res://game/test/suites/PropLayerCacheTest.gd" id="1_suite"]
+[ext_resource type="Script" uid="uid://d0peppj6idi7a" path="res://game/test/suites/PropLayerCacheTest.gd" id="1_suite"]
 
-[node name="PropLayerCacheTest" type="Node"]
+[node name="PropLayerCacheTest" type="Node" unique_id=239126863]
 script = ExtResource("1_suite")

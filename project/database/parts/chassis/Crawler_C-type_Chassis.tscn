@@ -9,13 +9,18 @@
 [node name="Part" type="Node" unique_id=592039817]
 script = ExtResource("1")
 part_name = "Crawler C-type Chassis"
-frame = "Crawler C-type"
-price = 1500.0
-tech_tier = 2
-composition = Dictionary[String, int]({"steel": 5000, "copper": 500, "oil": 300000, "nt_fluid": 20000})
 manufacturer_name = "Nomhoyi Superheavy"
 manufacturer_name_short = "Nomhoyi"
 tagline = "Tank"
+price = 1500.0
+tech_tier = 2
+composition = Dictionary[String, int]({
+"copper": 500,
+"nt_fluid": 20000,
+"oil": 300000,
+"steel": 5000
+})
+frame = "Crawler C-type"
 image = ExtResource("5")
 movement_type = "tank"
 max_speed = 280

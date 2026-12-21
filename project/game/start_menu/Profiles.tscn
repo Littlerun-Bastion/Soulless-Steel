@@ -1,12 +1,12 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dy67vevhedkaj"]
 
-[ext_resource type="Script" path="res://game/start_menu/Profiles.gd" id="1_page"]
-[ext_resource type="Texture2D" path="res://assets/images/profiles/slot_1.png" id="2_slot1"]
-[ext_resource type="Texture2D" path="res://assets/images/profiles/slot_2.png" id="3_slot2"]
-[ext_resource type="Texture2D" path="res://assets/images/profiles/slot_3.png" id="4_slot3"]
-[ext_resource type="Texture2D" path="res://assets/images/ui/menu/grid.png" id="5_grid"]
+[ext_resource type="Script" uid="uid://lyfmq2oc24h1" path="res://game/start_menu/Profiles.gd" id="1_page"]
+[ext_resource type="Texture2D" uid="uid://lko1pau43gdc" path="res://assets/images/profiles/slot_1.png" id="2_slot1"]
+[ext_resource type="Texture2D" uid="uid://wgoytenjybvy" path="res://assets/images/profiles/slot_2.png" id="3_slot2"]
+[ext_resource type="Texture2D" uid="uid://c1faa3ul8vvqe" path="res://assets/images/profiles/slot_3.png" id="4_slot3"]
+[ext_resource type="Texture2D" uid="uid://b2n50oqbky7jq" path="res://assets/images/ui/menu/grid.png" id="5_grid"]
 
-[node name="Profiles" type="Control"]
+[node name="Profiles" type="Control" unique_id=1564851152]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -16,7 +16,7 @@ grow_vertical = 2
 script = ExtResource("1_page")
 slot_images = Array[Texture2D]([ExtResource("2_slot1"), ExtResource("3_slot2"), ExtResource("4_slot3")])
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=2008595171]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -25,7 +25,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 1)
 
-[node name="Grid" type="TextureRect" parent="."]
+[node name="Grid" type="TextureRect" parent="." unique_id=564529275]
 modulate = Color(1, 1, 1, 0.35)
 layout_mode = 1
 anchors_preset = 15

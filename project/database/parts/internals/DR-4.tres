@@ -1,8 +1,8 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" format=3 uid="uid://5dxj7y7y14uu"]
 
-[ext_resource type="Script" path="res://database/parts/internal.gd" id="1"]
-[ext_resource type="PackedScene" path="res://game/mecha/devices/Drone.tscn" id="2"]
-[ext_resource type="Texture2D" path="res://assets/images/mechas/projectiles/arend_missile_cone.png" id="3"]
+[ext_resource type="Script" uid="uid://d27ra44b4nhem" path="res://database/parts/internal.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://oi4l4v28bhxc" path="res://game/mecha/devices/Drone.tscn" id="2"]
+[ext_resource type="Texture2D" uid="uid://cqskd60ldbpsx" path="res://assets/images/mechas/projectiles/arend_missile_cone.png" id="3"]
 
 [resource]
 script = ExtResource("1")
@@ -12,16 +12,14 @@ manufacturer_name_short = "TST"
 tagline = "Look ahead"
 description = "Four scout drones. Each flies straight toward your aim, over buildings, pinging mechas and creatures within 100 m of it, and self-destructs after 500 m."
 price = 800.0
-tech_tier = 1
-composition = Dictionary[String, int]({"copper": 250, "electronics": 20, "noble_metals": 10})
+composition = Dictionary[String, int]({
+"copper": 250,
+"electronics": 20,
+"noble_metals": 10
+})
 image = ExtResource("3")
 function = "drone"
 charges = 4
-use_cooldown = 1.0
 device_scene = ExtResource("2")
 sensor_range = 2000.0
-update_interval = 2.0
 device_hp = 1.0
-device_speed = 700.0
-device_max_distance = 10000.0
-weight = 1.0

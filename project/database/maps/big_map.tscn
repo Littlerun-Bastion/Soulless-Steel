@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3 uid="uid://btestbigmap00001"]
+[gd_scene format=3 uid="uid://65ttkrgogvbc"]
 
 [ext_resource type="Script" uid="uid://cvuj4dem66ujh" path="res://database/maps/Map.gd" id="1_map"]
 [ext_resource type="PackedScene" path="res://game/arena/StartPoint.tscn" id="2_start"]
@@ -9,113 +9,117 @@ vertices = PackedVector2Array(-10000, -10000, 10000, -10000, 10000, 10000, -1000
 polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3)])
 outlines = Array[PackedVector2Array]([PackedVector2Array(-10000, -10000, 10000, -10000, 10000, 10000, -10000, 10000)])
 
-[node name="BigMap" type="Node2D"]
+[node name="BigMap" type="Node2D" unique_id=64380545]
 script = ExtResource("1_map")
 
-; Background container. When art lands, drop 5x5 region_tile.tscn instances here,
-; positioned on a 4000-unit grid centered at origin (corners at ±10000).
-[node name="BG" type="Node2D" parent="."]
+[node name="BG" type="Node2D" parent="." unique_id=959907495]
+editor_description = "Background container. When art lands, drop 5x5 region_tile.tscn instances here,
+positioned on a 4000-unit grid centered at origin (corners at ±10000)."
 
-; Mirrors arena_oldgate's structure so Map.gd's getters all work.
-[node name="Bushes" type="Node2D" parent="."]
-[node name="Props" type="Node2D" parent="."]
+[node name="Bushes" type="Node2D" parent="." unique_id=479091919]
+editor_description = "Mirrors arena_oldgate's structure so Map.gd's getters all work."
 
-[node name="Walls" type="Node2D" parent="."]
-[node name="Trees" type="Node2D" parent="."]
-[node name="Buildings" type="Node2D" parent="."]
-[node name="Texts" type="Node2D" parent="."]
-[node name="Triggers" type="Node2D" parent="."]
+[node name="Props" type="Node2D" parent="." unique_id=125750348]
 
-; Extraction points at the four edges. Found at runtime via the "exit_point"
-; group, so Expedition and NPC extract logic need no extra wiring.
-[node name="Exits" type="Node2D" parent="."]
+[node name="Walls" type="Node2D" parent="." unique_id=89103921]
 
-[node name="Exit_N" parent="Exits" instance=ExtResource("3_exit")]
+[node name="Trees" type="Node2D" parent="." unique_id=956475102]
+
+[node name="Buildings" type="Node2D" parent="." unique_id=1029473227]
+
+[node name="Texts" type="Node2D" parent="." unique_id=1630016232]
+
+[node name="Triggers" type="Node2D" parent="." unique_id=2130589345]
+
+[node name="Exits" type="Node2D" parent="." unique_id=2082291236]
+editor_description = "Extraction points at the four edges. Found at runtime via the \"exit_point\"
+group, so Expedition and NPC extract logic need no extra wiring."
+
+[node name="Exit_N" parent="Exits" unique_id=282545752 instance=ExtResource("3_exit")]
 position = Vector2(0, -9500)
 
-[node name="Exit_S" parent="Exits" instance=ExtResource("3_exit")]
+[node name="Exit_S" parent="Exits" unique_id=1289139114 instance=ExtResource("3_exit")]
 position = Vector2(0, 9500)
 
-[node name="Exit_E" parent="Exits" instance=ExtResource("3_exit")]
+[node name="Exit_E" parent="Exits" unique_id=630985092 instance=ExtResource("3_exit")]
 position = Vector2(9500, 0)
 
-[node name="Exit_W" parent="Exits" instance=ExtResource("3_exit")]
+[node name="Exit_W" parent="Exits" unique_id=2066404175 instance=ExtResource("3_exit")]
 position = Vector2(-9500, 0)
 
-; 9 start positions spread across the 20k area. The first is used as the
-; player spawn; the rest are used by ExpeditionDirector for initial NPC placement.
-[node name="StartPositions" type="Node2D" parent="."]
+[node name="StartPositions" type="Node2D" parent="." unique_id=1021639749]
+editor_description = "9 start positions spread across the 20k area. The first is used as the
+player spawn; the rest are used by ExpeditionDirector for initial NPC placement."
 
-[node name="Pos1" parent="StartPositions" instance=ExtResource("2_start")]
-position = Vector2(0, 0)
+[node name="Pos1" parent="StartPositions" unique_id=259751824 instance=ExtResource("2_start")]
 
-[node name="Pos2" parent="StartPositions" instance=ExtResource("2_start")]
+[node name="Pos2" parent="StartPositions" unique_id=1868021713 instance=ExtResource("2_start")]
 position = Vector2(5000, 0)
 
-[node name="Pos3" parent="StartPositions" instance=ExtResource("2_start")]
+[node name="Pos3" parent="StartPositions" unique_id=1237952398 instance=ExtResource("2_start")]
 position = Vector2(-5000, 0)
 
-[node name="Pos4" parent="StartPositions" instance=ExtResource("2_start")]
+[node name="Pos4" parent="StartPositions" unique_id=1129663227 instance=ExtResource("2_start")]
 position = Vector2(0, 5000)
 
-[node name="Pos5" parent="StartPositions" instance=ExtResource("2_start")]
+[node name="Pos5" parent="StartPositions" unique_id=1336629039 instance=ExtResource("2_start")]
 position = Vector2(0, -5000)
 
-[node name="Pos6" parent="StartPositions" instance=ExtResource("2_start")]
+[node name="Pos6" parent="StartPositions" unique_id=121117753 instance=ExtResource("2_start")]
 position = Vector2(7000, -7000)
 
-[node name="Pos7" parent="StartPositions" instance=ExtResource("2_start")]
+[node name="Pos7" parent="StartPositions" unique_id=1142101260 instance=ExtResource("2_start")]
 position = Vector2(-7000, -7000)
 
-[node name="Pos8" parent="StartPositions" instance=ExtResource("2_start")]
+[node name="Pos8" parent="StartPositions" unique_id=1478163351 instance=ExtResource("2_start")]
 position = Vector2(7000, 7000)
 
-[node name="Pos9" parent="StartPositions" instance=ExtResource("2_start")]
+[node name="Pos9" parent="StartPositions" unique_id=1782155812 instance=ExtResource("2_start")]
 position = Vector2(-7000, 7000)
 
-; Soft-spawn points for ExpeditionDirector (read via Map.get_spawn_zones).
-; Spread across the 20k×20k area (corners at ±10000), kept well inside the
-; boundary so jitter doesn't push them out of nav.
-[node name="SpawnZones" type="Node2D" parent="."]
+[node name="SpawnZones" type="Node2D" parent="." unique_id=1998717797]
+editor_description = "Soft-spawn points for ExpeditionDirector (read via Map.get_spawn_zones).
+Spread across the 20k×20k area (corners at ±10000), kept well inside the
+boundary so jitter doesn't push them out of nav."
 
-[node name="Spawn_N" type="Marker2D" parent="SpawnZones"]
+[node name="Spawn_N" type="Marker2D" parent="SpawnZones" unique_id=1417025554]
 position = Vector2(0, -9000)
 
-[node name="Spawn_S" type="Marker2D" parent="SpawnZones"]
+[node name="Spawn_S" type="Marker2D" parent="SpawnZones" unique_id=1941847344]
 position = Vector2(0, 9000)
 
-[node name="Spawn_W" type="Marker2D" parent="SpawnZones"]
+[node name="Spawn_W" type="Marker2D" parent="SpawnZones" unique_id=1695830325]
 position = Vector2(-9000, 0)
 
-[node name="Spawn_E" type="Marker2D" parent="SpawnZones"]
+[node name="Spawn_E" type="Marker2D" parent="SpawnZones" unique_id=365835919]
 position = Vector2(9000, 0)
 
-[node name="Spawn_NE" type="Marker2D" parent="SpawnZones"]
+[node name="Spawn_NE" type="Marker2D" parent="SpawnZones" unique_id=1671318118]
 position = Vector2(8000, -8000)
 
-[node name="Spawn_NW" type="Marker2D" parent="SpawnZones"]
+[node name="Spawn_NW" type="Marker2D" parent="SpawnZones" unique_id=884666171]
 position = Vector2(-8000, -8000)
 
-[node name="Spawn_SE" type="Marker2D" parent="SpawnZones"]
+[node name="Spawn_SE" type="Marker2D" parent="SpawnZones" unique_id=598869020]
 position = Vector2(8000, 8000)
 
-[node name="Spawn_SW" type="Marker2D" parent="SpawnZones"]
+[node name="Spawn_SW" type="Marker2D" parent="SpawnZones" unique_id=1843026692]
 position = Vector2(-8000, 8000)
 
-; Entity nests (read via Map.get_cyst_sites): ExpeditionDirector grows a Cyst
-; on each at the start of a run. Kept 3000+ from the NPC start positions (so
-; NPCs don't wake them the moment they spawn) and 6500+ from the player's.
-[node name="CystSites" type="Node2D" parent="."]
+[node name="CystSites" type="Node2D" parent="." unique_id=1690643672]
+editor_description = "Entity nests (read via Map.get_cyst_sites): ExpeditionDirector grows a Cyst
+on each at the start of a run. Kept 3000+ from the NPC start positions (so
+NPCs don't wake them the moment they spawn) and 6500+ from the player's."
 
-[node name="Cyst_NE" type="Marker2D" parent="CystSites"]
+[node name="Cyst_NE" type="Marker2D" parent="CystSites" unique_id=1015522711]
 position = Vector2(3500, -6500)
 
-[node name="Cyst_W" type="Marker2D" parent="CystSites"]
+[node name="Cyst_W" type="Marker2D" parent="CystSites" unique_id=665200543]
 position = Vector2(-6500, 3000)
 
-[node name="Cyst_SE" type="Marker2D" parent="CystSites"]
+[node name="Cyst_SE" type="Marker2D" parent="CystSites" unique_id=1761599810]
 position = Vector2(5500, 4000)
 
-; 20k×20k unified nav polygon. Single outline = no cross-region pathfinding bugs.
-[node name="NavigationRegion2D" type="NavigationRegion2D" parent="."]
+[node name="NavigationRegion2D" type="NavigationRegion2D" parent="." unique_id=1467658674]
+editor_description = "20k×20k unified nav polygon. Single outline = no cross-region pathfinding bugs."
 navigation_polygon = SubResource("NavPoly_BigMap")

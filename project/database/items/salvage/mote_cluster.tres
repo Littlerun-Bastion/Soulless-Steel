@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="item_data" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="item_data" format=3 uid="uid://pl3ah18iwbhk"]
 
 [ext_resource type="Script" uid="uid://ckrgn8dyju4su" path="res://database/parts/item_data.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://bu636riejrrs4" path="res://assets/images/items/salvage/mote_cluster.svg" id="2_icon"]
@@ -12,7 +12,9 @@ icon = ExtResource("2_icon")
 weight = 0.002
 price = 9
 tags = Array[String](["salvage", "bio"])
-item_size = [1, 1]
 max_stack = 50
 tech_tier = 1
-composition = Dictionary[String, int]({"avi_polymer": 1500, "nt_fluid": 100})
+composition = Dictionary[String, int]({
+"avi_polymer": 1500,
+"nt_fluid": 100
+})

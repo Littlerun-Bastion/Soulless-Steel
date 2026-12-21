@@ -72,16 +72,16 @@ offset_bottom = 1268.0
 scale = Vector2(0.36, 0.36)
 theme_override_constants/separation = 100
 
-[node name="OnboardingContainer" type="VBoxContainer" parent="MainButtons"]
+[node name="OnboardingContainer" type="VBoxContainer" parent="MainButtons" unique_id=1947198662]
 layout_mode = 2
 
-[node name="Button" type="Button" parent="MainButtons/OnboardingContainer"]
+[node name="Button" type="Button" parent="MainButtons/OnboardingContainer" unique_id=393703198]
 layout_mode = 2
 theme = ExtResource("12")
 text = "Onboarding"
 alignment = 0
 
-[node name="Descriptor" type="Label" parent="MainButtons/OnboardingContainer"]
+[node name="Descriptor" type="Label" parent="MainButtons/OnboardingContainer" unique_id=173875485]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("5")
 theme_override_font_sizes/font_size = 50
@@ -104,16 +104,16 @@ theme_override_fonts/font = ExtResource("5")
 theme_override_font_sizes/font_size = 50
 text = "SAV BOOT SEQUENCE"
 
-[node name="ObserveContainer" type="VBoxContainer" parent="MainButtons"]
+[node name="ObserveContainer" type="VBoxContainer" parent="MainButtons" unique_id=83975675]
 layout_mode = 2
 
-[node name="Button" type="Button" parent="MainButtons/ObserveContainer"]
+[node name="Button" type="Button" parent="MainButtons/ObserveContainer" unique_id=1492125870]
 layout_mode = 2
 theme = ExtResource("12")
 text = "Observe"
 alignment = 0
 
-[node name="Descriptor" type="Label" parent="MainButtons/ObserveContainer"]
+[node name="Descriptor" type="Label" parent="MainButtons/ObserveContainer" unique_id=1621822107]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("5")
 theme_override_font_sizes/font_size = 50

@@ -10,7 +10,7 @@
 [ext_resource type="PackedScene" uid="uid://d0kc3mk5xv2t" path="res://game/ui/MechaCursorCrosshair.tscn" id="13"]
 [ext_resource type="PackedScene" uid="uid://c5r3r3jlxvedd" path="res://game/ui/player_radar/PlayerRadar.tscn" id="14"]
 [ext_resource type="PackedScene" uid="uid://bvtw2rmyhtr0p" path="res://game/ui/DashCooldown.tscn" id="18_hvc7y"]
-[ext_resource type="PackedScene" path="res://game/ui/MissionTracker.tscn" id="19_mission"]
+[ext_resource type="PackedScene" uid="uid://d0edlq46kie5c" path="res://game/ui/MissionTracker.tscn" id="19_mission"]
 [ext_resource type="Script" uid="uid://ba44k1kybs7lj" path="res://game/ui/ExitMarker.gd" id="21_exit"]
 [ext_resource type="Script" uid="uid://bc31gaibldese" path="res://game/ui/hud/HudStatus.gd" id="30_hud_status"]
 [ext_resource type="Script" uid="uid://t86fdgri7rxr" path="res://game/ui/hud/HudWeapons.gd" id="31_hud_weapons"]
@@ -18,13 +18,13 @@
 [ext_resource type="Script" uid="uid://dwqqiabcc3o6y" path="res://game/ui/hud/HudAlerts.gd" id="33_hud_alerts"]
 [ext_resource type="Script" uid="uid://c23q8wg2a12e3" path="res://game/ui/hud/InteractPrompt.gd" id="34_prompt"]
 [ext_resource type="Script" uid="uid://cr5sy27bx0kc1" path="res://game/ui/hud/HudTopStrip.gd" id="35_top_strip"]
-[ext_resource type="Script" path="res://game/ui/hud/HudContacts.gd" id="36_hud_contacts"]
-[ext_resource type="Script" path="res://game/ui/hud/HudWorldLabels.gd" id="37_world_labels"]
-[ext_resource type="Script" path="res://game/ui/hud/HudLocalFeed.gd" id="38_local_feed"]
-[ext_resource type="Script" path="res://game/ui/hud/HudQuickChat.gd" id="39_quick_chat"]
-[ext_resource type="Script" path="res://game/ui/hud/HudSweep.gd" id="40_sweep"]
-[ext_resource type="Script" path="res://game/ui/hud/HudVisionOutlines.gd" id="41_vision_outlines"]
-[ext_resource type="Script" path="res://game/ui/hud/HudSalvage.gd" id="42_hud_salvage"]
+[ext_resource type="Script" uid="uid://dwm4fks8ha3v2" path="res://game/ui/hud/HudContacts.gd" id="36_hud_contacts"]
+[ext_resource type="Script" uid="uid://dvtprngx53t1l" path="res://game/ui/hud/HudWorldLabels.gd" id="37_world_labels"]
+[ext_resource type="Script" uid="uid://b0fq0jqu6tf8c" path="res://game/ui/hud/HudLocalFeed.gd" id="38_local_feed"]
+[ext_resource type="Script" uid="uid://7ikxu8xvrgqf" path="res://game/ui/hud/HudQuickChat.gd" id="39_quick_chat"]
+[ext_resource type="Script" uid="uid://c1spkpetvglxh" path="res://game/ui/hud/HudSweep.gd" id="40_sweep"]
+[ext_resource type="Script" uid="uid://5vxnhrvlas3e" path="res://game/ui/hud/HudVisionOutlines.gd" id="41_vision_outlines"]
+[ext_resource type="Script" uid="uid://b7ufbku2sjuia" path="res://game/ui/hud/HudSalvage.gd" id="42_hud_salvage"]
 
 [sub_resource type="Animation" id="Animation_muj6a"]
 length = 0.001
@@ -184,7 +184,6 @@ autoplay = &"RESET"
 [node name="MechaCursorCrosshair" parent="SubViewportContainer/SubViewport" unique_id=623727780 instance=ExtResource("13")]
 
 [node name="PlayerRadar" parent="SubViewportContainer/SubViewport" unique_id=2079138864 instance=ExtResource("14")]
-mouse_filter = 2
 
 [node name="HudAlerts" type="PanelContainer" parent="SubViewportContainer/SubViewport" unique_id=744187249]
 offset_top = 52.0
@@ -243,7 +242,7 @@ theme_type_variation = &"LabelMetaBright"
 text = "EXIT 0"
 horizontal_alignment = 1
 
-[node name="HudVisionOutlines" type="Control" parent="SubViewportContainer/SubViewport"]
+[node name="HudVisionOutlines" type="Control" parent="SubViewportContainer/SubViewport" unique_id=125461332]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 1920.0
@@ -251,7 +250,7 @@ offset_bottom = 1080.0
 mouse_filter = 2
 script = ExtResource("41_vision_outlines")
 
-[node name="HudSalvage" type="Control" parent="SubViewportContainer/SubViewport"]
+[node name="HudSalvage" type="Control" parent="SubViewportContainer/SubViewport" unique_id=1753183836]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 1920.0
@@ -260,7 +259,7 @@ mouse_filter = 2
 theme = ExtResource("32_mech_theme")
 script = ExtResource("42_hud_salvage")
 
-[node name="HudContacts" type="Control" parent="SubViewportContainer/SubViewport"]
+[node name="HudContacts" type="Control" parent="SubViewportContainer/SubViewport" unique_id=344597795]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 1920.0
@@ -269,7 +268,7 @@ mouse_filter = 2
 theme = ExtResource("32_mech_theme")
 script = ExtResource("36_hud_contacts")
 
-[node name="HudWorldLabels" type="Control" parent="SubViewportContainer/SubViewport"]
+[node name="HudWorldLabels" type="Control" parent="SubViewportContainer/SubViewport" unique_id=1953685629]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 1920.0
@@ -278,7 +277,7 @@ mouse_filter = 2
 theme = ExtResource("32_mech_theme")
 script = ExtResource("37_world_labels")
 
-[node name="HudLocalFeed" type="VBoxContainer" parent="SubViewportContainer/SubViewport"]
+[node name="HudLocalFeed" type="VBoxContainer" parent="SubViewportContainer/SubViewport" unique_id=701454327]
 offset_left = 31.0
 offset_top = 52.0
 offset_right = 31.0
@@ -287,7 +286,7 @@ mouse_filter = 2
 theme = ExtResource("32_mech_theme")
 script = ExtResource("38_local_feed")
 
-[node name="HudQuickChat" type="PanelContainer" parent="SubViewportContainer/SubViewport"]
+[node name="HudQuickChat" type="PanelContainer" parent="SubViewportContainer/SubViewport" unique_id=833191314]
 offset_left = 31.0
 offset_top = 180.0
 offset_right = 31.0
@@ -296,7 +295,7 @@ mouse_filter = 2
 theme = ExtResource("32_mech_theme")
 script = ExtResource("39_quick_chat")
 
-[node name="HudSweep" type="PanelContainer" parent="SubViewportContainer/SubViewport"]
+[node name="HudSweep" type="PanelContainer" parent="SubViewportContainer/SubViewport" unique_id=2125346590]
 offset_top = 100.0
 offset_bottom = 100.0
 mouse_filter = 2
@@ -502,7 +501,6 @@ pitch_scale = 1.51
 bus = &"SFX"
 
 [node name="DashCooldown" parent="SubViewportContainer/SubViewport" unique_id=1578029690 instance=ExtResource("18_hvc7y")]
-mouse_filter = 2
 
 [node name="TopStrip" type="CanvasLayer" parent="." unique_id=1280121022]
 layer = 11

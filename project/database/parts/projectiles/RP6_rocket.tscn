@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://ch3wp56yhwl0p"]
 
 [ext_resource type="Script" uid="uid://cefle3ia86hev" path="res://database/parts/complex_projectile.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://trailstabl01" path="res://game/weapons/SmokeTrailStable.tscn" id="2_trail"]
@@ -10,7 +10,7 @@
 [sub_resource type="CanvasItemMaterial" id="1"]
 blend_mode = 1
 
-[node name="Projectile" type="Area2D" groups=["projectile"]]
+[node name="Projectile" type="Area2D" unique_id=386994806 groups=["projectile"]]
 collision_layer = 2
 script = ExtResource("1_script")
 part_name = "RP6 Rocket"
@@ -21,37 +21,34 @@ muzzle_speed = 2200
 impact_effect = ExtResource("3_impact")
 impact_size = 1.5
 trail = ExtResource("2_trail")
-base_damage = 1
 armor_pen = 2
-heat_damage = 10.0
 stage_thrust_delay = Array[float]([99.0])
 stage_seeker_type = Array[String]([""])
 stage_seeker_angle = Array[float]([360.0])
-fuse_timer = 3.0
 payload_explosion = ExtResource("5_blast")
 payload_explosion_radius = 100.0
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=685078399]
 texture = ExtResource("4_tex")
 
-[node name="LightEffect" type="Sprite2D" parent="Sprite2D"]
+[node name="LightEffect" type="Sprite2D" parent="Sprite2D" unique_id=743385761]
 material = SubResource("1")
 position = Vector2(0, 9)
 scale = Vector2(4, 4)
 texture = ExtResource("6_light")
 
-[node name="CollisionShape2D" type="CollisionPolygon2D" parent="."]
+[node name="CollisionShape2D" type="CollisionPolygon2D" parent="." unique_id=1352821154]
 polygon = PackedVector2Array(-3, -12, 3, -12, 3, 12, -3, 12)
 
-[node name="Fuse" type="Area2D" parent="."]
+[node name="Fuse" type="Area2D" parent="." unique_id=1233883744]
 
-[node name="FuseSensor" type="CollisionShape2D" parent="Fuse"]
+[node name="FuseSensor" type="CollisionShape2D" parent="Fuse" unique_id=1876035403]
 
-[node name="Explosion" type="Area2D" parent="."]
+[node name="Explosion" type="Area2D" parent="." unique_id=262766102]
 
-[node name="ExplosionSensor" type="CollisionShape2D" parent="Explosion"]
+[node name="ExplosionSensor" type="CollisionShape2D" parent="Explosion" unique_id=1832221218]
 
-[node name="LifeTimer" type="Timer" parent="."]
+[node name="LifeTimer" type="Timer" parent="." unique_id=1184813154]
 
 [connection signal="body_shape_entered" from="." to="." method="_on_Projectile_body_shape_entered"]
 [connection signal="body_shape_entered" from="Fuse" to="." method="fuse"]

@@ -1,24 +1,27 @@
-[gd_resource type="Resource" load_steps=2 format=3 uid="uid://ch86tt5xmaw6s"]
+[gd_resource type="Resource" format=3 uid="uid://ch86tt5xmaw6s"]
 
-[ext_resource type="Script" path="res://database/parts/generator.gd" id="1"]
+[ext_resource type="Script" uid="uid://b2ej1ey0tx5hu" path="res://database/parts/generator.gd" id="1"]
+[ext_resource type="AudioStream" uid="uid://csm1i2ls3ycus" path="res://assets/audio/sfx/generator_ambient/test.mp3" id="1_nkafb"]
 
 [resource]
 script = ExtResource("1")
 part_name = "EGV-P1"
 manufacturer_name = "Espada Electronica"
 manufacturer_name_short = "Espada"
-tagline = ""
 price = 700.0
 tech_tier = 2
-composition = Dictionary[String, int]({"steel": 1000, "copper": 750, "cells": 5000, "avi_polymer": 15800, "nt_fluid": 20000, "fissile_materials": 3})
+composition = Dictionary[String, int]({
+"avi_polymer": 15800,
+"cells": 5000,
+"copper": 750,
+"fissile_materials": 3,
+"nt_fluid": 20000,
+"steel": 1000
+})
 description = "Low-middle weight generator, cobbled together rather ingeniously using old-world magnetics. Provides low-intensity, but fairly responsive shield characteristics. Abysmal heat capacitance and energy weapon support."
 shield_capacity = 20.0
 shield_strength = 3.0
 shield_regen_rate = 1.5
-shield_break_cooldown = 3.0
-heat_dispersion = 110
-heat_capacity = 220
-idle_threshold = 33.0
 battery_capacity = 500.0
 power_output = 30.0
 weapon_power_rating = 0.66

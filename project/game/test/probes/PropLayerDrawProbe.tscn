@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dsq1vtamcfurc"]
 
-[ext_resource type="Script" path="res://game/test/probes/PropLayerDrawProbe.gd" id="1"]
+[ext_resource type="Script" uid="uid://bhulwyvqwjvwj" path="res://game/test/probes/PropLayerDrawProbe.gd" id="1"]
 
-[node name="PropLayerDrawProbe" type="Node"]
+[node name="PropLayerDrawProbe" type="Node" unique_id=1992737485]
 script = ExtResource("1")

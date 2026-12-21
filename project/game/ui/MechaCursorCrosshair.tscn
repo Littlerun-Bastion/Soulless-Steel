@@ -1,21 +1,21 @@
 [gd_scene format=3 uid="uid://d0kc3mk5xv2t"]
 
 [ext_resource type="Script" uid="uid://b1q37jitbwty1" path="res://game/ui/MechaCursorCrosshair.gd" id="1"]
-[ext_resource type="Script" path="res://game/ui/hud/Reticle.gd" id="2"]
-[ext_resource type="Script" path="res://game/ui/hud/ReticleProgress.gd" id="3"]
+[ext_resource type="Script" uid="uid://blm7fqwq7ppm7" path="res://game/ui/hud/Reticle.gd" id="2"]
+[ext_resource type="Script" uid="uid://b3gs5nje5wlor" path="res://game/ui/hud/ReticleProgress.gd" id="3"]
 [ext_resource type="Theme" uid="uid://c3dgk58unk2ta" path="res://game/ui/mech_os/MechTheme.tres" id="4"]
 
-[node name="MechaCursorCrosshair" type="Control"]
+[node name="MechaCursorCrosshair" type="Control" unique_id=192884881]
 layout_mode = 3
 anchors_preset = 0
 mouse_filter = 2
 theme = ExtResource("4")
 script = ExtResource("1")
 
-[node name="Crosshair" type="Node2D" parent="."]
+[node name="Crosshair" type="Node2D" parent="." unique_id=45121505]
 script = ExtResource("2")
 
-[node name="ReloadLabel" type="Label" parent="."]
+[node name="ReloadLabel" type="Label" parent="." unique_id=204415459]
 layout_mode = 0
 offset_left = -50.0
 offset_top = -10.0
@@ -26,39 +26,288 @@ text = "RELOAD"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ChangeModeProgress" type="Range" parent="."]
+[node name="ChangeModeProgress" type="Range" parent="." unique_id=1086111560]
+unique_name_in_owner = false
+process_mode = 0
+process_priority = 0
+process_physics_priority = 0
+process_thread_group = 0
+physics_interpolation_mode = 2
+auto_translate_mode = 0
+editor_description = ""
+visible = true
+modulate = Color(1, 1, 1, 1)
+self_modulate = Color(1, 1, 1, 1)
+show_behind_parent = false
+top_level = false
+clip_children = 0
+oversampling_with_scale = 0
+light_mask = 1
+visibility_layer = 1
+z_index = 0
+z_as_relative = true
+y_sort_enabled = false
+texture_filter = 0
+texture_repeat = 0
+material = null
+use_parent_material = false
+custom_minimum_size = Vector2(0, 0)
+custom_maximum_size = Vector2(-1, -1)
+propagate_maximum_size = false
+clip_contents = false
 layout_mode = 0
+anchors_preset = 0
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
 offset_left = -33.0
 offset_top = -4.0
 offset_right = 33.0
 offset_bottom = 4.0
+grow_horizontal = 1
+grow_vertical = 1
+rotation = 0.0
+scale = Vector2(1, 1)
+pivot_offset = Vector2(0, 0)
+pivot_offset_ratio = Vector2(0, 0)
+size_flags_horizontal = 1
+size_flags_vertical = 1
+size_flags_stretch_ratio = 1.0
+offset_transform_enabled = false
+offset_transform_position = Vector2(0, 0)
+offset_transform_position_ratio = Vector2(0, 0)
+offset_transform_scale = Vector2(1, 1)
+offset_transform_rotation = 0.0
+offset_transform_pivot = Vector2(0, 0)
+offset_transform_pivot_ratio = Vector2(0.5, 0.5)
+offset_transform_visual_only = true
+localize_numeral_system = true
+layout_direction = 0
+translation_context = &""
+tooltip_text = ""
+tooltip_auto_translate_mode = 0
+focus_neighbor_left = NodePath("")
+focus_neighbor_top = NodePath("")
+focus_neighbor_right = NodePath("")
+focus_neighbor_bottom = NodePath("")
+focus_next = NodePath("")
+focus_previous = NodePath("")
+focus_mode = 0
+focus_behavior_recursive = 0
 mouse_filter = 2
+mouse_behavior_recursive = 0
+mouse_force_pass_scroll_events = true
+mouse_default_cursor_shape = 0
+accessibility_name = ""
+accessibility_description = ""
+accessibility_live = 0
+accessibility_controls_nodes = Array[NodePath]([])
+accessibility_described_by_nodes = Array[NodePath]([])
+accessibility_labeled_by_nodes = Array[NodePath]([])
+accessibility_flow_to_nodes = Array[NodePath]([])
+theme = null
+theme_type_variation = &""
+min_value = 0.0
+max_value = 100.0
+step = 1.0
+page = 0.0
 value = 50.0
+exp_edit = false
+rounded = false
+allow_greater = false
+allow_lesser = false
 script = ExtResource("3")
 
-[node name="LeftReloadProgress" type="Range" parent="."]
+[node name="LeftReloadProgress" type="Range" parent="." unique_id=114281907]
+unique_name_in_owner = false
+process_mode = 0
+process_priority = 0
+process_physics_priority = 0
+process_thread_group = 0
+physics_interpolation_mode = 2
+auto_translate_mode = 0
+editor_description = ""
+visible = true
+modulate = Color(1, 1, 1, 1)
+self_modulate = Color(1, 1, 1, 1)
+show_behind_parent = false
+top_level = false
+clip_children = 0
+oversampling_with_scale = 0
+light_mask = 1
+visibility_layer = 1
+z_index = 0
+z_as_relative = true
+y_sort_enabled = false
+texture_filter = 0
+texture_repeat = 0
+material = null
+use_parent_material = false
+custom_minimum_size = Vector2(0, 0)
+custom_maximum_size = Vector2(-1, -1)
+propagate_maximum_size = false
+clip_contents = false
 layout_mode = 0
+anchors_preset = 0
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
 offset_left = -40.0
 offset_top = 5.0
 offset_right = -20.0
 offset_bottom = 25.0
+grow_horizontal = 1
+grow_vertical = 1
+rotation = 0.0
+scale = Vector2(1, 1)
+pivot_offset = Vector2(0, 0)
+pivot_offset_ratio = Vector2(0, 0)
+size_flags_horizontal = 1
+size_flags_vertical = 1
+size_flags_stretch_ratio = 1.0
+offset_transform_enabled = false
+offset_transform_position = Vector2(0, 0)
+offset_transform_position_ratio = Vector2(0, 0)
+offset_transform_scale = Vector2(1, 1)
+offset_transform_rotation = 0.0
+offset_transform_pivot = Vector2(0, 0)
+offset_transform_pivot_ratio = Vector2(0.5, 0.5)
+offset_transform_visual_only = true
+localize_numeral_system = true
+layout_direction = 0
+translation_context = &""
+tooltip_text = ""
+tooltip_auto_translate_mode = 0
+focus_neighbor_left = NodePath("")
+focus_neighbor_top = NodePath("")
+focus_neighbor_right = NodePath("")
+focus_neighbor_bottom = NodePath("")
+focus_next = NodePath("")
+focus_previous = NodePath("")
+focus_mode = 0
+focus_behavior_recursive = 0
 mouse_filter = 2
+mouse_behavior_recursive = 0
+mouse_force_pass_scroll_events = true
+mouse_default_cursor_shape = 0
+accessibility_name = ""
+accessibility_description = ""
+accessibility_live = 0
+accessibility_controls_nodes = Array[NodePath]([])
+accessibility_described_by_nodes = Array[NodePath]([])
+accessibility_labeled_by_nodes = Array[NodePath]([])
+accessibility_flow_to_nodes = Array[NodePath]([])
+theme = null
+theme_type_variation = &""
+min_value = 0.0
+max_value = 100.0
+step = 1.0
+page = 0.0
 value = 50.0
+exp_edit = false
+rounded = false
+allow_greater = false
+allow_lesser = false
 script = ExtResource("3")
 ring = true
 
-[node name="RightReloadProgress" type="Range" parent="."]
+[node name="RightReloadProgress" type="Range" parent="." unique_id=531000782]
+unique_name_in_owner = false
+process_mode = 0
+process_priority = 0
+process_physics_priority = 0
+process_thread_group = 0
+physics_interpolation_mode = 2
+auto_translate_mode = 0
+editor_description = ""
+visible = true
+modulate = Color(1, 1, 1, 1)
+self_modulate = Color(1, 1, 1, 1)
+show_behind_parent = false
+top_level = false
+clip_children = 0
+oversampling_with_scale = 0
+light_mask = 1
+visibility_layer = 1
+z_index = 0
+z_as_relative = true
+y_sort_enabled = false
+texture_filter = 0
+texture_repeat = 0
+material = null
+use_parent_material = false
+custom_minimum_size = Vector2(0, 0)
+custom_maximum_size = Vector2(-1, -1)
+propagate_maximum_size = false
+clip_contents = false
 layout_mode = 0
+anchors_preset = 0
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
 offset_left = 20.0
 offset_top = 5.0
 offset_right = 40.0
 offset_bottom = 25.0
+grow_horizontal = 1
+grow_vertical = 1
+rotation = 0.0
+scale = Vector2(1, 1)
+pivot_offset = Vector2(0, 0)
+pivot_offset_ratio = Vector2(0, 0)
+size_flags_horizontal = 1
+size_flags_vertical = 1
+size_flags_stretch_ratio = 1.0
+offset_transform_enabled = false
+offset_transform_position = Vector2(0, 0)
+offset_transform_position_ratio = Vector2(0, 0)
+offset_transform_scale = Vector2(1, 1)
+offset_transform_rotation = 0.0
+offset_transform_pivot = Vector2(0, 0)
+offset_transform_pivot_ratio = Vector2(0.5, 0.5)
+offset_transform_visual_only = true
+localize_numeral_system = true
+layout_direction = 0
+translation_context = &""
+tooltip_text = ""
+tooltip_auto_translate_mode = 0
+focus_neighbor_left = NodePath("")
+focus_neighbor_top = NodePath("")
+focus_neighbor_right = NodePath("")
+focus_neighbor_bottom = NodePath("")
+focus_next = NodePath("")
+focus_previous = NodePath("")
+focus_mode = 0
+focus_behavior_recursive = 0
 mouse_filter = 2
+mouse_behavior_recursive = 0
+mouse_force_pass_scroll_events = true
+mouse_default_cursor_shape = 0
+accessibility_name = ""
+accessibility_description = ""
+accessibility_live = 0
+accessibility_controls_nodes = Array[NodePath]([])
+accessibility_described_by_nodes = Array[NodePath]([])
+accessibility_labeled_by_nodes = Array[NodePath]([])
+accessibility_flow_to_nodes = Array[NodePath]([])
+theme = null
+theme_type_variation = &""
+min_value = 0.0
+max_value = 100.0
+step = 1.0
+page = 0.0
 value = 50.0
+exp_edit = false
+rounded = false
+allow_greater = false
+allow_lesser = false
 script = ExtResource("3")
 ring = true
 
-[node name="LeftWeapon" type="HBoxContainer" parent="."]
+[node name="LeftWeapon" type="HBoxContainer" parent="." unique_id=1687001184]
 layout_mode = 0
 offset_left = -58.0
 offset_top = 6.0
@@ -68,25 +317,25 @@ mouse_filter = 2
 theme_override_constants/separation = 0
 alignment = 1
 
-[node name="CurAmmo" type="Label" parent="LeftWeapon"]
+[node name="CurAmmo" type="Label" parent="LeftWeapon" unique_id=563844428]
 custom_minimum_size = Vector2(18, 19)
 layout_mode = 2
 theme_type_variation = &"LabelBody"
 text = "00"
 horizontal_alignment = 2
 
-[node name="Separator" type="Label" parent="LeftWeapon"]
+[node name="Separator" type="Label" parent="LeftWeapon" unique_id=959715314]
 layout_mode = 2
 theme_type_variation = &"LabelMeta"
 text = "/"
 
-[node name="MaxAmmo" type="Label" parent="LeftWeapon"]
+[node name="MaxAmmo" type="Label" parent="LeftWeapon" unique_id=245382854]
 custom_minimum_size = Vector2(18, 19)
 layout_mode = 2
 theme_type_variation = &"LabelMeta"
 text = "00"
 
-[node name="RightWeapon" type="HBoxContainer" parent="."]
+[node name="RightWeapon" type="HBoxContainer" parent="." unique_id=809060004]
 layout_mode = 0
 offset_left = 8.0
 offset_top = 6.0
@@ -96,19 +345,19 @@ mouse_filter = 2
 theme_override_constants/separation = 0
 alignment = 1
 
-[node name="CurAmmo" type="Label" parent="RightWeapon"]
+[node name="CurAmmo" type="Label" parent="RightWeapon" unique_id=1843759617]
 custom_minimum_size = Vector2(18, 19)
 layout_mode = 2
 theme_type_variation = &"LabelBody"
 text = "00"
 horizontal_alignment = 2
 
-[node name="Separator" type="Label" parent="RightWeapon"]
+[node name="Separator" type="Label" parent="RightWeapon" unique_id=1726504131]
 layout_mode = 2
 theme_type_variation = &"LabelMeta"
 text = "/"
 
-[node name="MaxAmmo" type="Label" parent="RightWeapon"]
+[node name="MaxAmmo" type="Label" parent="RightWeapon" unique_id=705511936]
 custom_minimum_size = Vector2(18, 19)
 layout_mode = 2
 theme_type_variation = &"LabelMeta"

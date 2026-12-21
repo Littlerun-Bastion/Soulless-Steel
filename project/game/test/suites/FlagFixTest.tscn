@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://n8gjlmtqt78p"]
 
-[ext_resource type="Script" path="res://game/test/suites/FlagFixTest.gd" id="1_flagfix"]
+[ext_resource type="Script" uid="uid://dtiki4iai8yjq" path="res://game/test/suites/FlagFixTest.gd" id="1_flagfix"]
 
-[node name="FlagFixTest" type="Node"]
+[node name="FlagFixTest" type="Node" unique_id=1038998390]
 script = ExtResource("1_flagfix")

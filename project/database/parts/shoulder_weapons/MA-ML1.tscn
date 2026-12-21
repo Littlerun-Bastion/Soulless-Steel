@@ -1,19 +1,15 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cf5y2ois113ad"]
 
-[ext_resource type="Script" path="res://database/parts/weapon.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://oo5s1k62ue3h" path="res://database/parts/weapon.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://br7xqmhpqkbar" path="res://assets/images/mechas/shoulder_weapons/MA-GL44/MA-GL44_pv.png" id="2_pv"]
-[ext_resource type="PackedScene" path="res://database/parts/projectiles/ML1_contact_mine.tscn" id="3_projectile"]
+[ext_resource type="PackedScene" uid="uid://cjy35px4ef31q" path="res://database/parts/projectiles/ML1_contact_mine.tscn" id="3_projectile"]
 [ext_resource type="Texture2D" uid="uid://dp82f5jd8e7tv" path="res://assets/images/mechas/shoulder_weapons/MA-GL44/MA-GL44_sub.png" id="4_sub"]
 [ext_resource type="Texture2D" uid="uid://dd6lcgv1a5ab2" path="res://assets/images/mechas/shoulder_weapons/MA-GL44/MA-GL44_main.png" id="5_main"]
 [ext_resource type="Texture2D" uid="uid://powv3oj3mtej" path="res://assets/images/mechas/shoulder_weapons/MA-GL44/MA-GL44_glow.png" id="6_glow"]
 
-[node name="Part" type="Node"]
+[node name="Part" type="Node" unique_id=1071529148]
 script = ExtResource("1_script")
 part_name = "MA-ML1"
-ai_engage_range = 1000
-is_indirect_fire = false
-tech_tier = 1
-composition = Dictionary[String, int]({"steel": 860, "oil": 28000, "energetics": 8})
 manufacturer_name = "Martel Shipping and SAV Manufacturing"
 manufacturer_name_short = "Martel"
 tagline = "Mine Layer"
@@ -21,6 +17,12 @@ tags = Array[String](["shoulder_weapon"])
 price = 600.0
 weight = 1.5
 image = ExtResource("2_pv")
+composition = Dictionary[String, int]({
+"energetics": 8,
+"oil": 28000,
+"steel": 860
+})
+ai_engage_range = 1000
 projectile = ExtResource("3_projectile")
 fire_rate = 0.5
 auto_fire = false
@@ -33,26 +35,24 @@ shoot_single_sfx = "medium_auto3"
 designator = "point"
 min_range = 200.0
 max_range = 1200.0
-scatter_radius = 0.0
-barrage_count = 1
 barrage_interval = 0.1
 
-[node name="Sub" type="Sprite2D" parent="."]
+[node name="Sub" type="Sprite2D" parent="." unique_id=2079279358]
 texture = ExtResource("4_sub")
 
-[node name="Main" type="Sprite2D" parent="."]
+[node name="Main" type="Sprite2D" parent="." unique_id=1408257614]
 texture = ExtResource("5_main")
 
-[node name="Glow" type="Sprite2D" parent="."]
+[node name="Glow" type="Sprite2D" parent="." unique_id=1927905770]
 texture = ExtResource("6_glow")
 
-[node name="AttachPos" type="Marker2D" parent="."]
+[node name="AttachPos" type="Marker2D" parent="." unique_id=470921175]
 position = Vector2(0, 17)
 
-[node name="EjectorPos" type="Marker2D" parent="."]
+[node name="EjectorPos" type="Marker2D" parent="." unique_id=1030244881]
 position = Vector2(0, 17)
 
-[node name="ShootingPosArray" type="Node2D" parent="."]
+[node name="ShootingPosArray" type="Node2D" parent="." unique_id=766245218]
 
-[node name="ShootingPos" type="Marker2D" parent="ShootingPosArray"]
+[node name="ShootingPos" type="Marker2D" parent="ShootingPosArray" unique_id=1795557728]
 position = Vector2(0, -46)

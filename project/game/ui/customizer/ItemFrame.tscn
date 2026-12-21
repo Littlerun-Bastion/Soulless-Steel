@@ -1,16 +1,14 @@
-[gd_scene load_steps=7 format=3 uid="uid://bgdtd2d23virp"]
+[gd_scene format=3 uid="uid://bgdtd2d23virp"]
 
-[ext_resource type="Script" path="res://game/ui/customizer/ItemFrame.gd" id="2"]
+[ext_resource type="Script" uid="uid://bl2tqn2k8jjq5" path="res://game/ui/customizer/ItemFrame.gd" id="2"]
 [ext_resource type="Theme" uid="uid://d1jq50hkufdkk" path="res://game/customizer_buttons_theme.tres" id="2_643w7"]
 [ext_resource type="Texture2D" uid="uid://byx48lfnweskh" path="res://assets/images/mechas/legs/Percival/percival_leg.png" id="3"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ab8rc"]
-bg_color = Color(0.0705882, 0.0705882, 0.0705882, 1)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_621qk"]
+bg_color = Color(0, 0, 0, 1)
 border_width_left = 2
-border_width_top = 2
 border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.756863, 0.756863, 0.756863, 1)
+border_color = Color(1, 1, 1, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_d4dn1"]
 bg_color = Color(0, 0, 0, 1)
@@ -20,13 +18,15 @@ border_width_right = 2
 border_width_bottom = 2
 border_color = Color(1, 1, 1, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_621qk"]
-bg_color = Color(0, 0, 0, 1)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ab8rc"]
+bg_color = Color(0.0705882, 0.0705882, 0.0705882, 1)
 border_width_left = 2
+border_width_top = 2
 border_width_right = 2
-border_color = Color(1, 1, 1, 1)
+border_width_bottom = 2
+border_color = Color(0.756863, 0.756863, 0.756863, 1)
 
-[node name="ItemFrame" type="Control"]
+[node name="ItemFrame" type="Control" unique_id=1094092389]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -37,15 +37,15 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("2")
 
-[node name="Button" type="Button" parent="."]
+[node name="Button" type="Button" parent="." unique_id=1160165010]
 layout_mode = 0
 offset_right = 475.0
 offset_bottom = 120.0
-theme_override_styles/hover = SubResource("StyleBoxFlat_ab8rc")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_d4dn1")
 theme_override_styles/normal = SubResource("StyleBoxFlat_621qk")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_d4dn1")
+theme_override_styles/hover = SubResource("StyleBoxFlat_ab8rc")
 
-[node name="PartLabel" type="Label" parent="."]
+[node name="PartLabel" type="Label" parent="." unique_id=1019499984]
 layout_mode = 0
 offset_left = 9.0
 offset_top = 91.0
@@ -56,7 +56,7 @@ theme_override_constants/outline_size = 2
 theme_override_font_sizes/font_size = 27
 text = "ML-01 Phoenix"
 
-[node name="PriceLabel" type="Label" parent="."]
+[node name="PriceLabel" type="Label" parent="." unique_id=68567280]
 layout_mode = 0
 offset_left = 9.0
 offset_top = 71.0
@@ -66,7 +66,7 @@ theme = ExtResource("2_643w7")
 theme_override_font_sizes/font_size = 25
 text = "Heavy Shotgun"
 
-[node name="ManufacturerLabel" type="Label" parent="."]
+[node name="ManufacturerLabel" type="Label" parent="." unique_id=299294482]
 layout_mode = 0
 offset_left = 9.0
 offset_top = 9.0
@@ -78,7 +78,7 @@ theme_override_font_sizes/font_size = 20
 text = "Euromeccanica "
 autowrap_mode = 2
 
-[node name="QuantityLabel" type="Label" parent="."]
+[node name="QuantityLabel" type="Label" parent="." unique_id=659794784]
 custom_minimum_size = Vector2(85, 65)
 layout_mode = 0
 offset_left = 381.0
@@ -93,7 +93,7 @@ horizontal_alignment = 2
 vertical_alignment = 2
 text_overrun_behavior = 1
 
-[node name="QuantityLabel2" type="Label" parent="QuantityLabel"]
+[node name="QuantityLabel2" type="Label" parent="QuantityLabel" unique_id=616333277]
 layout_mode = 1
 anchors_preset = 6
 anchor_left = 1.0
@@ -113,7 +113,7 @@ text = "pcs"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="PartPreview" type="TextureRect" parent="."]
+[node name="PartPreview" type="TextureRect" parent="." unique_id=1082818430]
 layout_mode = 0
 offset_left = 269.0
 offset_top = 120.0

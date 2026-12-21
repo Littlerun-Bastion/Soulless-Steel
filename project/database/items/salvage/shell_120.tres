@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="item_data" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="item_data" format=3 uid="uid://dnxc5ylm8617o"]
 
 [ext_resource type="Script" uid="uid://ckrgn8dyju4su" path="res://database/parts/item_data.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://dy83c6et78u47" path="res://assets/images/items/salvage/shell_120.svg" id="2_icon"]
@@ -15,4 +15,8 @@ tags = Array[String](["salvage"])
 item_size = [1, 2]
 max_stack = 4
 tech_tier = 2
-composition = Dictionary[String, int]({"steel": 12, "copper": 2, "energetics": 8})
+composition = Dictionary[String, int]({
+"copper": 2,
+"energetics": 8,
+"steel": 12
+})

@@ -1,43 +1,43 @@
-[gd_scene load_steps=5 format=3 uid="uid://v88p01n4av7i"]
+[gd_scene format=3 uid="uid://v88p01n4av7i"]
 
-[ext_resource type="Script" path="res://game/arena/Building.gd" id="1"]
+[ext_resource type="Script" uid="uid://0c68h3vydrwf" path="res://game/arena/Building.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://dkvqgn5hij7db" path="res://assets/images/buildings/building_long2_bottom.png" id="2"]
 [ext_resource type="Texture2D" uid="uid://cqonpni8os5ro" path="res://assets/images/buildings/building_long2_top.png" id="3"]
 [ext_resource type="Texture2D" uid="uid://vretek2t6x6b" path="res://assets/images/white_pixel.png" id="4"]
 
-[node name="Building" type="Node2D"]
+[node name="Building" type="Node2D" unique_id=700154545]
 script = ExtResource("1")
 
-[node name="Background" type="Sprite2D" parent="."]
+[node name="Background" type="Sprite2D" parent="." unique_id=330307150]
 light_mask = 3
 texture = ExtResource("2")
 
-[node name="Foreground" type="Sprite2D" parent="."]
+[node name="Foreground" type="Sprite2D" parent="." unique_id=790904913]
 z_index = 1
 texture = ExtResource("3")
 
-[node name="BuildingArea" type="Area2D" parent="." groups=["building_area"]]
+[node name="BuildingArea" type="Area2D" parent="." unique_id=1476325665 groups=["building_area"]]
 monitorable = false
 
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="BuildingArea"]
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="BuildingArea" unique_id=452830838]
 polygon = PackedVector2Array(-477, 177, 477, 177, 477, -177, -477, -177)
 
-[node name="BuildingArea2" type="StaticBody2D" parent="." groups=["building_area"]]
+[node name="BuildingArea2" type="StaticBody2D" parent="." unique_id=469026293 groups=["building_area"]]
 collision_layer = 2
 collision_mask = 2
 
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="BuildingArea2"]
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="BuildingArea2" unique_id=516216499]
 build_mode = 1
 polygon = PackedVector2Array(-477, 177, 477, 177, 477, -177, -477, -177)
 
-[node name="Perimeter" type="Area2D" parent="." groups=["building_perimeter"]]
+[node name="Perimeter" type="Area2D" parent="." unique_id=204596450 groups=["building_perimeter"]]
 monitorable = false
 
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Perimeter"]
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Perimeter" unique_id=687101491]
 build_mode = 1
 polygon = PackedVector2Array(-497, 197, 497, 197, 497, -197, -497, -197)
 
-[node name="PointLight2D" type="PointLight2D" parent="."]
+[node name="PointLight2D" type="PointLight2D" parent="." unique_id=433545256]
 light_mask = 0
 scale = Vector2(1000, 400)
 enabled = false

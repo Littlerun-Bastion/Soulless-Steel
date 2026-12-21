@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dq7yfe57o6lxy"]
 
-[ext_resource type="Script" path="res://game/test/suites/NPCThinkCostTest.gd" id="1_cost"]
+[ext_resource type="Script" uid="uid://642wrkp60rku" path="res://game/test/suites/NPCThinkCostTest.gd" id="1_cost"]
 
-[node name="NPCThinkCostTest" type="Node"]
+[node name="NPCThinkCostTest" type="Node" unique_id=1625632802]
 script = ExtResource("1_cost")

@@ -1,18 +1,17 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dwcd72snetmhg"]
 
-[ext_resource type="Script" path="res://game/mecha/devices/Device.gd" id="1_device"]
-[ext_resource type="Texture2D" path="res://assets/images/mechas/projectiles/rivet_projectile.png" id="2_sprite"]
+[ext_resource type="Script" uid="uid://dpjjyh1f2iyk4" path="res://game/mecha/devices/Device.gd" id="1_device"]
+[ext_resource type="Texture2D" uid="uid://2836aqdu4232" path="res://assets/images/mechas/projectiles/rivet_projectile.png" id="2_sprite"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_ward"]
 radius = 30.0
 
-[node name="Ward" type="StaticBody2D"]
+[node name="Ward" type="StaticBody2D" unique_id=1525887005]
 script = ExtResource("1_device")
-kind = "ward"
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1627476507]
 scale = Vector2(2, 2)
 texture = ExtResource("2_sprite")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1181300879]
 shape = SubResource("CircleShape2D_ward")

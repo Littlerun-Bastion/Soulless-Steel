@@ -1,6 +1,6 @@
-[gd_scene load_steps=8 format=3 uid="uid://xpli6ykylfsn"]
+[gd_scene format=3 uid="uid://xpli6ykylfsn"]
 
-[ext_resource type="Script" path="res://database/parts/weapon.gd" id="1_6faml"]
+[ext_resource type="Script" uid="uid://oo5s1k62ue3h" path="res://database/parts/weapon.gd" id="1_6faml"]
 [ext_resource type="Texture2D" uid="uid://culjc63y8kmvn" path="res://assets/images/mechas/arm_weapons/Kruis-HVC/Kruis_HVC_pv.png" id="2_ra5bf"]
 [ext_resource type="PackedScene" uid="uid://ceiqfceq2wtwi" path="res://game/ui/effects/SmallBallisticMuzzleFlash.tscn" id="3_p0qu2"]
 [ext_resource type="PackedScene" uid="uid://ch1amgk1txlw0" path="res://database/parts/projectiles/Kruis_projectile.tscn" id="4_lu74e"]
@@ -8,12 +8,9 @@
 [ext_resource type="Texture2D" uid="uid://bbkmwwckypnhu" path="res://assets/images/mechas/arm_weapons/Kruis-HVC/Kruis_HVC_main.png" id="6_tuu5b"]
 [ext_resource type="Texture2D" uid="uid://drrw5mq8u3i7c" path="res://assets/images/mechas/arm_weapons/Kruis-HVC/Kruis_HVC_glow.png" id="7_6wl2v"]
 
-[node name="Part" type="Node"]
+[node name="Part" type="Node" unique_id=1922129280]
 script = ExtResource("1_6faml")
 part_name = "Kruis CL157.0"
-ai_engage_range = 2800
-tech_tier = 1
-composition = Dictionary[String, int]({"steel": 4610, "oil": 76000})
 manufacturer_name = "Nomhoyi Superheavy"
 manufacturer_name_short = "Nomhoyi"
 tagline = "Cannon"
@@ -21,6 +18,11 @@ price = 940.0
 weight = 7.8
 description = "Nomhoyi skirts the line between civilian grade and military grade with this hefty 157mm cannon. Accurate and devastating to unshielded targets, though prohibitively heavy."
 image = ExtResource("2_ra5bf")
+composition = Dictionary[String, int]({
+"oil": 76000,
+"steel": 4610
+})
+ai_engage_range = 2800
 muzzle_flash = ExtResource("3_p0qu2")
 muzzle_flash_size = 2.0
 projectile = ExtResource("4_lu74e")
@@ -42,22 +44,22 @@ shoot_single_sfx = "large_shotA"
 sound_max_range = 15000
 sound_att = 1.75
 
-[node name="Sub" type="Sprite2D" parent="."]
+[node name="Sub" type="Sprite2D" parent="." unique_id=1396472497]
 texture = ExtResource("5_xa57q")
 
-[node name="Main" type="Sprite2D" parent="."]
+[node name="Main" type="Sprite2D" parent="." unique_id=1499264800]
 texture = ExtResource("6_tuu5b")
 
-[node name="Glow" type="Sprite2D" parent="."]
+[node name="Glow" type="Sprite2D" parent="." unique_id=107588176]
 texture = ExtResource("7_6wl2v")
 
-[node name="AttachPos" type="Marker2D" parent="."]
+[node name="AttachPos" type="Marker2D" parent="." unique_id=1965023368]
 position = Vector2(18, 56)
 
-[node name="EjectorPos" type="Marker2D" parent="."]
+[node name="EjectorPos" type="Marker2D" parent="." unique_id=225405828]
 position = Vector2(9, 75)
 
-[node name="ShootingPosArray" type="Node2D" parent="."]
+[node name="ShootingPosArray" type="Node2D" parent="." unique_id=623591964]
 
-[node name="ShootingPos" type="Marker2D" parent="ShootingPosArray"]
+[node name="ShootingPos" type="Marker2D" parent="ShootingPosArray" unique_id=955380201]
 position = Vector2(-2, -81)

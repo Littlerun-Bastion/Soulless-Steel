@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cnxqkeuqa82kh"]
 
 [ext_resource type="PackedScene" uid="uid://bhhfpeexxaqjn" path="res://game/ui/mech_os/MechWindow.tscn" id="1_window"]
-[ext_resource type="Script" path="res://game/ui/mech_os/windows/CompareWindow.gd" id="2_script"]
+[ext_resource type="Script" uid="uid://bcp2fgb281n4f" path="res://game/ui/mech_os/windows/CompareWindow.gd" id="2_script"]
 
-[node name="CompareWindow" instance=ExtResource("1_window")]
+[node name="CompareWindow" unique_id=1618625051 instance=ExtResource("1_window")]
 script = ExtResource("2_script")
 window_title = "COMPARE"
 min_size = Vector2(1060, 700)

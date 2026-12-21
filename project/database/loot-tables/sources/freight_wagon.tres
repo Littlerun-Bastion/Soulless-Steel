@@ -1,15 +1,15 @@
-[gd_resource type="Resource" script_class="SalvageLoot" format=3]
+[gd_resource type="Resource" script_class="SalvageLoot" format=3 uid="uid://cl6hxa3ok86je"]
 
-[ext_resource type="Script" path="res://game/map/salvage/SalvageLoot.gd" id="loot"]
-[ext_resource type="Script" path="res://game/map/salvage/SalvageLootEntry.gd" id="entry"]
-[ext_resource type="Resource" path="res://database/items/salvage/bulk_steel.tres" id="item_0"]
-[ext_resource type="Resource" path="res://database/items/salvage/scrap_metal.tres" id="item_1"]
-[ext_resource type="Resource" path="res://database/items/salvage/bulk_aluminium.tres" id="item_2"]
-[ext_resource type="Resource" path="res://database/items/salvage/bulk_copper.tres" id="item_3"]
-[ext_resource type="Resource" path="res://database/items/salvage/cable_drum.tres" id="item_4"]
-[ext_resource type="Resource" path="res://database/items/salvage/electric_motor.tres" id="item_5"]
-[ext_resource type="Resource" path="res://database/items/salvage/industrial_pump.tres" id="item_6"]
-[ext_resource type="Resource" path="res://database/items/salvage/valve_assembly.tres" id="item_7"]
+[ext_resource type="Script" uid="uid://dbwl10u1vl2st" path="res://game/map/salvage/SalvageLootEntry.gd" id="entry"]
+[ext_resource type="Resource" uid="uid://q781ftwsam8i" path="res://database/items/salvage/bulk_steel.tres" id="item_0"]
+[ext_resource type="Resource" uid="uid://deien0h5sbgdp" path="res://database/items/salvage/scrap_metal.tres" id="item_1"]
+[ext_resource type="Resource" uid="uid://diugkcx6co8pr" path="res://database/items/salvage/bulk_aluminium.tres" id="item_2"]
+[ext_resource type="Resource" uid="uid://blwolv7mibfmo" path="res://database/items/salvage/bulk_copper.tres" id="item_3"]
+[ext_resource type="Resource" uid="uid://d12vqaqvtw5hg" path="res://database/items/salvage/cable_drum.tres" id="item_4"]
+[ext_resource type="Resource" uid="uid://bk64tur381rem" path="res://database/items/salvage/electric_motor.tres" id="item_5"]
+[ext_resource type="Resource" uid="uid://bp78xua44s7un" path="res://database/items/salvage/industrial_pump.tres" id="item_6"]
+[ext_resource type="Resource" uid="uid://c6llqj8euyc5q" path="res://database/items/salvage/valve_assembly.tres" id="item_7"]
+[ext_resource type="Script" uid="uid://7ma0olvj2lqs" path="res://game/map/salvage/SalvageLoot.gd" id="loot"]
 
 [sub_resource type="Resource" id="e0"]
 script = ExtResource("entry")
@@ -27,13 +27,11 @@ count = Vector2i(2, 5)
 script = ExtResource("entry")
 item = ExtResource("item_2")
 chance = 0.12
-count = Vector2i(1, 1)
 
 [sub_resource type="Resource" id="e3"]
 script = ExtResource("entry")
 item = ExtResource("item_3")
 chance = 0.08
-count = Vector2i(1, 1)
 
 [sub_resource type="Resource" id="e4"]
 script = ExtResource("entry")
@@ -51,7 +49,6 @@ count = Vector2i(1, 2)
 script = ExtResource("entry")
 item = ExtResource("item_6")
 chance = 0.07
-count = Vector2i(1, 1)
 
 [sub_resource type="Resource" id="e7"]
 script = ExtResource("entry")

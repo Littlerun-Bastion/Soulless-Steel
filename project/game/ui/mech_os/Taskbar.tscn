@@ -26,13 +26,13 @@ offset_bottom = -4.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Top" type="VBoxContainer" parent="ButtonList"]
+[node name="Top" type="VBoxContainer" parent="ButtonList" unique_id=1430280588]
 layout_mode = 2
 
-[node name="Spacer" type="Control" parent="ButtonList"]
+[node name="Spacer" type="Control" parent="ButtonList" unique_id=1088548701]
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="Bottom" type="VBoxContainer" parent="ButtonList"]
+[node name="Bottom" type="VBoxContainer" parent="ButtonList" unique_id=1202948839]
 layout_mode = 2

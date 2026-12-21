@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://b6qi1vt25horg"]
 
-[ext_resource type="Script" path="res://game/mecha/ItemTooltip.gd" id="1_wfsmv"]
+[ext_resource type="Script" uid="uid://c24yysfdlgrqy" path="res://game/mecha/ItemTooltip.gd" id="1_wfsmv"]
 [ext_resource type="Theme" uid="uid://c3dgk58unk2ta" path="res://game/ui/mech_os/MechTheme.tres" id="3_mech"]
 
-[node name="ItemTooltip" type="Panel"]
+[node name="ItemTooltip" type="Panel" unique_id=453059340]
 offset_right = 40.0
 offset_bottom = 40.0
 mouse_filter = 2
@@ -11,34 +11,33 @@ theme = ExtResource("3_mech")
 theme_type_variation = &"PopupFrame"
 script = ExtResource("1_wfsmv")
 
-[node name="MarginContainer" type="MarginContainer" parent="."]
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=938694071]
 layout_mode = 0
 offset_right = 40.0
 offset_bottom = 40.0
 mouse_filter = 2
 theme_type_variation = &"TooltipMargin"
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=104489317]
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"TightStack"
 
-[node name="NameLabel" type="Label" parent="MarginContainer/VBoxContainer"]
+[node name="NameLabel" type="Label" parent="MarginContainer/VBoxContainer" unique_id=597845165]
 layout_mode = 2
 theme_type_variation = &"LabelBodyBright"
 
-[node name="TypeLabel" type="Label" parent="MarginContainer/VBoxContainer"]
+[node name="TypeLabel" type="Label" parent="MarginContainer/VBoxContainer" unique_id=1864370000]
 layout_mode = 2
 theme_type_variation = &"LabelMeta"
 uppercase = true
 
-[node name="StatsLabel" type="Label" parent="MarginContainer/VBoxContainer"]
+[node name="StatsLabel" type="Label" parent="MarginContainer/VBoxContainer" unique_id=2138689737]
 layout_mode = 2
 theme_type_variation = &"LabelBody"
 
-[node name="DescriptionLabel" type="Label" parent="MarginContainer/VBoxContainer"]
+[node name="DescriptionLabel" type="Label" parent="MarginContainer/VBoxContainer" unique_id=483457161]
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
-mouse_filter = 2
 theme_type_variation = &"LabelDim"
 autowrap_mode = 3

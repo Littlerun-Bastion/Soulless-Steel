@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="item_data" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="item_data" format=3 uid="uid://di01ij3v53d6m"]
 
 [ext_resource type="Script" uid="uid://ckrgn8dyju4su" path="res://database/parts/item_data.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://doii1hj5v4don" path="res://assets/images/items/salvage/diesel_generator.svg" id="2_icon"]
@@ -13,6 +13,9 @@ weight = 0.5
 price = 7
 tags = Array[String](["salvage"])
 item_size = [2, 2]
-max_stack = 1
 tech_tier = 1
-composition = Dictionary[String, int]({"steel": 350, "copper": 120, "oil": 20000})
+composition = Dictionary[String, int]({
+"copper": 120,
+"oil": 20000,
+"steel": 350
+})

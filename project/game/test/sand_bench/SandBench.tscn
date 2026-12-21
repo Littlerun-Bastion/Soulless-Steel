@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://6qg5wlqbycey"]
 
-[ext_resource type="Script" path="res://game/test/sand_bench/SandBench.gd" id="1_bench"]
+[ext_resource type="Script" uid="uid://cx2hbb8276vs6" path="res://game/test/sand_bench/SandBench.gd" id="1_bench"]
 
-[node name="SandBench" type="Node2D"]
+[node name="SandBench" type="Node2D" unique_id=272417494]
 script = ExtResource("1_bench")
 
-[node name="Camera2D" type="Camera2D" parent="."]
+[node name="Camera2D" type="Camera2D" parent="." unique_id=446744934]

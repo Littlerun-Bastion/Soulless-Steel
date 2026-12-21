@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://d2chov1k1ehal"]
 
-[ext_resource type="Script" path="res://game/test/suites/TallsRenderProbe.gd" id="1_tallsprobe"]
+[ext_resource type="Script" uid="uid://dpog6uk1kc1k7" path="res://game/test/suites/TallsRenderProbe.gd" id="1_tallsprobe"]
 
-[node name="TallsRenderProbe" type="Node"]
+[node name="TallsRenderProbe" type="Node" unique_id=851340830]
 script = ExtResource("1_tallsprobe")

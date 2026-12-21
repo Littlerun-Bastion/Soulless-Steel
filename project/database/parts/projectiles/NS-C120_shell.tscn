@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://6iogt7t3qkav"]
 
 [ext_resource type="Script" uid="uid://bf08i7brg6xnh" path="res://database/parts/SimpleProjectile.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://b1umjsv3a1r2e" path="res://game/weapons/BallisticImpact.tscn" id="2_impact"]
@@ -8,7 +8,7 @@
 [sub_resource type="CanvasItemMaterial" id="1"]
 blend_mode = 1
 
-[node name="Projectile" type="Area2D" groups=["projectile"]]
+[node name="Projectile" type="Area2D" unique_id=869608304 groups=["projectile"]]
 collision_layer = 2
 script = ExtResource("1_script")
 part_name = "NS-C120 Shell"
@@ -25,18 +25,17 @@ dropoff_modifier = 0.9
 heat_damage = 0.0
 impact_force = 10.0
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1271098998]
 position = Vector2(0, 47.5)
 scale = Vector2(1, 1.89623)
 texture = ExtResource("3_tex")
 
-[node name="LightEffect" type="Sprite2D" parent="Sprite2D"]
+[node name="LightEffect" type="Sprite2D" parent="Sprite2D" unique_id=675300220]
 material = SubResource("1")
 scale = Vector2(5, 5)
 texture = ExtResource("4_light")
 
-[node name="CollisionShape2D" type="CollisionPolygon2D" parent="."]
+[node name="CollisionShape2D" type="CollisionPolygon2D" parent="." unique_id=186473420]
 polygon = PackedVector2Array(-6, -37, 4, -37, 4, 15, -5, 15)
 
-[node name="LifeTimer" type="Timer" parent="."]
-
+[node name="LifeTimer" type="Timer" parent="." unique_id=208960834]

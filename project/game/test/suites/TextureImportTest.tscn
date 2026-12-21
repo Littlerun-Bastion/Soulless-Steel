@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cs10tbd3uakkl"]
 
-[ext_resource type="Script" path="res://game/test/suites/TextureImportTest.gd" id="1_teximport"]
+[ext_resource type="Script" uid="uid://lacur837e1qr" path="res://game/test/suites/TextureImportTest.gd" id="1_teximport"]
 
-[node name="TextureImportTest" type="Node"]
+[node name="TextureImportTest" type="Node" unique_id=38141398]
 script = ExtResource("1_teximport")

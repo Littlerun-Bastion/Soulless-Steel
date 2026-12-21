@@ -22,7 +22,6 @@ release_aligned = false
 inherit_velocity = true
 impact_effect = ExtResource("2_d673h")
 trail = ExtResource("3_i84w3")
-base_damage = 1
 stage_max_speed = Array[int]([4450])
 stage_min_speed = Array[int]([400])
 stage_acceleration = Array[float]([400.0])

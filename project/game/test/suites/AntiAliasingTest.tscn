@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://d5ggb1e3rw16"]
 
-[ext_resource type="Script" path="res://game/test/suites/AntiAliasingTest.gd" id="1_suite"]
+[ext_resource type="Script" uid="uid://bdsj6w71f24eb" path="res://game/test/suites/AntiAliasingTest.gd" id="1_suite"]
 
-[node name="AntiAliasingTest" type="Node"]
+[node name="AntiAliasingTest" type="Node" unique_id=2032803813]
 script = ExtResource("1_suite")

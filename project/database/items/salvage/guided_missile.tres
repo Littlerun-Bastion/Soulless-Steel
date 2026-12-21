@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="item_data" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="item_data" format=3 uid="uid://ccdpsqwg7cvul"]
 
 [ext_resource type="Script" uid="uid://ckrgn8dyju4su" path="res://database/parts/item_data.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://btfdc42a368vn" path="res://assets/images/items/salvage/guided_missile.svg" id="2_icon"]
@@ -15,4 +15,8 @@ tags = Array[String](["salvage"])
 item_size = [1, 3]
 max_stack = 2
 tech_tier = 2
-composition = Dictionary[String, int]({"aluminium": 12, "electronics": 4, "energetics": 7})
+composition = Dictionary[String, int]({
+"aluminium": 12,
+"electronics": 4,
+"energetics": 7
+})

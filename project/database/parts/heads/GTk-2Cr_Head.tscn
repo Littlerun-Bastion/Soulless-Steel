@@ -1,6 +1,6 @@
-[gd_scene load_steps=8 format=3 uid="uid://cvokh2otf5hvt"]
+[gd_scene format=3 uid="uid://cvokh2otf5hvt"]
 
-[ext_resource type="Script" path="res://database/parts/head.gd" id="1_beknh"]
+[ext_resource type="Script" uid="uid://c08rko1hxtavu" path="res://database/parts/head.gd" id="1_beknh"]
 [ext_resource type="Texture2D" uid="uid://cx0tccp853e4a" path="res://assets/images/mechas/heads/GTk-2Cr/GTk-2Cr-Head_pv.png" id="2_skso1"]
 [ext_resource type="Texture2D" uid="uid://ctmy8fgqx45av" path="res://game/fx/Heatmaps/BluehotBow.tres" id="3_1xwlc"]
 [ext_resource type="Texture2D" uid="uid://6ficyehhsdju" path="res://assets/images/mechas/heads/GTk-2Cr/GTk-2Cr-Head_sub.png" id="4_hjaae"]
@@ -8,30 +8,35 @@
 [ext_resource type="Material" path="res://database/parts/part_glow_canvas.tres" id="6_althv"]
 [ext_resource type="Texture2D" uid="uid://cw2gbmh7iara8" path="res://assets/images/mechas/heads/GTk-2Cr/GTk-2Cr-Head_glow.png" id="7_05uhu"]
 
-[node name="Part" type="Node2D"]
+[node name="Part" type="Node2D" unique_id=703155012]
 script = ExtResource("1_beknh")
 part_name = "'Rangda' GTk-2Cr Head"
-frame = "'Rangda' GTk-2Cr"
-price = 850.0
-tech_tier = 2
-composition = Dictionary[String, int]({"steel": 2000, "copper": 750, "electronics": 60, "neural_biomatter": 4, "avidendrites": 2})
 manufacturer_name = "PT Gajah Teknis"
 manufacturer_name_short = "Gajah Tek"
 tagline = "RGDH"
+price = 850.0
+tech_tier = 2
+composition = Dictionary[String, int]({
+"avidendrites": 2,
+"copper": 750,
+"electronics": 60,
+"neural_biomatter": 4,
+"steel": 2000
+})
+frame = "'Rangda' GTk-2Cr"
 image = ExtResource("2_skso1")
 heatmap = ExtResource("3_1xwlc")
 accuracy_modifier = 1.37
-visual_range = 150
 weight = 6.95
 
-[node name="Sub" type="Sprite2D" parent="."]
+[node name="Sub" type="Sprite2D" parent="." unique_id=860168145]
 texture = ExtResource("4_hjaae")
 
-[node name="Main" type="Sprite2D" parent="."]
+[node name="Main" type="Sprite2D" parent="." unique_id=724009188]
 texture = ExtResource("5_66h5r")
 
-[node name="Glow" type="Sprite2D" parent="."]
+[node name="Glow" type="Sprite2D" parent="." unique_id=1082985449]
 material = ExtResource("6_althv")
 texture = ExtResource("7_05uhu")
 
-[node name="Collision" type="Polygon2D" parent="."]
+[node name="Collision" type="Polygon2D" parent="." unique_id=1673203851]

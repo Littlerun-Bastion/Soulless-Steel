@@ -1,6 +1,6 @@
-[gd_scene load_steps=8 format=3 uid="uid://df0x5yjviyqua"]
+[gd_scene format=3 uid="uid://df0x5yjviyqua"]
 
-[ext_resource type="Script" path="res://database/parts/weapon.gd" id="1_e4xy1"]
+[ext_resource type="Script" uid="uid://oo5s1k62ue3h" path="res://database/parts/weapon.gd" id="1_e4xy1"]
 [ext_resource type="Texture2D" uid="uid://djqjod5sr8lep" path="res://assets/images/mechas/arm_weapons/Clarent-01/Clarent-01_PV.png" id="2_e3xv8"]
 [ext_resource type="Texture2D" uid="uid://cc174ow616br0" path="res://assets/images/mechas/arm_weapons/Clarent-01/Clarent-01_Sub.png" id="2_irln7"]
 [ext_resource type="Texture2D" uid="uid://bm7wem78jd4ol" path="res://assets/images/mechas/arm_weapons/Clarent-01/Clarent-01_Main.png" id="3_3ppwt"]
@@ -8,20 +8,26 @@
 [ext_resource type="PackedScene" uid="uid://dhpej6kk61kn1" path="res://database/parts/projectiles/Clarent_01_projectile.tscn" id="4_r3dr1"]
 [ext_resource type="PackedScene" uid="uid://vgnw24sqctdr" path="res://game/ui/effects/SmallLaserMuzzleFlash.tscn" id="6"]
 
-[node name="Part" type="Node"]
+[node name="Part" type="Node" unique_id=1719755191]
 script = ExtResource("1_e4xy1")
 part_name = "Clarent-01"
-ai_engage_range = 900
-tech_tier = 2
-composition = Dictionary[String, int]({"steel": 1500, "copper": 370, "electronics": 10, "cells": 3300, "nt_fluid": 10000})
 manufacturer_name = "Claymore International"
 manufacturer_name_short = "Claymore"
 tagline = "EN Shotgun"
-price = 1320.0
 tags = Array[String](["arm_weapon", "claymore"])
+price = 1320.0
 weight = 3.3
 description = "An automatic energy shotgun made by Claymore International, designed for mechs with poor visual sensors to lay down a wall of fire without relying on accuracy. While the damage on impact is poor, especially against Armor, it imparts quite a lot of heat."
 image = ExtResource("2_e3xv8")
+tech_tier = 2
+composition = Dictionary[String, int]({
+"cells": 3300,
+"copper": 370,
+"electronics": 10,
+"nt_fluid": 10000,
+"steel": 1500
+})
+ai_engage_range = 900
 muzzle_flash = ExtResource("6")
 muzzle_flash_size = 0.2
 muzzle_flash_speed = 1.5
@@ -45,25 +51,25 @@ shoot_single_sfx = "en_shotgun_light"
 sound_max_range = 1000
 sound_att = 1.75
 
-[node name="Sub" type="Sprite2D" parent="."]
+[node name="Sub" type="Sprite2D" parent="." unique_id=2012728112]
 texture = ExtResource("2_irln7")
 
-[node name="Main" type="Sprite2D" parent="."]
+[node name="Main" type="Sprite2D" parent="." unique_id=534581000]
 texture = ExtResource("3_3ppwt")
 
-[node name="Glow" type="Sprite2D" parent="."]
+[node name="Glow" type="Sprite2D" parent="." unique_id=715633226]
 texture = ExtResource("4_75mwn")
 
-[node name="AttachPos" type="Marker2D" parent="."]
+[node name="AttachPos" type="Marker2D" parent="." unique_id=1923576520]
 position = Vector2(14.3027, 21.4541)
 
-[node name="EjectorPos" type="Marker2D" parent="."]
+[node name="EjectorPos" type="Marker2D" parent="." unique_id=198584145]
 position = Vector2(-5.74732, 52.3138)
 
-[node name="ShootingPosArray" type="Node2D" parent="."]
+[node name="ShootingPosArray" type="Node2D" parent="." unique_id=1067303675]
 
-[node name="ShootingPos" type="Marker2D" parent="ShootingPosArray"]
+[node name="ShootingPos" type="Marker2D" parent="ShootingPosArray" unique_id=822212753]
 position = Vector2(-4, -58.9403)
 
-[node name="ShootingPos2" type="Marker2D" parent="ShootingPosArray"]
+[node name="ShootingPos2" type="Marker2D" parent="ShootingPosArray" unique_id=966703675]
 position = Vector2(-9.03267, -58.9403)

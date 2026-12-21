@@ -1,6 +1,6 @@
-[gd_scene load_steps=8 format=3 uid="uid://dwcelo3q0k4i8"]
+[gd_scene format=3 uid="uid://dwcelo3q0k4i8"]
 
-[ext_resource type="Script" path="res://database/parts/head.gd" id="1_6pg7d"]
+[ext_resource type="Script" uid="uid://c08rko1hxtavu" path="res://database/parts/head.gd" id="1_6pg7d"]
 [ext_resource type="Texture2D" uid="uid://clf4o3yww20f6" path="res://assets/images/mechas/heads/SAMURAI/SAMURAI-head_pv.png" id="2_mte5u"]
 [ext_resource type="Texture2D" path="res://game/fx/Heatmaps/Whitehot.tres" id="3_ytp7k"]
 [ext_resource type="Texture2D" uid="uid://bu0g1a703bl70" path="res://assets/images/mechas/heads/SAMURAI/SAMURAI-head_sub.png" id="4_q5jr3"]
@@ -8,31 +8,36 @@
 [ext_resource type="Material" path="res://database/parts/part_glow_canvas.tres" id="6_knfpv"]
 [ext_resource type="Texture2D" uid="uid://wgiov7sf13y" path="res://assets/images/mechas/heads/SAMURAI/SAMURAI-head_glow.png" id="7_ms6nb"]
 
-[node name="Part" type="Node2D"]
+[node name="Part" type="Node2D" unique_id=297909453]
 script = ExtResource("1_6pg7d")
 part_name = "SAMURAI-03H"
-frame = "SAMURAI-03"
-price = 800.0
-tech_tier = 2
-composition = Dictionary[String, int]({"steel": 1480, "copper": 550, "electronics": 50, "neural_biomatter": 4, "avidendrites": 2})
 manufacturer_name = "Yamaguchi Heavy Industries"
 manufacturer_name_short = "Yamaguchi"
 tagline = "SMRH"
+price = 800.0
+tech_tier = 2
+composition = Dictionary[String, int]({
+"avidendrites": 2,
+"copper": 550,
+"electronics": 50,
+"neural_biomatter": 4,
+"steel": 1480
+})
+frame = "SAMURAI-03"
 description = "A cheap lightweight head part cobbled from scrap metal and spare parts. Poorly designed, though its visual sensors are surprisingly not the worst offering on the market."
 image = ExtResource("2_mte5u")
 heatmap = ExtResource("3_ytp7k")
 accuracy_modifier = 1.2
-visual_range = 150
 weight = 3.5
 
-[node name="Sub" type="Sprite2D" parent="."]
+[node name="Sub" type="Sprite2D" parent="." unique_id=1003346149]
 texture = ExtResource("4_q5jr3")
 
-[node name="Main" type="Sprite2D" parent="."]
+[node name="Main" type="Sprite2D" parent="." unique_id=774496040]
 texture = ExtResource("5_c65if")
 
-[node name="Glow" type="Sprite2D" parent="."]
+[node name="Glow" type="Sprite2D" parent="." unique_id=1356695873]
 material = ExtResource("6_knfpv")
 texture = ExtResource("7_ms6nb")
 
-[node name="Collision" type="Polygon2D" parent="."]
+[node name="Collision" type="Polygon2D" parent="." unique_id=471615169]

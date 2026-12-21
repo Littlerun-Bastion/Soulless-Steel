@@ -1,45 +1,45 @@
 [gd_scene format=3 uid="uid://bvtw2rmyhtr0p"]
 
-[ext_resource type="Script" path="res://game/ui/DashCooldown.gd" id="1_sgf7q"]
-[ext_resource type="Script" path="res://game/ui/hud/DashArrow.gd" id="2_arrow"]
+[ext_resource type="Script" uid="uid://swf3hltse841" path="res://game/ui/DashCooldown.gd" id="1_sgf7q"]
+[ext_resource type="Script" uid="uid://7v20mnwutalc" path="res://game/ui/hud/DashArrow.gd" id="2_arrow"]
 
-[node name="DashCooldown" type="Control"]
+[node name="DashCooldown" type="Control" unique_id=839561383]
 layout_mode = 3
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("1_sgf7q")
 
-[node name="Fwd" type="Node2D" parent="."]
+[node name="Fwd" type="Node2D" parent="." unique_id=2102685228]
 position = Vector2(0, -150)
 script = ExtResource("2_arrow")
 
-[node name="Border" type="Node2D" parent="Fwd"]
+[node name="Border" type="Node2D" parent="Fwd" unique_id=1901797177]
 script = ExtResource("2_arrow")
 outline = true
 
-[node name="Rwd" type="Node2D" parent="."]
+[node name="Rwd" type="Node2D" parent="." unique_id=1131885615]
 position = Vector2(0, 150)
 rotation = 3.14159
 script = ExtResource("2_arrow")
 
-[node name="Border" type="Node2D" parent="Rwd"]
+[node name="Border" type="Node2D" parent="Rwd" unique_id=1522775812]
 script = ExtResource("2_arrow")
 outline = true
 
-[node name="Left" type="Node2D" parent="."]
+[node name="Left" type="Node2D" parent="." unique_id=1153891237]
 position = Vector2(-150, 0)
 rotation = -1.5708
 script = ExtResource("2_arrow")
 
-[node name="Border" type="Node2D" parent="Left"]
+[node name="Border" type="Node2D" parent="Left" unique_id=569156852]
 script = ExtResource("2_arrow")
 outline = true
 
-[node name="Right" type="Node2D" parent="."]
+[node name="Right" type="Node2D" parent="." unique_id=289423937]
 position = Vector2(150, 0)
 rotation = 1.5708
 script = ExtResource("2_arrow")
 
-[node name="Border" type="Node2D" parent="Right"]
+[node name="Border" type="Node2D" parent="Right" unique_id=109453847]
 script = ExtResource("2_arrow")
 outline = true

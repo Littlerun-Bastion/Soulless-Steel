@@ -1,67 +1,66 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://7ennsgt3owiu"]
 
-[ext_resource type="Script" path="res://game/stage/scenes/StageDemo.gd" id="1_demo"]
-[ext_resource type="Script" path="res://game/stage/steps/StageCameraFollow.gd" id="2_follow"]
-[ext_resource type="Script" path="res://game/stage/steps/StageWait.gd" id="3_wait"]
-[ext_resource type="Script" path="res://game/stage/steps/StageMoveActor.gd" id="4_move"]
-[ext_resource type="Script" path="res://game/stage/steps/StageSay.gd" id="5_say"]
-[ext_resource type="Script" path="res://game/stage/steps/StageActorShoot.gd" id="6_shoot"]
+[ext_resource type="Script" uid="uid://c7jnjedbaxow0" path="res://game/stage/scenes/StageDemo.gd" id="1_demo"]
+[ext_resource type="Script" uid="uid://cf18pvhu0en86" path="res://game/stage/steps/StageCameraFollow.gd" id="2_follow"]
+[ext_resource type="Script" uid="uid://b5vj8s0dqu3l2" path="res://game/stage/steps/StageWait.gd" id="3_wait"]
+[ext_resource type="Script" uid="uid://bu2qovf7emuo5" path="res://game/stage/steps/StageMoveActor.gd" id="4_move"]
+[ext_resource type="Script" uid="uid://chtme1lmrrqj1" path="res://game/stage/steps/StageSay.gd" id="5_say"]
+[ext_resource type="Script" uid="uid://d0evpr536s1xa" path="res://game/stage/steps/StageActorShoot.gd" id="6_shoot"]
 
-[node name="StageDemo" type="Node"]
+[node name="StageDemo" type="Node" unique_id=699508112]
 script = ExtResource("1_demo")
 
-[node name="WatchPlayer" type="Node2D" parent="."]
+[node name="WatchPlayer" type="Node2D" parent="." unique_id=141639222]
 script = ExtResource("2_follow")
 actor = "Player"
 snap = true
 
-[node name="HoldOnPlayer" type="Node2D" parent="."]
+[node name="HoldOnPlayer" type="Node2D" parent="." unique_id=909346084]
 script = ExtResource("3_wait")
 seconds = 1.2
 
-[node name="WatchNPC" type="Node2D" parent="."]
+[node name="WatchNPC" type="Node2D" parent="." unique_id=130033884]
 script = ExtResource("2_follow")
 actor = "NPC"
 
-[node name="NPCWalksToPlayer" type="Node2D" parent="."]
+[node name="NPCWalksToPlayer" type="Node2D" parent="." unique_id=1766167268]
 script = ExtResource("4_move")
 actor = "NPC"
 destination_actor = "Player"
 arrive_distance = 400.0
 
-[node name="NPCGreets" type="Node2D" parent="."]
+[node name="NPCGreets" type="Node2D" parent="." unique_id=655818087]
 script = ExtResource("5_say")
 speaker = "NPC"
 text = "hello player"
 
-[node name="WatchPlayerAgain" type="Node2D" parent="."]
+[node name="WatchPlayerAgain" type="Node2D" parent="." unique_id=218731100]
 script = ExtResource("2_follow")
 actor = "Player"
 
-[node name="PlayerReplies" type="Node2D" parent="."]
+[node name="PlayerReplies" type="Node2D" parent="." unique_id=1036981069]
 script = ExtResource("5_say")
 speaker = "Player"
 text = "hello npc"
 
-[node name="WatchObstacle" type="Node2D" parent="."]
+[node name="WatchObstacle" type="Node2D" parent="." unique_id=438404088]
 script = ExtResource("2_follow")
 actor = "OBSTACLE"
 
-[node name="BeforeTheShot" type="Node2D" parent="."]
+[node name="BeforeTheShot" type="Node2D" parent="." unique_id=1114674891]
 script = ExtResource("3_wait")
 seconds = 1.2
 
-[node name="NPCShootsObstacle" type="Node2D" parent="."]
+[node name="NPCShootsObstacle" type="Node2D" parent="." unique_id=909880116]
 script = ExtResource("6_shoot")
 actor = "NPC"
 target_actor = "OBSTACLE"
-shots = 3
 
-[node name="WatchNPCAgain" type="Node2D" parent="."]
+[node name="WatchNPCAgain" type="Node2D" parent="." unique_id=306637144]
 script = ExtResource("2_follow")
 actor = "NPC"
 
-[node name="NPCGloats" type="Node2D" parent="."]
+[node name="NPCGloats" type="Node2D" parent="." unique_id=915841604]
 script = ExtResource("5_say")
 speaker = "NPC"
 text = "its ded"

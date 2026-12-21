@@ -1,14 +1,14 @@
-[gd_resource type="Resource" script_class="SalvageLoot" format=3]
+[gd_resource type="Resource" script_class="SalvageLoot" format=3 uid="uid://bk3lo03n71iyj"]
 
-[ext_resource type="Script" path="res://game/map/salvage/SalvageLoot.gd" id="loot"]
-[ext_resource type="Script" path="res://game/map/salvage/SalvageLootEntry.gd" id="entry"]
-[ext_resource type="Resource" path="res://database/items/salvage/electric_motor.tres" id="item_0"]
-[ext_resource type="Resource" path="res://database/items/salvage/wiring_harness.tres" id="item_1"]
-[ext_resource type="Resource" path="res://database/items/salvage/air_conditioner.tres" id="item_2"]
-[ext_resource type="Resource" path="res://database/items/salvage/control_cabinet.tres" id="item_3"]
-[ext_resource type="Resource" path="res://database/items/salvage/bulk_copper.tres" id="item_4"]
-[ext_resource type="Resource" path="res://database/items/salvage/bulk_batteries.tres" id="item_5"]
-[ext_resource type="Resource" path="res://database/items/salvage/scrap_metal.tres" id="item_6"]
+[ext_resource type="Script" uid="uid://dbwl10u1vl2st" path="res://game/map/salvage/SalvageLootEntry.gd" id="entry"]
+[ext_resource type="Resource" uid="uid://bk64tur381rem" path="res://database/items/salvage/electric_motor.tres" id="item_0"]
+[ext_resource type="Resource" uid="uid://bdruwls4v4wmj" path="res://database/items/salvage/wiring_harness.tres" id="item_1"]
+[ext_resource type="Resource" uid="uid://76117yhcqt5g" path="res://database/items/salvage/air_conditioner.tres" id="item_2"]
+[ext_resource type="Resource" uid="uid://duxtgqkqkh2rx" path="res://database/items/salvage/control_cabinet.tres" id="item_3"]
+[ext_resource type="Resource" uid="uid://blwolv7mibfmo" path="res://database/items/salvage/bulk_copper.tres" id="item_4"]
+[ext_resource type="Resource" uid="uid://dfolu7rgmlk7j" path="res://database/items/salvage/bulk_batteries.tres" id="item_5"]
+[ext_resource type="Resource" uid="uid://deien0h5sbgdp" path="res://database/items/salvage/scrap_metal.tres" id="item_6"]
+[ext_resource type="Script" uid="uid://7ma0olvj2lqs" path="res://game/map/salvage/SalvageLoot.gd" id="loot"]
 
 [sub_resource type="Resource" id="e0"]
 script = ExtResource("entry")
@@ -32,19 +32,16 @@ count = Vector2i(1, 2)
 script = ExtResource("entry")
 item = ExtResource("item_3")
 chance = 0.35
-count = Vector2i(1, 1)
 
 [sub_resource type="Resource" id="e4"]
 script = ExtResource("entry")
 item = ExtResource("item_4")
 chance = 0.25
-count = Vector2i(1, 1)
 
 [sub_resource type="Resource" id="e5"]
 script = ExtResource("entry")
 item = ExtResource("item_5")
 chance = 0.15
-count = Vector2i(1, 1)
 
 [sub_resource type="Resource" id="e6"]
 script = ExtResource("entry")

@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://13fuib5sdqum"]
 
 [ext_resource type="Script" uid="uid://cefle3ia86hev" path="res://database/parts/complex_projectile.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://trailclean01" path="res://game/weapons/SmokeTrailClean.tscn" id="2_trail"]
@@ -10,7 +10,7 @@
 [sub_resource type="CanvasItemMaterial" id="1"]
 blend_mode = 1
 
-[node name="Projectile" type="Area2D" groups=["projectile"]]
+[node name="Projectile" type="Area2D" unique_id=1416382471 groups=["projectile"]]
 collision_layer = 2
 script = ExtResource("1_script")
 part_name = "M120 Shell"
@@ -34,28 +34,28 @@ payload_explosion = ExtResource("5_blast")
 payload_explosion_radius = 220.0
 arc_height = 1.4
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=427587376]
 scale = Vector2(2, 2)
 texture = ExtResource("4_tex")
 
-[node name="LightEffect" type="Sprite2D" parent="Sprite2D"]
+[node name="LightEffect" type="Sprite2D" parent="Sprite2D" unique_id=1916542012]
 visible = false
 material = SubResource("1")
 texture = ExtResource("6_light")
 
-[node name="CollisionShape2D" type="CollisionPolygon2D" parent="."]
+[node name="CollisionShape2D" type="CollisionPolygon2D" parent="." unique_id=509028746]
 position = Vector2(0, 35)
 polygon = PackedVector2Array(-4, -47, 4, -47, 4, -23, -4, -23)
 
-[node name="Fuse" type="Area2D" parent="."]
+[node name="Fuse" type="Area2D" parent="." unique_id=1736464898]
 
-[node name="FuseSensor" type="CollisionShape2D" parent="Fuse"]
+[node name="FuseSensor" type="CollisionShape2D" parent="Fuse" unique_id=246309583]
 
-[node name="Explosion" type="Area2D" parent="."]
+[node name="Explosion" type="Area2D" parent="." unique_id=547312829]
 
-[node name="ExplosionSensor" type="CollisionShape2D" parent="Explosion"]
+[node name="ExplosionSensor" type="CollisionShape2D" parent="Explosion" unique_id=1531549611]
 
-[node name="LifeTimer" type="Timer" parent="."]
+[node name="LifeTimer" type="Timer" parent="." unique_id=1837672832]
 
 [connection signal="body_shape_entered" from="." to="." method="_on_Projectile_body_shape_entered"]
 [connection signal="body_shape_entered" from="Fuse" to="." method="fuse"]

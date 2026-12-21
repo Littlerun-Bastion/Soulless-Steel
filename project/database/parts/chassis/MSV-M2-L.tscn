@@ -12,13 +12,16 @@
 [node name="Part3" type="Node" unique_id=2059767897]
 script = ExtResource("5")
 part_name = "MSV-M2-L"
-frame = "MSV-M2"
-price = 950.0
-tech_tier = 1
-composition = Dictionary[String, int]({"steel": 3000, "copper": 250, "oil": 200000})
 manufacturer_name = "Martel Shipping and SAV Manufacturing"
 manufacturer_name_short = "Martel"
 tagline = "Bipedal"
+price = 950.0
+composition = Dictionary[String, int]({
+"copper": 250,
+"oil": 200000,
+"steel": 3000
+})
+frame = "MSV-M2"
 image = ExtResource("8")
 is_legs = true
 movement_type = "relative"

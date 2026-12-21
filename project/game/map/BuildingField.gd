@@ -1155,7 +1155,7 @@ static func _route_simplify(grid: RouteGrid, cells: Array[Vector2i]) -> Array[Ve
 # sample lies between the two cells, so inside the grid.
 static func _route_line_cost(grid: RouteGrid, a: Vector2i, b: Vector2i) -> float:
 	var w := grid.size.x
-	var solid := grid.solid
+	var blocked := grid.solid
 	var weights := grid.weights
 	var from := Vector2(a)
 	var length := from.distance_to(Vector2(b))
@@ -1165,7 +1165,7 @@ static func _route_line_cost(grid: RouteGrid, a: Vector2i, b: Vector2i) -> float
 	for s in range(1, steps + 1):
 		var c := Vector2i((from + step * s).round())
 		var k := c.y * w + c.x
-		if solid[k] != 0:
+		if blocked[k] != 0:
 			return INF
 		cost += weights[k]
 	return cost * length / steps
@@ -1363,8 +1363,8 @@ func _build_route_grid(bounds: Rect2, veh_pos: PackedVector2Array, veh_mass: Pac
 			weights[k] = w
 			if w > 1.0:
 				astar.set_point_weight_scale(Vector2i(cx, cy), w)
-	var solid := PackedByteArray()
-	solid.resize(n)
+	var blocked := PackedByteArray()
+	blocked.resize(n)
 	for poly in solids:
 		var r := Rect2(poly[0], Vector2.ZERO)
 		for v in poly:
@@ -1374,19 +1374,19 @@ func _build_route_grid(bounds: Rect2, veh_pos: PackedVector2Array, veh_mass: Pac
 		for cx in range(maxi(c0.x, 0), mini(c1.x, size.x - 1) + 1):
 			for cy in range(maxi(c0.y, 0), mini(c1.y, size.y - 1) + 1):
 				var k := cy * size.x + cx
-				if solid[k] != 0:
+				if blocked[k] != 0:
 					continue
 				var cell_pos := origin + Vector2(cx, cy) * ROUTE_CELL
 				var cell := PackedVector2Array([cell_pos, cell_pos + Vector2(ROUTE_CELL, 0), cell_pos + Vector2(ROUTE_CELL, ROUTE_CELL), cell_pos + Vector2(0, ROUTE_CELL)])
 				if not Geometry2D.intersect_polygons(cell, poly).is_empty():
-					solid[k] = 1
+					blocked[k] = 1
 					astar.set_point_solid(Vector2i(cx, cy), true)
 	var grid := RouteGrid.new()
 	grid.astar = astar
 	grid.size = size
 	grid.origin = origin
 	grid.weights = weights
-	grid.solid = solid
+	grid.solid = blocked
 	grid.xform = xform
 	_route_result = grid
 

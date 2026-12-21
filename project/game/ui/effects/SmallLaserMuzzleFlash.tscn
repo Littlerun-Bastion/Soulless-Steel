@@ -1,14 +1,21 @@
-[gd_scene load_steps=24 format=3 uid="uid://vgnw24sqctdr"]
+[gd_scene format=3 uid="uid://vgnw24sqctdr"]
 
 [ext_resource type="Texture2D" uid="uid://e28455eyp1if" path="res://assets/images/anims/long_gun_flash1.png" id="1"]
 [ext_resource type="Texture2D" uid="uid://bvccw4oui67qb" path="res://assets/images/anims/long_gun_flash2.png" id="2"]
 [ext_resource type="Texture2D" uid="uid://dlnokjd0aqymr" path="res://assets/images/spark_fx.png" id="3"]
 [ext_resource type="Texture2D" uid="uid://8vyib7idhw2s" path="res://assets/images/fx/long_spark.png" id="4"]
-[ext_resource type="Script" path="res://game/ui/effects/MuzzleFlash.gd" id="5"]
+[ext_resource type="Script" uid="uid://bn27e8iml4vg4" path="res://game/ui/effects/MuzzleFlash.gd" id="5"]
 [ext_resource type="Texture2D" uid="uid://c5biylaxbd3px" path="res://assets/images/light_sources/light_point_soft.png" id="6"]
 
 [sub_resource type="CanvasItemMaterial" id="1"]
 blend_mode = 1
+
+[sub_resource type="AnimatedTexture" id="5"]
+frames = 2
+one_shot = true
+frame_0/texture = ExtResource("1")
+frame_1/texture = ExtResource("2")
+frame_1/duration = 1.0
 
 [sub_resource type="Curve" id="2"]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.0383481, 0.979545), 1.64078, 1.64078, 0, 0, Vector2(0.39823, 0), 0.0, 0.0, 0, 0]
@@ -22,13 +29,6 @@ direction = Vector3(0, -1, 0)
 spread = 0.0
 gravity = Vector3(0, 98, 0)
 scale_curve = SubResource("3")
-
-[sub_resource type="AnimatedTexture" id="5"]
-frames = 2
-one_shot = true
-frame_0/texture = ExtResource("1")
-frame_1/texture = ExtResource("2")
-frame_1/duration = 1.0
 
 [sub_resource type="CanvasItemMaterial" id="21"]
 blend_mode = 1
@@ -63,9 +63,9 @@ lifetime_randomness = 0.52
 particle_flag_align_y = true
 direction = Vector3(0, -1, 0)
 spread = 75.0
-gravity = Vector3(0, 0, 0)
 initial_velocity_min = 1000.0
 initial_velocity_max = 1000.0
+gravity = Vector3(0, 0, 0)
 damping_min = 100.0
 damping_max = 100.0
 scale_min = 0.5
@@ -86,59 +86,59 @@ gradient = SubResource("Gradient_pvv36")
 lifetime_randomness = 0.47
 direction = Vector3(0, -1, 0)
 spread = 180.0
-gravity = Vector3(0, 0, 0)
 initial_velocity_min = 100.0
 initial_velocity_max = 500.0
+gravity = Vector3(0, 0, 0)
 damping_min = 100.0
 damping_max = 100.0
 scale_min = 0.4
 scale_max = 0.8
 color_ramp = SubResource("GradientTexture1D_migmo")
 
-[node name="Flash" type="GPUParticles2D"]
+[node name="Flash" type="GPUParticles2D" unique_id=201222549]
 material = SubResource("1")
 emitting = false
 amount = 3
-process_material = SubResource("20")
 texture = SubResource("5")
 lifetime = 0.3
 one_shot = true
 speed_scale = 2.0
 explosiveness = 1.0
 fixed_fps = 240
-visibility_rect = Rect2(-100, -100, 2e+06, 2e+06)
+visibility_rect = Rect2(-100, -100, 2000000, 2000000)
+process_material = SubResource("20")
 script = ExtResource("5")
 
-[node name="Effect2" type="GPUParticles2D" parent="."]
+[node name="Effect2" type="GPUParticles2D" parent="." unique_id=1953118417]
 material = SubResource("21")
 emitting = false
 amount = 1
-process_material = SubResource("24")
 texture = ExtResource("6")
 lifetime = 0.5
 one_shot = true
 explosiveness = 1.0
 fixed_fps = 240
-visibility_rect = Rect2(-100, -100, 2e+06, 2e+06)
+visibility_rect = Rect2(-100, -100, 2000000, 2000000)
+process_material = SubResource("24")
 
-[node name="Effect1" type="GPUParticles2D" parent="."]
+[node name="Effect1" type="GPUParticles2D" parent="." unique_id=1667909995]
 emitting = false
 amount = 3
-process_material = SubResource("ParticleProcessMaterial_8psj0")
 texture = ExtResource("4")
 one_shot = true
 speed_scale = 2.0
 explosiveness = 1.0
 fixed_fps = 240
-visibility_rect = Rect2(-100, -100, 2e+06, 2e+06)
+visibility_rect = Rect2(-100, -100, 2000000, 2000000)
+process_material = SubResource("ParticleProcessMaterial_8psj0")
 
-[node name="Linger" type="GPUParticles2D" parent="."]
+[node name="Linger" type="GPUParticles2D" parent="." unique_id=1012520004]
 emitting = false
 amount = 4
-process_material = SubResource("27")
 texture = ExtResource("3")
 lifetime = 1.25
 one_shot = true
 explosiveness = 1.0
 fixed_fps = 240
-visibility_rect = Rect2(-100, -100, 2e+06, 2e+06)
+visibility_rect = Rect2(-100, -100, 2000000, 2000000)
+process_material = SubResource("27")

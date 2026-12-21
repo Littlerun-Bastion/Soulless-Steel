@@ -12,13 +12,18 @@
 [node name="Part3" type="Node" unique_id=353767681]
 script = ExtResource("5")
 part_name = "O10-Chassis15k"
-frame = "O10"
-price = 1600.0
-tech_tier = 2
-composition = Dictionary[String, int]({"steel": 6000, "copper": 500, "oil": 300000, "nt_fluid": 20000})
 manufacturer_name = "Orontes Constructions"
 manufacturer_name_short = "Orontes"
 tagline = "Bipedal"
+price = 1600.0
+tech_tier = 2
+composition = Dictionary[String, int]({
+"copper": 500,
+"nt_fluid": 20000,
+"oil": 300000,
+"steel": 6000
+})
+frame = "O10"
 image = ExtResource("8")
 is_legs = true
 movement_type = "relative"

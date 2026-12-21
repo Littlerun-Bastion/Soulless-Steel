@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dvsrkbm8ih6dg"]
 
-[ext_resource type="Script" path="res://game/test/suites/InternalBayTest.gd" id="1_internal"]
+[ext_resource type="Script" uid="uid://bfayqpwua6jf7" path="res://game/test/suites/InternalBayTest.gd" id="1_internal"]
 
-[node name="InternalBayTest" type="Node"]
+[node name="InternalBayTest" type="Node" unique_id=1853676288]
 script = ExtResource("1_internal")

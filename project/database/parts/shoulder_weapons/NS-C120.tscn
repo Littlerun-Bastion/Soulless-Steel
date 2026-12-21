@@ -1,18 +1,15 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://rmok44tod5r6"]
 
-[ext_resource type="Script" path="res://database/parts/weapon.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://oo5s1k62ue3h" path="res://database/parts/weapon.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://g2gtvira2slt" path="res://assets/images/mechas/shoulder_weapons/CL120Type20_main.png" id="2_main"]
 [ext_resource type="PackedScene" uid="uid://ceiqfceq2wtwi" path="res://game/ui/effects/SmallBallisticMuzzleFlash.tscn" id="3_flash"]
-[ext_resource type="PackedScene" path="res://database/parts/projectiles/NS-C120_shell.tscn" id="4_projectile"]
+[ext_resource type="PackedScene" uid="uid://6iogt7t3qkav" path="res://database/parts/projectiles/NS-C120_shell.tscn" id="4_projectile"]
 [ext_resource type="Texture2D" uid="uid://dbtbvevksievu" path="res://assets/images/mechas/shoulder_weapons/CL120Type20_sub.png" id="5_sub"]
 [ext_resource type="Texture2D" uid="uid://cilyoml64lsbf" path="res://assets/images/mechas/shoulder_weapons/CL120Type20_glow.png" id="6_glow"]
 
-[node name="Part" type="Node"]
+[node name="Part" type="Node" unique_id=1510271602]
 script = ExtResource("1_script")
 part_name = "NS-C120"
-ai_engage_range = 2600
-tech_tier = 1
-composition = Dictionary[String, int]({"steel": 2350, "oil": 47000})
 manufacturer_name = "Nomhoyi Superheavy"
 manufacturer_name_short = "Nomhoyi"
 tagline = "Shoulder Cannon"
@@ -20,6 +17,11 @@ tags = Array[String](["shoulder_weapon"])
 price = 1100.0
 weight = 4.0
 image = ExtResource("2_main")
+composition = Dictionary[String, int]({
+"oil": 47000,
+"steel": 2350
+})
+ai_engage_range = 2600
 muzzle_flash = ExtResource("3_flash")
 muzzle_flash_size = 2.0
 projectile = ExtResource("4_projectile")
@@ -38,25 +40,24 @@ shoot_single_sfx = "large_shotA"
 sound_max_range = 15000
 sound_att = 1.75
 designator = "line"
-min_range = 0.0
 max_range = 3000.0
 
-[node name="Sub" type="Sprite2D" parent="."]
+[node name="Sub" type="Sprite2D" parent="." unique_id=79630579]
 texture = ExtResource("5_sub")
 
-[node name="Main" type="Sprite2D" parent="."]
+[node name="Main" type="Sprite2D" parent="." unique_id=866748239]
 texture = ExtResource("2_main")
 
-[node name="Glow" type="Sprite2D" parent="."]
+[node name="Glow" type="Sprite2D" parent="." unique_id=204962233]
 texture = ExtResource("6_glow")
 
-[node name="AttachPos" type="Marker2D" parent="."]
+[node name="AttachPos" type="Marker2D" parent="." unique_id=1416320263]
 position = Vector2(0, 25)
 
-[node name="EjectorPos" type="Marker2D" parent="."]
+[node name="EjectorPos" type="Marker2D" parent="." unique_id=1096855704]
 position = Vector2(8, 25)
 
-[node name="ShootingPosArray" type="Node2D" parent="."]
+[node name="ShootingPosArray" type="Node2D" parent="." unique_id=2138027410]
 
-[node name="ShootingPos" type="Marker2D" parent="ShootingPosArray"]
+[node name="ShootingPos" type="Marker2D" parent="ShootingPosArray" unique_id=1990037362]
 position = Vector2(0, -90)

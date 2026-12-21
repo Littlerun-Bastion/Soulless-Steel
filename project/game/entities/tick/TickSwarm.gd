@@ -106,7 +106,7 @@ var _pass_check := 0.0
 var _passing := {}   # bodies given a collision exception: body -> true
 var _fading := false
 
-@onready var swarm_body: TickSwarmBody = $Body as TickSwarmBody
+@onready var swarm_body: TickSwarmBody = $Body
 
 
 func _ready() -> void:

@@ -1,4 +1,4 @@
-[gd_scene load_steps=38 format=3 uid="uid://bdbpomvxlpkr1"]
+[gd_scene format=3 uid="uid://bdbpomvxlpkr1"]
 
 [ext_resource type="Texture2D" uid="uid://unns3w28576t" path="res://assets/images/light_sources/light_point_hard.png" id="2_jswxh"]
 [ext_resource type="Texture2D" uid="uid://dpiv0b1f102su" path="res://assets/images/fx/explosion_flash_1.png" id="3_kvx64"]
@@ -309,10 +309,10 @@ tracks/3/keys = {
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_rhj3j"]
 _data = {
-"RESET": SubResource("1"),
-"impact1": SubResource("2"),
-"impact2": SubResource("3"),
-"impact3": SubResource("4")
+&"RESET": SubResource("1"),
+&"impact1": SubResource("2"),
+&"impact2": SubResource("3"),
+&"impact3": SubResource("4")
 }
 
 [sub_resource type="Gradient" id="Gradient_chax5"]
@@ -323,8 +323,7 @@ colors = PackedColorArray(1, 1, 1, 0.447059, 0.61, 0.61, 0.61, 0)
 gradient = SubResource("Gradient_chax5")
 
 [sub_resource type="Curve" id="Curve_diwlg"]
-min_value = -918.07
-max_value = 0.0
+_limits = [-918.07, 0.0, 0.0, 1.0]
 _data = [Vector2(0, 0), 0.0, -648.719, 0, 0, Vector2(0.62037, -348.449), -154.522, 0.0, 0, 0]
 point_count = 2
 
@@ -343,11 +342,9 @@ particle_flag_align_y = true
 particle_flag_disable_z = true
 direction = Vector3(0, -1, 0)
 spread = 15.0
-gravity = Vector3(0, 0, 0)
 initial_velocity_min = 200.0
 initial_velocity_max = 500.0
-orbit_velocity_min = 0.0
-orbit_velocity_max = 0.0
+gravity = Vector3(0, 0, 0)
 linear_accel_min = -10.0
 linear_accel_curve = SubResource("CurveTexture_yvyjb")
 scale_min = 1.5
@@ -367,8 +364,7 @@ colors = PackedColorArray(1, 1, 1, 0.447059, 0.61, 0.61, 0.61, 0)
 gradient = SubResource("Gradient_8vwsm")
 
 [sub_resource type="Curve" id="15"]
-min_value = -10.0
-max_value = 0.0
+_limits = [-10.0, 0.0, 0.0, 1.0]
 _data = [Vector2(0, 0), 0.0, 2.48961, 0, 0, Vector2(1, -10), -10.6364, 0.0, 0, 0]
 point_count = 2
 
@@ -386,11 +382,9 @@ curve = SubResource("10")
 particle_flag_align_y = true
 particle_flag_disable_z = true
 spread = 10.0
-gravity = Vector3(0, 0, 0)
 initial_velocity_min = 30.0
 initial_velocity_max = 60.0
-orbit_velocity_min = 0.0
-orbit_velocity_max = 0.0
+gravity = Vector3(0, 0, 0)
 linear_accel_min = 8.0
 linear_accel_max = 8.0
 linear_accel_curve = SubResource("16")
@@ -404,11 +398,9 @@ particle_flag_align_y = true
 particle_flag_disable_z = true
 direction = Vector3(-1, 0, 0)
 spread = 10.0
-gravity = Vector3(0, 0, 0)
 initial_velocity_min = 30.0
 initial_velocity_max = 60.0
-orbit_velocity_min = 0.0
-orbit_velocity_max = 0.0
+gravity = Vector3(0, 0, 0)
 linear_accel_min = 8.0
 linear_accel_max = 8.0
 linear_accel_curve = SubResource("16")
@@ -425,8 +417,7 @@ colors = PackedColorArray(1, 1, 1, 0.447059, 0.61, 0.61, 0.61, 0)
 gradient = SubResource("Gradient_mrpw0")
 
 [sub_resource type="Curve" id="Curve_cqm26"]
-min_value = -918.07
-max_value = 0.0
+_limits = [-918.07, 0.0, 0.0, 1.0]
 _data = [Vector2(0, 0), 0.0, -648.719, 0, 0, Vector2(0.62037, -348.449), -154.522, 0.0, 0, 0]
 point_count = 2
 
@@ -445,11 +436,9 @@ particle_flag_align_y = true
 particle_flag_disable_z = true
 direction = Vector3(0, -1, 0)
 spread = 5.0
-gravity = Vector3(0, 0, 0)
 initial_velocity_min = 200.0
 initial_velocity_max = 500.0
-orbit_velocity_min = 0.0
-orbit_velocity_max = 0.0
+gravity = Vector3(0, 0, 0)
 linear_accel_min = -10.0
 linear_accel_curve = SubResource("CurveTexture_d7eqa")
 scale_min = 1.5
@@ -465,11 +454,9 @@ turbulence_noise_speed = Vector3(1, 1, 1)
 particle_flag_align_y = true
 particle_flag_disable_z = true
 spread = 10.0
-gravity = Vector3(0, 0, 0)
 initial_velocity_min = 30.0
 initial_velocity_max = 60.0
-orbit_velocity_min = 0.0
-orbit_velocity_max = 0.0
+gravity = Vector3(0, 0, 0)
 linear_accel_min = 8.0
 linear_accel_max = 8.0
 linear_accel_curve = SubResource("16")
@@ -483,11 +470,9 @@ particle_flag_align_y = true
 particle_flag_disable_z = true
 direction = Vector3(-1, 0, 0)
 spread = 10.0
-gravity = Vector3(0, 0, 0)
 initial_velocity_min = 30.0
 initial_velocity_max = 60.0
-orbit_velocity_min = 0.0
-orbit_velocity_max = 0.0
+gravity = Vector3(0, 0, 0)
 linear_accel_min = 8.0
 linear_accel_max = 8.0
 linear_accel_curve = SubResource("16")
@@ -496,63 +481,60 @@ scale_max = 5.0
 scale_curve = SubResource("11")
 color_ramp = SubResource("GradientTexture1D_uvvwk")
 
-[node name="ShapedChargeImpact" type="Node2D"]
+[node name="ShapedChargeImpact" type="Node2D" unique_id=1944154036]
 script = SubResource("GDScript_orjvh")
 light_decay_rate = 2.0
 
-[node name="LightEffect" type="Sprite2D" parent="."]
+[node name="LightEffect" type="Sprite2D" parent="." unique_id=1040413313]
 material = SubResource("19")
 scale = Vector2(2, 2)
 texture = ExtResource("2_jswxh")
 
-[node name="Sprite1" type="Sprite2D" parent="."]
+[node name="Sprite1" type="Sprite2D" parent="." unique_id=2033290755]
 texture = ExtResource("3_kvx64")
 
-[node name="Sprite2" type="Sprite2D" parent="."]
+[node name="Sprite2" type="Sprite2D" parent="." unique_id=232835762]
 texture = ExtResource("4_6oxpe")
 
-[node name="Sprite3" type="Sprite2D" parent="."]
+[node name="Sprite3" type="Sprite2D" parent="." unique_id=1002300564]
 texture = ExtResource("5_bfaol")
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-libraries = {
-"": SubResource("AnimationLibrary_rhj3j")
-}
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1614512896]
+libraries/ = SubResource("AnimationLibrary_rhj3j")
 
-[node name="OnHit" type="Node2D" parent="."]
+[node name="OnHit" type="Node2D" parent="." unique_id=440942529]
 
-[node name="sparks_mech" type="GPUParticles2D" parent="OnHit"]
+[node name="sparks_mech" type="GPUParticles2D" parent="OnHit" unique_id=777346621]
 position = Vector2(-4.76221, 1.5874)
 emitting = false
 amount = 7
-process_material = SubResource("ParticleProcessMaterial_mwo4c")
 texture = ExtResource("6_b6lu4")
 one_shot = true
 speed_scale = 4.0
 explosiveness = 0.97
 randomness = 1.0
 fixed_fps = 60
-visibility_rect = Rect2(-5e+09, -5e+09, 1e+10, 1e+10)
+visibility_rect = Rect2(-5000000000, -5000000000, 10000000000, 10000000000)
+process_material = SubResource("ParticleProcessMaterial_mwo4c")
 
-[node name="hit_smoke" type="GPUParticles2D" parent="OnHit"]
+[node name="hit_smoke" type="GPUParticles2D" parent="OnHit" unique_id=1272264920]
 position = Vector2(-4.76221, 1.5874)
 emitting = false
 amount = 12
+texture = ExtResource("7_v7mps")
+lifetime = 5.0
+one_shot = true
+speed_scale = 4.0
+explosiveness = 0.97
+randomness = 1.0
+fixed_fps = 60
+visibility_rect = Rect2(-5000000000, -5000000000, 10000000000, 10000000000)
 process_material = SubResource("ParticleProcessMaterial_i6js7")
-texture = ExtResource("7_v7mps")
-lifetime = 5.0
-one_shot = true
-speed_scale = 4.0
-explosiveness = 0.97
-randomness = 1.0
-fixed_fps = 60
-visibility_rect = Rect2(-5e+09, -5e+09, 1e+10, 1e+10)
 
-[node name="hit_smoke2" type="GPUParticles2D" parent="OnHit"]
+[node name="hit_smoke2" type="GPUParticles2D" parent="OnHit" unique_id=722067560]
 position = Vector2(-4.76221, 1.5874)
 emitting = false
 amount = 12
-process_material = SubResource("ParticleProcessMaterial_ibqa7")
 texture = ExtResource("7_v7mps")
 lifetime = 5.0
 one_shot = true
@@ -560,42 +542,42 @@ speed_scale = 4.0
 explosiveness = 0.97
 randomness = 1.0
 fixed_fps = 60
-visibility_rect = Rect2(-5e+09, -5e+09, 1e+10, 1e+10)
+visibility_rect = Rect2(-5000000000, -5000000000, 10000000000, 10000000000)
+process_material = SubResource("ParticleProcessMaterial_ibqa7")
 
-[node name="OnShield" type="Node2D" parent="."]
+[node name="OnShield" type="Node2D" parent="." unique_id=1505574818]
 
-[node name="sparks_mech" type="GPUParticles2D" parent="OnShield"]
+[node name="sparks_mech" type="GPUParticles2D" parent="OnShield" unique_id=873667182]
 position = Vector2(-4.76221, 1.5874)
 emitting = false
 amount = 7
-process_material = SubResource("ParticleProcessMaterial_mwo4c")
 texture = ExtResource("6_b6lu4")
 one_shot = true
 speed_scale = 4.0
 explosiveness = 0.97
 randomness = 1.0
 fixed_fps = 60
-visibility_rect = Rect2(-5e+09, -5e+09, 1e+10, 1e+10)
+visibility_rect = Rect2(-5000000000, -5000000000, 10000000000, 10000000000)
+process_material = SubResource("ParticleProcessMaterial_mwo4c")
 
-[node name="hit_smoke" type="GPUParticles2D" parent="OnShield"]
+[node name="hit_smoke" type="GPUParticles2D" parent="OnShield" unique_id=593790837]
 position = Vector2(-4.76221, 1.5874)
 emitting = false
 amount = 12
+texture = ExtResource("7_v7mps")
+lifetime = 5.0
+one_shot = true
+speed_scale = 4.0
+explosiveness = 0.97
+randomness = 1.0
+fixed_fps = 60
+visibility_rect = Rect2(-5000000000, -5000000000, 10000000000, 10000000000)
 process_material = SubResource("ParticleProcessMaterial_i6js7")
-texture = ExtResource("7_v7mps")
-lifetime = 5.0
-one_shot = true
-speed_scale = 4.0
-explosiveness = 0.97
-randomness = 1.0
-fixed_fps = 60
-visibility_rect = Rect2(-5e+09, -5e+09, 1e+10, 1e+10)
 
-[node name="hit_smoke2" type="GPUParticles2D" parent="OnShield"]
+[node name="hit_smoke2" type="GPUParticles2D" parent="OnShield" unique_id=1918714777]
 position = Vector2(-4.76221, 1.5874)
 emitting = false
 amount = 12
-process_material = SubResource("ParticleProcessMaterial_ibqa7")
 texture = ExtResource("7_v7mps")
 lifetime = 5.0
 one_shot = true
@@ -603,42 +585,42 @@ speed_scale = 4.0
 explosiveness = 0.97
 randomness = 1.0
 fixed_fps = 60
-visibility_rect = Rect2(-5e+09, -5e+09, 1e+10, 1e+10)
+visibility_rect = Rect2(-5000000000, -5000000000, 10000000000, 10000000000)
+process_material = SubResource("ParticleProcessMaterial_ibqa7")
 
-[node name="OnMiss" type="Node2D" parent="."]
+[node name="OnMiss" type="Node2D" parent="." unique_id=714598550]
 
-[node name="sparks_miss" type="GPUParticles2D" parent="OnMiss"]
+[node name="sparks_miss" type="GPUParticles2D" parent="OnMiss" unique_id=972584968]
 position = Vector2(-4.76221, 1.5874)
 emitting = false
 amount = 5
+texture = ExtResource("6_b6lu4")
+one_shot = true
+speed_scale = 4.0
+explosiveness = 0.97
+randomness = 1.0
+fixed_fps = 60
+visibility_rect = Rect2(-5000000000, -5000000000, 10000000000, 10000000000)
 process_material = SubResource("ParticleProcessMaterial_514li")
-texture = ExtResource("6_b6lu4")
+
+[node name="miss_smoke" type="GPUParticles2D" parent="OnMiss" unique_id=502902585]
+position = Vector2(-4.76221, 1.5874)
+emitting = false
+amount = 5
+texture = ExtResource("7_v7mps")
+lifetime = 5.0
 one_shot = true
 speed_scale = 4.0
 explosiveness = 0.97
 randomness = 1.0
 fixed_fps = 60
-visibility_rect = Rect2(-5e+09, -5e+09, 1e+10, 1e+10)
-
-[node name="miss_smoke" type="GPUParticles2D" parent="OnMiss"]
-position = Vector2(-4.76221, 1.5874)
-emitting = false
-amount = 5
+visibility_rect = Rect2(-5000000000, -5000000000, 10000000000, 10000000000)
 process_material = SubResource("18")
-texture = ExtResource("7_v7mps")
-lifetime = 5.0
-one_shot = true
-speed_scale = 4.0
-explosiveness = 0.97
-randomness = 1.0
-fixed_fps = 60
-visibility_rect = Rect2(-5e+09, -5e+09, 1e+10, 1e+10)
 
-[node name="miss_smoke2" type="GPUParticles2D" parent="OnMiss"]
+[node name="miss_smoke2" type="GPUParticles2D" parent="OnMiss" unique_id=1285075206]
 position = Vector2(-4.76221, 1.5874)
 emitting = false
 amount = 5
-process_material = SubResource("ParticleProcessMaterial_jlmf5")
 texture = ExtResource("7_v7mps")
 lifetime = 5.0
 one_shot = true
@@ -646,4 +628,5 @@ speed_scale = 4.0
 explosiveness = 0.97
 randomness = 1.0
 fixed_fps = 60
-visibility_rect = Rect2(-5e+09, -5e+09, 1e+10, 1e+10)
+visibility_rect = Rect2(-5000000000, -5000000000, 10000000000, 10000000000)
+process_material = SubResource("ParticleProcessMaterial_jlmf5")

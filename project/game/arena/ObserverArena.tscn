@@ -1,10 +1,10 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene format=3 uid="uid://bvv0rnxna0kah"]
 
-[ext_resource type="Script" path="res://game/arena/ObserverArena.gd" id="1_root"]
+[ext_resource type="Script" uid="uid://cecatv2jxjxpl" path="res://game/arena/ObserverArena.gd" id="1_root"]
 [ext_resource type="Script" uid="uid://pdse1py3u5dq" path="res://game/expedition/ExpeditionDirector.gd" id="2_director"]
-[ext_resource type="PackedScene" path="res://database/maps/observer_arena.tscn" id="3_map"]
+[ext_resource type="PackedScene" uid="uid://dns7u0n5qsga8" path="res://database/maps/observer_arena.tscn" id="3_map"]
 [ext_resource type="PackedScene" uid="uid://coobdqvll7004" path="res://game/ui/PlayerHUD.tscn" id="5_hud"]
-[ext_resource type="Script" path="res://game/arena/CasingsQueue.gd" id="6_casings_script"]
+[ext_resource type="Script" uid="uid://dc3siq22u0mj4" path="res://game/arena/CasingsQueue.gd" id="6_casings_script"]
 [ext_resource type="PackedScene" uid="uid://vvkhuyy3i00d" path="res://game/EjectorParticle.tscn" id="7_casing"]
 [ext_resource type="PackedScene" uid="uid://b2k1xpl1h6tme" path="res://game/ui/HeatmapEffects.tscn" id="8_heatmap"]
 [ext_resource type="PackedScene" uid="uid://d3krjr1dqbv7c" path="res://game/pause/PauseMenu.tscn" id="9_pause"]
@@ -12,37 +12,37 @@
 [ext_resource type="PackedScene" uid="uid://6hk3ar6y8oo8" path="res://game/ui/IntroAnimation.tscn" id="11_intro"]
 [ext_resource type="PackedScene" uid="uid://citfhbbsqdj5i" path="res://game/ui/Camera.tscn" id="12_cam"]
 
-[node name="ObserverArena" type="Node2D"]
+[node name="ObserverArena" type="Node2D" unique_id=413878641]
 script = ExtResource("1_root")
 
-[node name="Map" parent="." instance=ExtResource("3_map")]
+[node name="Map" parent="." unique_id=1295711427 instance=ExtResource("3_map")]
 
-[node name="Casings" type="Node2D" parent="."]
+[node name="Casings" type="Node2D" parent="." unique_id=1571564401]
 script = ExtResource("6_casings_script")
 casing = ExtResource("7_casing")
 casings_count = 500
 
-[node name="Mechas" type="Node2D" parent="."]
+[node name="Mechas" type="Node2D" parent="." unique_id=484737301]
 
-[node name="ScrapParts" type="Node2D" parent="."]
+[node name="ScrapParts" type="Node2D" parent="." unique_id=859087518]
 
-[node name="Projectiles" type="Node2D" parent="."]
+[node name="Projectiles" type="Node2D" parent="." unique_id=239165196]
 
-[node name="Trails" type="Node2D" parent="."]
+[node name="Trails" type="Node2D" parent="." unique_id=753237715]
 
-[node name="Flashes" type="Node2D" parent="."]
+[node name="Flashes" type="Node2D" parent="." unique_id=317479030]
 
-[node name="Smoke" type="Node2D" parent="."]
+[node name="Smoke" type="Node2D" parent="." unique_id=694131921]
 
-[node name="Explosions" type="Node2D" parent="."]
+[node name="Explosions" type="Node2D" parent="." unique_id=1377439349]
 
-[node name="HeatmapEffects" parent="." instance=ExtResource("8_heatmap")]
+[node name="HeatmapEffects" parent="." unique_id=718575538 instance=ExtResource("8_heatmap")]
 
-[node name="DebugNavigation" type="Node2D" parent="."]
+[node name="DebugNavigation" type="Node2D" parent="." unique_id=8014208]
 
-; The spectator camera: on from the start, driven by ObserverArena (keys,
-; the screen edges, the wheel, following the selected NPC).
-[node name="ArenaCamera" parent="." instance=ExtResource("12_cam")]
+[node name="ArenaCamera" parent="." unique_id=750649281 instance=ExtResource("12_cam")]
+editor_description = "The spectator camera: on from the start, driven by ObserverArena (keys,
+the screen edges, the wheel, following the selected NPC)."
 process_mode = 3
 enabled = false
 zoom = Vector2(0.25, 0.25)
@@ -50,26 +50,26 @@ position_smoothing_speed = 10.0
 drag_horizontal_enabled = false
 drag_vertical_enabled = false
 
-; Never set up: there is no player. CombatScene needs the node.
-[node name="PlayerHUD" parent="." instance=ExtResource("5_hud")]
+[node name="PlayerHUD" parent="." unique_id=1300913149 instance=ExtResource("5_hud")]
+editor_description = "Never set up: there is no player. CombatScene needs the node."
 visible = false
 
-[node name="GameOver" parent="." instance=ExtResource("10_gameover")]
+[node name="GameOver" parent="." unique_id=275357701 instance=ExtResource("10_gameover")]
 
-[node name="PauseMenu" parent="." instance=ExtResource("9_pause")]
+[node name="PauseMenu" parent="." unique_id=1771329268 instance=ExtResource("9_pause")]
 
-[node name="WindsTimer" type="Timer" parent="."]
+[node name="WindsTimer" type="Timer" parent="." unique_id=353806043]
 wait_time = 20.0
 autostart = true
 
-; Not played: the NPCs start at once. CombatScene needs the nodes.
-[node name="Intro" type="CanvasLayer" parent="."]
+[node name="Intro" type="CanvasLayer" parent="." unique_id=901247525]
+editor_description = "Not played: the NPCs start at once. CombatScene needs the nodes."
 layer = 2
 visible = false
 
-[node name="IntroAnimation" parent="Intro" instance=ExtResource("11_intro")]
+[node name="IntroAnimation" parent="Intro" unique_id=1735253650 instance=ExtResource("11_intro")]
 
-[node name="ExpeditionDirector" type="Node" parent="."]
+[node name="ExpeditionDirector" type="Node" parent="." unique_id=1348890502]
 script = ExtResource("2_director")
 
 [connection signal="timeout" from="WindsTimer" to="." method="_on_WindsTimer_timeout"]

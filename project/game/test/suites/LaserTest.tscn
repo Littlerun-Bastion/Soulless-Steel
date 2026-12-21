@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dwgydtc0ruv8y"]
 
-[ext_resource type="Script" path="res://game/test/suites/LaserTest.gd" id="1_laser"]
+[ext_resource type="Script" uid="uid://bpt0wip0n0hq5" path="res://game/test/suites/LaserTest.gd" id="1_laser"]
 
-[node name="LaserTest" type="Node"]
+[node name="LaserTest" type="Node" unique_id=1739937860]
 script = ExtResource("1_laser")

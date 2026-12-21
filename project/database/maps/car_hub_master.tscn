@@ -1,45 +1,45 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cvgosnf2h5rg0"]
 
-[ext_resource type="Script" uid="uid://cvuj4dem66ujh" path="res://database/maps/Map.gd" id="map"]
-[ext_resource type="PackedScene" path="res://database/maps/car_hub_generated.tscn" id="generated"]
-[ext_resource type="PackedScene" path="res://game/arena/StartPoint.tscn" id="start"]
+[ext_resource type="Script" uid="uid://dsegr1pe7xsvg" path="res://game/map/EditorOnly.gd" id="editor_only"]
 [ext_resource type="PackedScene" uid="uid://dwf22ocgt8ucl" path="res://game/arena/ExitPoint.tscn" id="exit"]
-[ext_resource type="Script" path="res://game/map/EditorOnly.gd" id="editor_only"]
-[ext_resource type="Texture2D" path="res://assets/images/map/car_hub/mockup_reference.png" id="mockup"]
+[ext_resource type="Script" uid="uid://crlxp027p01gk" path="res://game/hub/HubFacility.gd" id="facility"]
+[ext_resource type="PackedScene" uid="uid://bcjimj0dmytli" path="res://database/maps/car_hub_generated.tscn" id="generated"]
+[ext_resource type="Script" uid="uid://cvuj4dem66ujh" path="res://database/maps/Map.gd" id="map"]
+[ext_resource type="Texture2D" uid="uid://bvnfaui0dvo5m" path="res://assets/images/map/car_hub/mockup_reference.png" id="mockup"]
 [ext_resource type="Resource" path="res://assets/maps/car_hub/props.res" id="props"]
-[ext_resource type="Script" path="res://game/map/props/PropSpawner.gd" id="spawner"]
-[ext_resource type="Script" path="res://game/hub/HubFacility.gd" id="facility"]
+[ext_resource type="Script" uid="uid://b6crm0dv227tv" path="res://game/map/props/PropSpawner.gd" id="spawner"]
+[ext_resource type="PackedScene" path="res://game/arena/StartPoint.tscn" id="start"]
 
 [sub_resource type="NavigationPolygon" id="NavPoly_Map"]
 vertices = PackedVector2Array(-16000, -16000, 16000, -16000, 16000, 16000, -16000, 16000)
 polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3)])
 outlines = Array[PackedVector2Array]([PackedVector2Array(-16000, -16000, 16000, -16000, 16000, 16000, -16000, 16000)])
 
-; The hub of the Continental African Republic: the map game/hub/Hub.tscn loads. Hand-made content lives here; the
-; generator never rewrites this file once it exists.
-;   BG/Generated   the generated city (car_hub_generated.tscn), regenerated
-;                  by tools/helwan_map
-;   KeepOut        Polygon2D children: the generator builds nothing and
-;                  spawns no props inside them; rerun it after drawing one.
-;   DistrictZones  Polygon2D children with a "district" metadata
-;                  (residential, industrial, market or farmland): the
-;                  district painted by hand wins over the generator's.
-;   The outer border band of the map (MapBounds in the generated scene) is
-;   closed to mechas; markers stay in the play area inside it.
-;   PropSpawner    PropZone and PropSpawnPoint children add or clear props.
-;   Overheads      add OverheadPath (Line2D) children for more overpasses.
-;   Buildings      hand-made buildings (draw a KeepOut round each).
-[node name="CarHub" type="Node2D"]
+[node name="CarHub" type="Node2D" unique_id=341016920]
+editor_description = "The hub of the Continental African Republic: the map game/hub/Hub.tscn loads. Hand-made content lives here; the
+generator never rewrites this file once it exists.
+  BG/Generated   the generated city (car_hub_generated.tscn), regenerated
+                 by tools/helwan_map
+  KeepOut        Polygon2D children: the generator builds nothing and
+                 spawns no props inside them; rerun it after drawing one.
+  DistrictZones  Polygon2D children with a \"district\" metadata
+                 (residential, industrial, market or farmland): the
+                 district painted by hand wins over the generator's.
+  The outer border band of the map (MapBounds in the generated scene) is
+  closed to mechas; markers stay in the play area inside it.
+  PropSpawner    PropZone and PropSpawnPoint children add or clear props.
+  Overheads      add OverheadPath (Line2D) children for more overpasses.
+  Buildings      hand-made buildings (draw a KeepOut round each)."
 script = ExtResource("map")
 site_name = "CAR Hub"
 
-[node name="BG" type="Node2D" parent="."]
+[node name="BG" type="Node2D" parent="." unique_id=570146593]
 
-[node name="Generated" parent="BG" instance=ExtResource("generated")]
+[node name="Generated" parent="BG" unique_id=1349665831 instance=ExtResource("generated")]
 
-; Where props go: the generator's spawn points, plus PropZone (CLEAR or
-; SCATTER areas) and PropSpawnPoint (single props) children added by hand.
-[node name="PropSpawner" type="Node2D" parent="." node_paths=PackedStringArray("building_field")]
+[node name="PropSpawner" type="Node2D" parent="." unique_id=453217037 node_paths=PackedStringArray("building_field")]
+editor_description = "Where props go: the generator's spawn points, plus PropZone (CLEAR or
+SCATTER areas) and PropSpawnPoint (single props) children added by hand."
 script = ExtResource("spawner")
 spawn_set = ExtResource("props")
 building_field = NodePath("../BG/Generated/BuildingField")
@@ -52,146 +52,141 @@ kept_share = Dictionary[String, float]({
 "vehicle_wreck": 0.3
 })
 
-; Hand-placed elevated structures (OverheadPath children), above foliage.
-[node name="Overheads" type="Node2D" parent="."]
+[node name="Overheads" type="Node2D" parent="." unique_id=1333180669]
+editor_description = "Hand-placed elevated structures (OverheadPath children), above foliage."
 z_index = 3
 
-[node name="SurfaceOverlays" type="Node2D" parent="."]
+[node name="SurfaceOverlays" type="Node2D" parent="." unique_id=1876763096]
 
-[node name="Decals" type="Node2D" parent="."]
+[node name="Decals" type="Node2D" parent="." unique_id=204946512]
 
-; Map.gd expects these containers to exist, even when empty.
-[node name="Bushes" type="Node2D" parent="."]
+[node name="Bushes" type="Node2D" parent="." unique_id=468140149]
+editor_description = "Map.gd expects these containers to exist, even when empty."
 
-[node name="Props" type="Node2D" parent="."]
+[node name="Props" type="Node2D" parent="." unique_id=2028848087]
 
-[node name="Walls" type="Node2D" parent="."]
+[node name="Walls" type="Node2D" parent="." unique_id=287891385]
 
-[node name="Trees" type="Node2D" parent="."]
+[node name="Trees" type="Node2D" parent="." unique_id=607336223]
 
-[node name="Buildings" type="Node2D" parent="."]
+[node name="Buildings" type="Node2D" parent="." unique_id=337702995]
 
-[node name="Texts" type="Node2D" parent="."]
+[node name="Texts" type="Node2D" parent="." unique_id=538989668]
 
-[node name="Triggers" type="Node2D" parent="."]
+[node name="Triggers" type="Node2D" parent="." unique_id=1082660588]
 
-; The way out to an expedition: across the north road, against the edge of
-; the play area. Found at runtime via the "exit_point" group; the Hub only
-; lets it take the pilot once a deployment is cleared.
-[node name="Exits" type="Node2D" parent="."]
+[node name="Exits" type="Node2D" parent="." unique_id=663872135]
+editor_description = "The way out to an expedition: across the north road, against the edge of
+the play area. Found at runtime via the \"exit_point\" group; the Hub only
+lets it take the pilot once a deployment is cleared."
 
-[node name="Exit_N" parent="Exits" instance=ExtResource("exit")]
+[node name="Exit_N" parent="Exits" unique_id=942519027 instance=ExtResource("exit")]
 position = Vector2(-800, -15780)
 size = Vector2(640, 440)
 label = "DEPLOY"
 
-; Where the pilot arrives. The first is the default (a boot, a return from
-; the Simulator's modes); Home.go names the others: by the Hangar, on the
-; road in after an expedition. The first and Hangar are in the lane into the
-; Hangar's bay, 22 m out of its open side.
-[node name="StartPositions" type="Node2D" parent="."]
+[node name="StartPositions" type="Node2D" parent="." unique_id=57015363]
+editor_description = "Where the pilot arrives. The first is the default (a boot, a return from
+the Simulator's modes); Home.go names the others: by the Hangar, on the
+road in after an expedition. The first and Hangar are in the lane into the
+Hangar's bay, 22 m out of its open side."
 
-[node name="Pos1" parent="StartPositions" instance=ExtResource("start")]
+[node name="Pos1" parent="StartPositions" unique_id=418335061 instance=ExtResource("start")]
 position = Vector2(-1008, -14542)
 
-[node name="Hangar" parent="StartPositions" instance=ExtResource("start")]
+[node name="Hangar" parent="StartPositions" unique_id=557541041 instance=ExtResource("start")]
 position = Vector2(-1008, -14542)
 
-[node name="Road" parent="StartPositions" instance=ExtResource("start")]
+[node name="Road" parent="StartPositions" unique_id=1073758545 instance=ExtResource("start")]
 position = Vector2(-280, -14560)
 
-; Nothing spawns in the hub; Map.gd reads these containers when they exist.
-[node name="SpawnZones" type="Node2D" parent="."]
+[node name="SpawnZones" type="Node2D" parent="." unique_id=214355153]
+editor_description = "Nothing spawns in the hub; Map.gd reads these containers when they exist."
 
-[node name="CystSites" type="Node2D" parent="."]
+[node name="CystSites" type="Node2D" parent="." unique_id=934830722]
 
-; The pilot's home functions, each at the door of a building on the strip
-; (HubFacility; the Hangar on the pad of the bay under the tower crane): a
-; grey bracket box on the HUD, an arrow to it from far
-; away, and Interact within reach. `function` is one of Hub.FUNCTIONS; the
-; same thing opens from its Mech OS tile.
-[node name="Facilities" type="Node2D" parent="."]
+[node name="Facilities" type="Node2D" parent="." unique_id=459677257]
+editor_description = "The pilot's home functions, each at the door of a building on the strip
+(HubFacility; the Hangar on the pad of the bay under the tower crane): a
+grey bracket box on the HUD, an arrow to it from far
+away, and Interact within reach. `function` is one of Hub.FUNCTIONS; the
+same thing opens from its Mech OS tile."
 
-[node name="Hangar" type="Node2D" parent="Facilities"]
+[node name="Hangar" type="Node2D" parent="Facilities" unique_id=159710417]
 position = Vector2(-1440, -14460)
 script = ExtResource("facility")
 function = "hangar"
 display_name = "Hangar"
 interact_verb = "ENTER"
 
-[node name="Warehouse" type="Node2D" parent="Facilities"]
+[node name="Warehouse" type="Node2D" parent="Facilities" unique_id=1483296599]
 position = Vector2(380, -10600)
 script = ExtResource("facility")
 function = "stash"
 display_name = "Warehouse"
 interact_verb = "OPEN"
 
-[node name="Dispatch" type="Node2D" parent="Facilities"]
+[node name="Dispatch" type="Node2D" parent="Facilities" unique_id=348571284]
 position = Vector2(540, -9480)
 script = ExtResource("facility")
 function = "deployments"
 display_name = "Dispatch"
-interact_verb = "USE"
 
-[node name="Simulator" type="Node2D" parent="Facilities"]
+[node name="Simulator" type="Node2D" parent="Facilities" unique_id=1492077235]
 position = Vector2(-1900, -15180)
 script = ExtResource("facility")
 function = "simulator"
 display_name = "Simulator"
-interact_verb = "USE"
 
-[node name="Workshop" type="Node2D" parent="Facilities"]
+[node name="Workshop" type="Node2D" parent="Facilities" unique_id=1703156883]
 position = Vector2(-960, -1760)
 script = ExtResource("facility")
 function = "fabricator"
 display_name = "Workshop"
-interact_verb = "USE"
 
-[node name="MaterialsYard" type="Node2D" parent="Facilities"]
+[node name="MaterialsYard" type="Node2D" parent="Facilities" unique_id=1029045082]
 position = Vector2(-2340, -2200)
 script = ExtResource("facility")
 function = "materials"
 display_name = "Materials Yard"
 interact_verb = "OPEN"
 
-[node name="WorksOffice" type="Node2D" parent="Facilities"]
+[node name="WorksOffice" type="Node2D" parent="Facilities" unique_id=102078143]
 position = Vector2(840, -2540)
 script = ExtResource("facility")
 function = "facilities"
 display_name = "Works Office"
-interact_verb = "USE"
 
-[node name="CommsPost" type="Node2D" parent="Facilities"]
+[node name="CommsPost" type="Node2D" parent="Facilities" unique_id=2019930667]
 position = Vector2(4020, -2960)
 script = ExtResource("facility")
 function = "net"
 display_name = "Comms Post"
-interact_verb = "USE"
 
-; One square over the play area (the map less its border band).
-[node name="NavigationRegion2D" type="NavigationRegion2D" parent="."]
+[node name="NavigationRegion2D" type="NavigationRegion2D" parent="." unique_id=1806831801]
+editor_description = "One square over the play area (the map less its border band)."
 navigation_polygon = SubResource("NavPoly_Map")
 
-; The generator reads the Polygon2D children of KeepOut (position, rotation,
-; scale and polygon; KeepOut itself must stay at the origin). Editor only.
-[node name="KeepOut" type="Node2D" parent="."]
+[node name="KeepOut" type="Node2D" parent="." unique_id=1713182394]
+editor_description = "The generator reads the Polygon2D children of KeepOut (position, rotation,
+scale and polygon; KeepOut itself must stay at the origin). Editor only."
 script = ExtResource("editor_only")
 
-; The generator reads the Polygon2D children of DistrictZones the same way,
-; each with metadata/district = "industrial" (or residential, market,
-; farmland). A painted polygon wins over the generator; a later one wins
-; over an earlier one. DistrictZones itself must stay at the origin. Editor
-; only.
-[node name="DistrictZones" type="Node2D" parent="."]
+[node name="DistrictZones" type="Node2D" parent="." unique_id=478470666]
+editor_description = "The generator reads the Polygon2D children of DistrictZones the same way,
+each with metadata/district = \"industrial\" (or residential, market,
+farmland). A painted polygon wins over the generator; a later one wins
+over an earlier one. DistrictZones itself must stay at the origin. Editor
+only."
 script = ExtResource("editor_only")
 
-; Editor-only guides, removed when the game runs. The mockup is hidden; show
-; it to compare. Scale 40.0 makes its 1000 px cover the whole map.
-[node name="Reference" type="Node2D" parent="."]
+[node name="Reference" type="Node2D" parent="." unique_id=348093209]
+editor_description = "Editor-only guides, removed when the game runs. The mockup is hidden; show
+it to compare. Scale 40.0 makes its 1000 px cover the whole map."
 script = ExtResource("editor_only")
 
-[node name="MockupUnderlay" type="Sprite2D" parent="Reference"]
+[node name="MockupUnderlay" type="Sprite2D" parent="Reference" unique_id=1032751735]
 visible = false
 modulate = Color(1, 1, 1, 0.5)
-scale = Vector2(40.0, 40.0)
+scale = Vector2(40, 40)
 texture = ExtResource("mockup")

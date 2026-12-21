@@ -1,19 +1,16 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://pnqbuqx8srl1"]
 
-[ext_resource type="Script" path="res://database/parts/weapon.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://oo5s1k62ue3h" path="res://database/parts/weapon.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://cgg3uvgbgm8pg" path="res://assets/images/mechas/shoulder_weapons/MA-RM9x2/MA-RM9x2.png" id="2_pv"]
 [ext_resource type="PackedScene" uid="uid://byovnld2knw84" path="res://game/ui/effects/SmallMissileMuzzleFlash.tscn" id="3_flash"]
-[ext_resource type="PackedScene" path="res://database/parts/projectiles/RP6_rocket.tscn" id="4_projectile"]
+[ext_resource type="PackedScene" uid="uid://ch3wp56yhwl0p" path="res://database/parts/projectiles/RP6_rocket.tscn" id="4_projectile"]
 [ext_resource type="Texture2D" uid="uid://da0icna6o22o7" path="res://assets/images/mechas/shoulder_weapons/MA-RM9x2/MA-RM9x2_sub.png" id="5_sub"]
 [ext_resource type="Texture2D" uid="uid://navhn1e854le" path="res://assets/images/mechas/shoulder_weapons/MA-RM9x2/MA-RM9x2_main.png" id="6_main"]
 [ext_resource type="Texture2D" uid="uid://wv8sui1ntmi2" path="res://assets/images/mechas/shoulder_weapons/MA-RM9x2/MA-RM9x2_glow.png" id="7_glow"]
 
-[node name="Part" type="Node"]
+[node name="Part" type="Node" unique_id=2135934868]
 script = ExtResource("1_script")
 part_name = "MA-RP6"
-ai_engage_range = 1500
-tech_tier = 1
-composition = Dictionary[String, int]({"steel": 800, "copper": 60, "oil": 26000, "energetics": 8})
 manufacturer_name = "Martel Shipping and SAV Manufacturing"
 manufacturer_name_short = "Martel"
 tagline = "Rocket Pod"
@@ -21,6 +18,13 @@ tags = Array[String](["shoulder_weapon"])
 price = 780.0
 weight = 1.5
 image = ExtResource("2_pv")
+composition = Dictionary[String, int]({
+"copper": 60,
+"energetics": 8,
+"oil": 26000,
+"steel": 800
+})
+ai_engage_range = 1500
 muzzle_flash = ExtResource("3_flash")
 projectile = ExtResource("4_projectile")
 fire_rate = 0.5
@@ -38,25 +42,25 @@ scatter_radius = 120.0
 barrage_count = 6
 barrage_interval = 0.08
 
-[node name="Sub" type="Sprite2D" parent="."]
+[node name="Sub" type="Sprite2D" parent="." unique_id=1192291747]
 texture = ExtResource("5_sub")
 
-[node name="Main" type="Sprite2D" parent="."]
+[node name="Main" type="Sprite2D" parent="." unique_id=1689586765]
 texture = ExtResource("6_main")
 
-[node name="Glow" type="Sprite2D" parent="."]
+[node name="Glow" type="Sprite2D" parent="." unique_id=1345497469]
 texture = ExtResource("7_glow")
 
-[node name="AttachPos" type="Marker2D" parent="."]
+[node name="AttachPos" type="Marker2D" parent="." unique_id=845750613]
 position = Vector2(0, 20)
 
-[node name="EjectorPos" type="Marker2D" parent="."]
+[node name="EjectorPos" type="Marker2D" parent="." unique_id=1116713979]
 position = Vector2(8, 20)
 
-[node name="ShootingPosArray" type="Node2D" parent="."]
+[node name="ShootingPosArray" type="Node2D" parent="." unique_id=504186546]
 
-[node name="ShootingPos" type="Marker2D" parent="ShootingPosArray"]
+[node name="ShootingPos" type="Marker2D" parent="ShootingPosArray" unique_id=1056811985]
 position = Vector2(-6, -60)
 
-[node name="ShootingPos2" type="Marker2D" parent="ShootingPosArray"]
+[node name="ShootingPos2" type="Marker2D" parent="ShootingPosArray" unique_id=1476110388]
 position = Vector2(6, -60)

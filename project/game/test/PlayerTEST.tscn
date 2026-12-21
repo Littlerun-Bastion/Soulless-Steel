@@ -1,8 +1,7 @@
-[gd_scene load_steps=2 format=2]
+[gd_scene format=3 uid="uid://bkprxvudjla7w"]
 
-[ext_resource path="res://game/mecha/player/Player.tscn" type="PackedScene" id=1]
+[ext_resource type="PackedScene" uid="uid://cgrq82l583gkv" path="res://game/mecha/player/Player.tscn" id="1"]
 
-[node name="PlayerTest" type="Node2D"]
+[node name="PlayerTest" type="Node2D" unique_id=1730449423]
 
-[node name="Player" parent="." instance=ExtResource( 1 )]
-use_debug_loadout = true
+[node name="Player" parent="." unique_id=276125020 instance=ExtResource("1")]

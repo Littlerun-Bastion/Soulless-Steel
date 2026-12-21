@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://3vg2ef234aot"]
 
-[ext_resource type="Script" path="res://game/onboarding/SavReboot.gd" id="1_reboot"]
+[ext_resource type="Script" uid="uid://c3gcok8lerfu5" path="res://game/onboarding/SavReboot.gd" id="1_reboot"]
 
-[node name="SavReboot" type="CanvasLayer"]
+[node name="SavReboot" type="CanvasLayer" unique_id=895903801]
 script = ExtResource("1_reboot")

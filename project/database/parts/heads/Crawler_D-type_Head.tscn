@@ -1,6 +1,6 @@
-[gd_scene load_steps=8 format=3 uid="uid://o7t8pq1jyj3g"]
+[gd_scene format=3 uid="uid://o7t8pq1jyj3g"]
 
-[ext_resource type="Script" path="res://database/parts/head.gd" id="1_mg7rs"]
+[ext_resource type="Script" uid="uid://c08rko1hxtavu" path="res://database/parts/head.gd" id="1_mg7rs"]
 [ext_resource type="Texture2D" uid="uid://bs45ymct1w1tt" path="res://assets/images/mechas/heads/Crawler D-type/Crawler_D-type_head_pv.png" id="2_iprcr"]
 [ext_resource type="Texture2D" uid="uid://d1q40vbwcikt4" path="res://game/fx/Heatmaps/NVRed.tres" id="3_2kame"]
 [ext_resource type="Texture2D" uid="uid://d2wkoaun4ou2c" path="res://assets/images/mechas/heads/Crawler D-type/Crawler_D-type_head_sub.png" id="4_xagr0"]
@@ -8,31 +8,36 @@
 [ext_resource type="Material" path="res://database/parts/part_glow_canvas.tres" id="6_y6a6w"]
 [ext_resource type="Texture2D" uid="uid://cmnp6uudp2yiu" path="res://assets/images/mechas/heads/Crawler D-type/Crawler_D-type_head_glow.png" id="7_5u21o"]
 
-[node name="Part" type="Node2D"]
+[node name="Part" type="Node2D" unique_id=1867788923]
 script = ExtResource("1_mg7rs")
 part_name = "Crawler D-type Head"
-frame = "Crawler D-type"
-price = 620.0
-tech_tier = 2
-composition = Dictionary[String, int]({"steel": 1000, "copper": 750, "electronics": 40, "neural_biomatter": 2, "avidendrites": 2})
 manufacturer_name = "Nomhoyi Superheavy"
 manufacturer_name_short = "Nomhoyi"
 tagline = "CWDH"
+price = 620.0
+tech_tier = 2
+composition = Dictionary[String, int]({
+"avidendrites": 2,
+"copper": 750,
+"electronics": 40,
+"neural_biomatter": 2,
+"steel": 1000
+})
+frame = "Crawler D-type"
 description = "Quite heavy head model with a unique visual sensor layout that grants 225 degrees of full-complement sight. Incredibly well protected and equipped with a best-in-class sensor suite and stabilization. Comes at a hefty price tag."
 image = ExtResource("2_iprcr")
 heatmap = ExtResource("3_2kame")
 accuracy_modifier = 1.5
-visual_range = 150
 weight = 8.5
 
-[node name="Sub" type="Sprite2D" parent="."]
+[node name="Sub" type="Sprite2D" parent="." unique_id=1675549370]
 texture = ExtResource("4_xagr0")
 
-[node name="Main" type="Sprite2D" parent="."]
+[node name="Main" type="Sprite2D" parent="." unique_id=1152441811]
 texture = ExtResource("5_mupsw")
 
-[node name="Glow" type="Sprite2D" parent="."]
+[node name="Glow" type="Sprite2D" parent="." unique_id=1892929437]
 material = ExtResource("6_y6a6w")
 texture = ExtResource("7_5u21o")
 
-[node name="Collision" type="Polygon2D" parent="."]
+[node name="Collision" type="Polygon2D" parent="." unique_id=1745924359]

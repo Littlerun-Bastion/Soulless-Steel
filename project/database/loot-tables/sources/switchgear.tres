@@ -1,12 +1,12 @@
-[gd_resource type="Resource" script_class="SalvageLoot" format=3]
+[gd_resource type="Resource" script_class="SalvageLoot" format=3 uid="uid://1gxdcgc5yk1a"]
 
-[ext_resource type="Script" path="res://game/map/salvage/SalvageLoot.gd" id="loot"]
-[ext_resource type="Script" path="res://game/map/salvage/SalvageLootEntry.gd" id="entry"]
-[ext_resource type="Resource" path="res://database/items/salvage/bulk_copper.tres" id="item_0"]
-[ext_resource type="Resource" path="res://database/items/salvage/control_cabinet.tres" id="item_1"]
-[ext_resource type="Resource" path="res://database/items/salvage/wiring_harness.tres" id="item_2"]
-[ext_resource type="Resource" path="res://database/items/salvage/bulk_electronics.tres" id="item_3"]
-[ext_resource type="Resource" path="res://database/items/salvage/cable_drum.tres" id="item_4"]
+[ext_resource type="Script" uid="uid://dbwl10u1vl2st" path="res://game/map/salvage/SalvageLootEntry.gd" id="entry"]
+[ext_resource type="Resource" uid="uid://blwolv7mibfmo" path="res://database/items/salvage/bulk_copper.tres" id="item_0"]
+[ext_resource type="Resource" uid="uid://duxtgqkqkh2rx" path="res://database/items/salvage/control_cabinet.tres" id="item_1"]
+[ext_resource type="Resource" uid="uid://bdruwls4v4wmj" path="res://database/items/salvage/wiring_harness.tres" id="item_2"]
+[ext_resource type="Resource" uid="uid://dgjd5dmac0sv2" path="res://database/items/salvage/bulk_electronics.tres" id="item_3"]
+[ext_resource type="Resource" uid="uid://d12vqaqvtw5hg" path="res://database/items/salvage/cable_drum.tres" id="item_4"]
+[ext_resource type="Script" uid="uid://7ma0olvj2lqs" path="res://game/map/salvage/SalvageLoot.gd" id="loot"]
 
 [sub_resource type="Resource" id="e0"]
 script = ExtResource("entry")
@@ -18,7 +18,6 @@ count = Vector2i(1, 2)
 script = ExtResource("entry")
 item = ExtResource("item_1")
 chance = 0.6
-count = Vector2i(1, 1)
 
 [sub_resource type="Resource" id="e2"]
 script = ExtResource("entry")
@@ -30,13 +29,11 @@ count = Vector2i(1, 2)
 script = ExtResource("entry")
 item = ExtResource("item_3")
 chance = 0.3
-count = Vector2i(1, 1)
 
 [sub_resource type="Resource" id="e4"]
 script = ExtResource("entry")
 item = ExtResource("item_4")
 chance = 0.25
-count = Vector2i(1, 1)
 
 [resource]
 script = ExtResource("loot")

@@ -111,7 +111,7 @@ var _faced_time := 0.0
 var _focus_dist := -1.0
 var _focus_rate := 0.0
 
-@onready var fisher_body: FisherBody = $Body as FisherBody
+@onready var fisher_body: FisherBody = $Body
 
 
 func _ready() -> void:

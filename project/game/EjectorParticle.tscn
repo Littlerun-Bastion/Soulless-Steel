@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3 uid="uid://vvkhuyy3i00d"]
+[gd_scene format=3 uid="uid://vvkhuyy3i00d"]
 
 [ext_resource type="Texture2D" uid="uid://csinlrodj6yvp" path="res://assets/images/fx/large_casing.png" id="1"]
 
@@ -10,7 +10,7 @@ colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 0.427451, 0.427451, 0.427451, 
 gradient = SubResource("Gradient_74w8t")
 
 [sub_resource type="Curve" id="110"]
-max_value = 1024.0
+_limits = [0.0, 1024.0, 0.0, 1.0]
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.12037, 0), -8.30769, 0.0, 1, 0, Vector2(0.157407, 1024), 27648.0, 0.0, 1, 0]
 point_count = 3
 
@@ -19,26 +19,24 @@ curve = SubResource("110")
 
 [sub_resource type="ParticleProcessMaterial" id="112"]
 particle_flag_disable_z = true
-gravity = Vector3(0, 0, 0)
+angle_min = -720.0
+angle_max = 720.0
 initial_velocity_min = 250.0
 initial_velocity_max = 400.0
-orbit_velocity_min = 0.0
-orbit_velocity_max = 0.0
+gravity = Vector3(0, 0, 0)
 damping_min = 100.0
 damping_max = 100.0
 damping_curve = SubResource("111")
-angle_min = -720.0
-angle_max = 720.0
 color_ramp = SubResource("GradientTexture1D_afl4r")
 
-[node name="EjectorParticle" type="GPUParticles2D"]
+[node name="EjectorParticle" type="GPUParticles2D" unique_id=744219957]
 position = Vector2(-1, 0)
 emitting = false
 amount = 1
-process_material = SubResource("112")
 texture = ExtResource("1")
 lifetime = 5.0
 one_shot = true
 speed_scale = 3.0
 fixed_fps = 120
-visibility_rect = Rect2(-5e+09, -5e+09, 1e+10, 1e+10)
+visibility_rect = Rect2(-5000000000, -5000000000, 10000000000, 10000000000)
+process_material = SubResource("112")

@@ -1,13 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c2a0ddx0agilq"]
 
 [ext_resource type="Texture2D" uid="uid://pvf64pd23xda" path="res://assets/images/fx/fire_cloud.png" id="1_cloud"]
-
-[sub_resource type="Curve" id="Curve_grow"]
-_data = [Vector2(0, 0.35), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
-point_count = 2
-
-[sub_resource type="CurveTexture" id="CurveTexture_grow"]
-curve = SubResource("Curve_grow")
 
 [sub_resource type="Gradient" id="Gradient_steam"]
 offsets = PackedFloat32Array(0, 0.15, 1)
@@ -15,6 +8,13 @@ colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.4, 1, 1, 1, 0)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_steam"]
 gradient = SubResource("Gradient_steam")
+
+[sub_resource type="Curve" id="Curve_grow"]
+_data = [Vector2(0, 0.35), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_grow"]
+curve = SubResource("Curve_grow")
 
 [sub_resource type="ParticleProcessMaterial" id="Material_steam"]
 particle_flag_disable_z = true
@@ -33,7 +33,7 @@ scale_max = 2.4
 scale_curve = SubResource("CurveTexture_grow")
 color_ramp = SubResource("GradientTexture1D_steam")
 
-[node name="HeatVent" type="GPUParticles2D"]
+[node name="HeatVent" type="GPUParticles2D" unique_id=409593651]
 emitting = false
 amount = 14
 texture = ExtResource("1_cloud")

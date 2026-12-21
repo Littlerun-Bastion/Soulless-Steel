@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://d1rk7iwyjnc4g"]
 
-[ext_resource type="Script" path="res://game/mecha/ItemUI.gd" id="1_qy32l"]
+[ext_resource type="Script" uid="uid://dtgibhhulhai1" path="res://game/mecha/ItemUI.gd" id="1_qy32l"]
 
-[node name="ItemUi" type="Panel"]
+[node name="ItemUi" type="Panel" unique_id=827444696]
 custom_minimum_size = Vector2(50, 50)
 offset_right = 50.0
 offset_bottom = 50.0
@@ -12,7 +12,7 @@ mouse_filter = 1
 theme_type_variation = &"ItemFrame"
 script = ExtResource("1_qy32l")
 
-[node name="Icon" type="TextureRect" parent="."]
+[node name="Icon" type="TextureRect" parent="." unique_id=57081300]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -25,7 +25,7 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Quantity" type="Label" parent="."]
+[node name="Quantity" type="Label" parent="." unique_id=1145031399]
 layout_mode = 1
 anchors_preset = -1
 anchor_top = 1.0
@@ -34,7 +34,6 @@ offset_left = 4.0
 offset_top = -22.0
 offset_right = 40.0
 grow_vertical = 0
-mouse_filter = 2
 theme_type_variation = &"LabelMetaBright"
 text = "1"
 vertical_alignment = 2

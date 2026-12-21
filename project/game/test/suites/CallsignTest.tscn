@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b62smu2fsf4qw"]
 
-[ext_resource type="Script" path="res://game/test/suites/CallsignTest.gd" id="1_callsign"]
+[ext_resource type="Script" uid="uid://df82c5psm7tq3" path="res://game/test/suites/CallsignTest.gd" id="1_callsign"]
 
-[node name="CallsignTest" type="Node"]
+[node name="CallsignTest" type="Node" unique_id=391709118]
 script = ExtResource("1_callsign")

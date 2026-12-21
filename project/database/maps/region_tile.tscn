@@ -1,18 +1,17 @@
-[gd_scene format=3 uid="uid://btestregiontile001"]
+[gd_scene format=3 uid="uid://c2ybndge18qsu"]
 
-; Empty 4k×4k region tile template — duplicate this scene and reskin it for
-; each region the artist produces (industrial, canyon, outpost, etc.).
-; Drop a 4096×4096 sprite into BG, place walls under Walls, props under Props.
-; The parent BigMap composes 5×5 instances of these in a grid.
+[node name="RegionTile" type="Node2D" unique_id=351992614]
+editor_description = "Empty 4k×4k region tile template — duplicate this scene and reskin it for
+each region the artist produces (industrial, canyon, outpost, etc.).
+Drop a 4096×4096 sprite into BG, place walls under Walls, props under Props.
+The parent BigMap composes 5×5 instances of these in a grid."
 
-[node name="RegionTile" type="Node2D"]
+[node name="BG" type="Sprite2D" parent="." unique_id=1891769253]
+editor_description = "Drop the 4k tile texture here.
+Recommended import: VRAM Compressed for runtime memory."
 
-[node name="BG" type="Sprite2D" parent="."]
-; Drop the 4k tile texture here.
-; Recommended import: VRAM Compressed for runtime memory.
+[node name="Walls" type="Node2D" parent="." unique_id=1006842450]
+editor_description = "StaticBody2D children for collision walls."
 
-[node name="Walls" type="Node2D" parent="."]
-; StaticBody2D children for collision walls.
-
-[node name="Props" type="Node2D" parent="."]
-; Decorative or non-collision props.
+[node name="Props" type="Node2D" parent="." unique_id=860056786]
+editor_description = "Decorative or non-collision props."

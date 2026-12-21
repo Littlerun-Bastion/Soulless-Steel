@@ -1,37 +1,43 @@
-[gd_scene load_steps=8 format=3 uid="uid://cssy5ewiq3x2c"]
+[gd_scene format=3 uid="uid://cssy5ewiq3x2c"]
 
 [ext_resource type="Material" path="res://database/parts/part_glow_canvas.tres" id="1"]
 [ext_resource type="Texture2D" uid="uid://dt0utdf7l8fb6" path="res://assets/images/mechas/heads/Percival/percival_head_sub.png" id="2"]
 [ext_resource type="Texture2D" uid="uid://cnrrumysqgqb" path="res://assets/images/mechas/heads/Percival/percival_head_main.png" id="3"]
-[ext_resource type="Script" path="res://database/parts/head.gd" id="4"]
+[ext_resource type="Script" uid="uid://c08rko1hxtavu" path="res://database/parts/head.gd" id="4"]
 [ext_resource type="Texture2D" uid="uid://d2ntcn5cnv8ah" path="res://assets/images/mechas/heads/Percival/percival_head_glow.png" id="5"]
 [ext_resource type="Texture2D" uid="uid://df8aij0flhom3" path="res://game/fx/Heatmaps/NVGreen.tres" id="6"]
 [ext_resource type="Texture2D" uid="uid://dfk1bd7qa7t6o" path="res://assets/images/mechas/heads/Percival/percival_head_PV.png" id="7"]
 
-[node name="Part" type="Node2D"]
+[node name="Part" type="Node2D" unique_id=1643228514]
 script = ExtResource("4")
 part_name = "Percival-Head"
-frame = "Percival"
-price = 900.0
-tech_tier = 3
-composition = Dictionary[String, int]({"steel": 1250, "copper": 470, "electronics": 60, "neural_biomatter": 4, "avidendrites": 5})
 manufacturer_name = "Claymore International"
 manufacturer_name_short = "Claymore"
 tagline = "PCVH"
+price = 900.0
+tech_tier = 3
+composition = Dictionary[String, int]({
+"avidendrites": 5,
+"copper": 470,
+"electronics": 60,
+"neural_biomatter": 4,
+"steel": 1250
+})
+frame = "Percival"
 description = "Very lightweight head part with almost no defenses. Due to its light weight, it is incredibly unstable and offers zero aiming support."
 image = ExtResource("7")
 heatmap = ExtResource("6")
 accuracy_modifier = 1.1
 weight = 3.0
 
-[node name="Sub" type="Sprite2D" parent="."]
+[node name="Sub" type="Sprite2D" parent="." unique_id=1612612911]
 texture = ExtResource("2")
 
-[node name="Main" type="Sprite2D" parent="."]
+[node name="Main" type="Sprite2D" parent="." unique_id=611978659]
 texture = ExtResource("3")
 
-[node name="Glow" type="Sprite2D" parent="."]
+[node name="Glow" type="Sprite2D" parent="." unique_id=1367850033]
 material = ExtResource("1")
 texture = ExtResource("5")
 
-[node name="Collision" type="Polygon2D" parent="."]
+[node name="Collision" type="Polygon2D" parent="." unique_id=2061736948]

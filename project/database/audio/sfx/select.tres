@@ -1,14 +1,11 @@
-[gd_resource type="Resource" load_steps=3 format=3 uid="uid://mb1lfjb2fsu6"]
+[gd_resource type="Resource" format=3 uid="uid://mb1lfjb2fsu6"]
 
-[ext_resource type="Script" path="res://database/audio/SFX.gd" id="1"]
+[ext_resource type="Script" uid="uid://uf26lv7114g8" path="res://database/audio/SFX.gd" id="1"]
 [ext_resource type="AudioStream" uid="uid://bsvgt2t8aqjbo" path="res://assets/audio/sfx/ui/select.wav" id="2"]
 
 [resource]
 script = ExtResource("1")
 asset = ExtResource("2")
-base_db = 0.0
-random_db_var = 0.0
 base_pitch = 0.8
 random_pitch_var = 0.05
-attenuation = 1.0
 max_range = 10000

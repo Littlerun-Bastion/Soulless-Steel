@@ -6,15 +6,10 @@
 [resource]
 script = ExtResource("1")
 part_name = "Average Civ Grade"
-price = 400.0
-tech_tier = 1
-composition = Dictionary[String, int]({"copper": 500, "cells": 6000})
 manufacturer_name = "Martel Shipping and SAV Manufacturing"
-shield_capacity = 15.0
-shield_strength = 2.0
-shield_regen_rate = 1.0
-shield_break_cooldown = 3.0
-battery_capacity = 250.0
-power_output = 20.0
-weapon_power_rating = 0.33
+price = 400.0
+composition = Dictionary[String, int]({
+"cells": 6000,
+"copper": 500
+})
 weight = 7.92

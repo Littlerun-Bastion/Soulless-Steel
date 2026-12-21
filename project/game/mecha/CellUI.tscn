@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://driwwmdrnw183"]
 
-[ext_resource type="Script" path="res://game/mecha/CellUI.gd" id="1_388xl"]
+[ext_resource type="Script" uid="uid://d2ksg4wxg10q" path="res://game/mecha/CellUI.gd" id="1_388xl"]
 
-[node name="CellUi" type="Panel"]
+[node name="CellUi" type="Panel" unique_id=492617086]
 theme_type_variation = &"InventoryCell"
 script = ExtResource("1_388xl")

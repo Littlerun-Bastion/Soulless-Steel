@@ -1,9 +1,9 @@
-[gd_scene load_steps=3 format=3 uid="uid://bgumdc040nj1k"]
+[gd_scene format=3 uid="uid://bgumdc040nj1k"]
 
-[ext_resource type="Script" path="res://game/mecha/Decal.gd" id="1"]
+[ext_resource type="Script" uid="uid://ys3jo4yylaf1" path="res://game/mecha/Decal.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://d2pl4n8x6ug1b" path="res://assets/images/decals/bullet_hole_large.png" id="2"]
 
-[node name="Decal" type="Sprite2D"]
+[node name="Decal" type="Sprite2D" unique_id=1579881791]
 modulate = Color(1, 1, 1, 0.623529)
 light_mask = 0
 texture = ExtResource("2")

@@ -1,19 +1,20 @@
-[gd_scene load_steps=4 format=3 uid="uid://bd01lmrhwe4vs"]
+[gd_scene format=3 uid="uid://bd01lmrhwe4vs"]
 
-[ext_resource type="Script" path="res://game/ui/customizer/TopBarStatbox.gd" id="1_npjeb"]
+[ext_resource type="Script" uid="uid://3fmey7q3bcu7" path="res://game/ui/customizer/TopBarStatbox.gd" id="1_npjeb"]
 [ext_resource type="Theme" uid="uid://d1jq50hkufdkk" path="res://game/customizer_buttons_theme.tres" id="2_07037"]
 [ext_resource type="Theme" uid="uid://bsq5ybsckbso5" path="res://game/ui/MainTheme.tres" id="3_46qpv"]
 
-[node name="Statbox" type="Control"]
+[node name="Statbox" type="Control" unique_id=979405963]
 custom_minimum_size = Vector2(175, 45)
 layout_mode = 3
+anchors_preset = 0
 offset_right = 0.199951
 grow_horizontal = 2
 grow_vertical = 2
 size_flags_horizontal = 4
 script = ExtResource("1_npjeb")
 
-[node name="StatLabelMain" type="Label" parent="."]
+[node name="StatLabelMain" type="Label" parent="." unique_id=1134301547]
 layout_mode = 0
 offset_left = 65.7029
 offset_right = 183.703
@@ -22,7 +23,7 @@ theme = ExtResource("2_07037")
 theme_override_font_sizes/font_size = 50
 text = "40000"
 
-[node name="TitleLabel" type="Label" parent="."]
+[node name="TitleLabel" type="Label" parent="." unique_id=1293880670]
 layout_mode = 0
 offset_right = 118.0
 offset_bottom = 46.0
@@ -31,7 +32,7 @@ theme = ExtResource("2_07037")
 theme_override_font_sizes/font_size = 50
 text = "ARM"
 
-[node name="IncreaseIndicator" type="Label" parent="."]
+[node name="IncreaseIndicator" type="Label" parent="." unique_id=2066049774]
 layout_mode = 0
 offset_top = 25.0
 offset_right = 118.0
@@ -41,7 +42,7 @@ theme = ExtResource("2_07037")
 theme_override_font_sizes/font_size = 50
 text = "[+++]"
 
-[node name="ms" type="Label" parent="."]
+[node name="ms" type="Label" parent="." unique_id=82308800]
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0

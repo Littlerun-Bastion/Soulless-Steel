@@ -1,6 +1,6 @@
-﻿[gd_scene format=3]
+[gd_scene format=3 uid="uid://dtrodglkcokxf"]
 
-[ext_resource type="Script" path="res://game/test/suites/AoEDesignatorTest.gd" id="1_aoe"]
+[ext_resource type="Script" uid="uid://dttchss5nf57k" path="res://game/test/suites/AoEDesignatorTest.gd" id="1_aoe"]
 
-[node name="AoEDesignatorTest" type="Node"]
+[node name="AoEDesignatorTest" type="Node" unique_id=769551401]
 script = ExtResource("1_aoe")

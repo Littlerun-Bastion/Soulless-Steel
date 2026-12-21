@@ -1,23 +1,23 @@
-[gd_scene load_steps=4 format=2]
+[gd_scene format=3 uid="uid://caiin8xsyofcn"]
 
-[ext_resource path="res://assets/images/white_circle.png" type="Texture2D" id=1]
-[ext_resource path="res://assets/shaders/OutlineShader.tres" type="Material" id=2]
-[ext_resource path="res://assets/images/buildings/building_square_interior1.png" type="Texture2D" id=3]
+[ext_resource type="Texture2D" uid="uid://cupo7he6kafbs" path="res://assets/images/white_circle.png" id="1"]
+[ext_resource type="Material" uid="uid://co3srpqmbis5b" path="res://assets/shaders/OutlineShader.tres" id="2"]
+[ext_resource type="Texture2D" uid="uid://cpnnb4hcr752q" path="res://assets/images/buildings/building_square_interior1.png" id="3"]
 
-[node name="BuildingOutlineTest" type="Node2D"]
+[node name="BuildingOutlineTest" type="Node2D" unique_id=855859050]
 
-[node name="Background" type="Sprite2D" parent="."]
+[node name="Background" type="Sprite2D" parent="." unique_id=38888417]
 light_mask = 0
-texture = ExtResource( 3 )
+texture = ExtResource("3")
 
-[node name="Outline" type="Sprite2D" parent="."]
+[node name="Outline" type="Sprite2D" parent="." unique_id=1698280997]
 light_mask = 32
-material = ExtResource( 2 )
-texture = ExtResource( 3 )
+material = ExtResource("2")
+texture = ExtResource("3")
 
-[node name="PointLight2D" type="PointLight2D" parent="."]
-position = Vector2( 53, -57 )
-texture = ExtResource( 1 )
-texture_scale = 20.0
-mode = 2
+[node name="PointLight2D" type="PointLight2D" parent="." unique_id=1721963202]
+position = Vector2(53, -57)
+blend_mode = 2
 range_item_cull_mask = 32
+texture = ExtResource("1")
+texture_scale = 20.0

@@ -1,14 +1,11 @@
-[gd_resource type="Resource" script_class="MaterialData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="MaterialData" format=3 uid="uid://dp8kqpfqohcr6"]
 
-[ext_resource type="Script" path="res://database/materials/MaterialData.gd" id="1_material"]
+[ext_resource type="Script" uid="uid://8l8gnkicbowq" path="res://database/materials/MaterialData.gd" id="1_material"]
 
 [resource]
 script = ExtResource("1_material")
 id = "fissile_materials"
 display_name = "Fissile"
 origin = 1
-unit = "kg"
-display_unit = "kg"
-kg_per_unit = 1.0
 value = 66.0
 description = "Any fissile material a SAV generator can use, such as uranium or plutonium. Comes from the fuel cassettes of dead SAVs with higher-tier generators, and from the RTG cores of remote masts. Used in higher-tier generators."

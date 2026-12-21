@@ -1,19 +1,19 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://oi4l4v28bhxc"]
 
-[ext_resource type="Script" path="res://game/mecha/devices/Device.gd" id="1_device"]
-[ext_resource type="Texture2D" path="res://assets/images/mechas/projectiles/arend_missile_cone.png" id="2_sprite"]
+[ext_resource type="Script" uid="uid://dpjjyh1f2iyk4" path="res://game/mecha/devices/Device.gd" id="1_device"]
+[ext_resource type="Texture2D" uid="uid://cqskd60ldbpsx" path="res://assets/images/mechas/projectiles/arend_missile_cone.png" id="2_sprite"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_drone"]
 radius = 26.0
 
-[node name="Drone" type="StaticBody2D"]
+[node name="Drone" type="StaticBody2D" unique_id=248692496]
 z_index = 5
 script = ExtResource("1_device")
 kind = "drone"
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=547206755]
 scale = Vector2(2, 2)
 texture = ExtResource("2_sprite")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=365673665]
 shape = SubResource("CircleShape2D_drone")

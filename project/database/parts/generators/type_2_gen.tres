@@ -1,24 +1,25 @@
-[gd_resource type="Resource" load_steps=2 format=3 uid="uid://bb2nu3yewd3qx"]
+[gd_resource type="Resource" format=3 uid="uid://bb2nu3yewd3qx"]
 
-[ext_resource type="Script" path="res://database/parts/generator.gd" id="1"]
+[ext_resource type="Script" uid="uid://b2ej1ey0tx5hu" path="res://database/parts/generator.gd" id="1"]
+[ext_resource type="AudioStream" uid="uid://csm1i2ls3ycus" path="res://assets/audio/sfx/generator_ambient/test.mp3" id="1_8tl0i"]
 
 [resource]
 script = ExtResource("1")
 part_name = "Test Generator 2"
-price = 600.0
-tech_tier = 2
-composition = Dictionary[String, int]({"steel": 1000, "copper": 750, "cells": 4000, "nt_fluid": 10000, "fissile_materials": 2})
 manufacturer_name = "Test"
 tagline = "High Capacity"
-description = ""
+price = 600.0
+tech_tier = 2
+composition = Dictionary[String, int]({
+"cells": 4000,
+"copper": 750,
+"fissile_materials": 2,
+"nt_fluid": 10000,
+"steel": 1000
+})
 shield_capacity = 20.0
 shield_strength = 3.0
 shield_regen_rate = 1.5
-shield_break_cooldown = 3.0
-heat_dispersion = 125
-heat_capacity = 100
-idle_threshold = 12.0
 battery_capacity = 500.0
 power_output = 30.0
 weapon_power_rating = 0.66
-weight = 10.0

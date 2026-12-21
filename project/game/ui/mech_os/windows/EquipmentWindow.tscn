@@ -8,8 +8,8 @@
 offset_right = 420.0
 offset_bottom = 500.0
 script = ExtResource("2_r52rp")
-min_size = Vector2(420, 500)
 window_title = "EQUIPMENT"
+min_size = Vector2(420, 500)
 
 [node name="VBox" type="VBoxContainer" parent="Content" parent_id_path=PackedInt32Array(1619727558) index="0" unique_id=1857127572]
 layout_mode = 2
@@ -98,7 +98,7 @@ part_type = "shoulder_weapon"
 display_name = "LEFT SHOULDER"
 part_side = 0
 
-[node name="Internal" parent="Content/VBox/SlotContainer" index="11" instance=ExtResource("2_3bphn")]
+[node name="Internal" parent="Content/VBox/SlotContainer" index="11" unique_id=495943098 instance=ExtResource("2_3bphn")]
 visible = false
 layout_mode = 2
 part_type = "internal"

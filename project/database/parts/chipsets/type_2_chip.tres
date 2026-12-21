@@ -1,24 +1,18 @@
-[gd_resource type="Resource" load_steps=2 format=3 uid="uid://c8p0pnsrudb8x"]
+[gd_resource type="Resource" format=3 uid="uid://c8p0pnsrudb8x"]
 
-[ext_resource type="Script" path="res://database/parts/chipset.gd" id="1"]
+[ext_resource type="Script" uid="uid://ctdlbkpwbmy8q" path="res://database/parts/chipset.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
 part_name = "Test Chipset 2"
 manufacturer_name = "Test"
-manufacturer_name_short = ""
 tagline = "Narrow Field"
 price = 550.0
-tech_tier = 1
-composition = Dictionary[String, int]({"copper": 500, "electronics": 40, "noble_metals": 5})
-description = ""
+composition = Dictionary[String, int]({
+"copper": 500,
+"electronics": 40,
+"noble_metals": 5
+})
 can_lock = true
-accuracy_modifier = 1.0
 lock_on_speed = 2.0
-lock_on_duration = 5
 lock_on_reticle_size = 50
-lock_on_strength = 5
-has_radar = true
-loot_search_time = 1.0
-weight = 1.0
-tags = Array[String](["chipset"])

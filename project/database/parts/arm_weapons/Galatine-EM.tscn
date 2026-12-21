@@ -1,6 +1,6 @@
-[gd_scene load_steps=8 format=3 uid="uid://dlcdluiovubcl"]
+[gd_scene format=3 uid="uid://dlcdluiovubcl"]
 
-[ext_resource type="Script" path="res://database/parts/weapon.gd" id="1_ekwmf"]
+[ext_resource type="Script" uid="uid://oo5s1k62ue3h" path="res://database/parts/weapon.gd" id="1_ekwmf"]
 [ext_resource type="Texture2D" uid="uid://b03qjtanthiqu" path="res://assets/images/mechas/arm_weapons/Galatine-EM/Galatine-EM_pv.png" id="2_y7pf0"]
 [ext_resource type="PackedScene" uid="uid://ceiqfceq2wtwi" path="res://game/ui/effects/SmallBallisticMuzzleFlash.tscn" id="3_ht6wr"]
 [ext_resource type="PackedScene" uid="uid://dahbyunxfucvp" path="res://database/parts/projectiles/Galatine-EM_projectile.tscn" id="4_dyjq1"]
@@ -8,20 +8,25 @@
 [ext_resource type="Texture2D" uid="uid://b5pg1ig7jmhoq" path="res://assets/images/mechas/arm_weapons/Galatine-EM/Galatine-EM_main.png" id="6_n0ury"]
 [ext_resource type="Texture2D" uid="uid://dufv8jjypc172" path="res://assets/images/mechas/arm_weapons/Galatine-EM/Galatine-EM_glow.png" id="7_0lpwe"]
 
-[node name="Part" type="Node"]
+[node name="Part" type="Node" unique_id=289266673]
 script = ExtResource("1_ekwmf")
 part_name = "Galatine-EM"
-ai_engage_range = 1500
-tech_tier = 2
-composition = Dictionary[String, int]({"steel": 2970, "copper": 490, "electronics": 10, "noble_metals": 5})
 manufacturer_name = "Claymore International"
 manufacturer_name_short = "Claymore"
 tagline = "Canister Gun (EMP)"
-price = 1850.0
 tags = Array[String](["arm_weapon", "claymore"])
+price = 1850.0
 weight = 5.8
 description = "Essentially a heavily modified MA-H250, the Galatine fires a 25mm cartridge loaded with effect shells. This particular platform fires flash-capacitor EMP rounds that can scramble electronics and impair Shields."
 image = ExtResource("2_y7pf0")
+tech_tier = 2
+composition = Dictionary[String, int]({
+"copper": 490,
+"electronics": 10,
+"noble_metals": 5,
+"steel": 2970
+})
+ai_engage_range = 1500
 muzzle_flash = ExtResource("3_ht6wr")
 projectile = ExtResource("4_dyjq1")
 recoil_force = 1.0
@@ -41,22 +46,22 @@ impact_force = 8.0
 sound_max_range = 7500
 sound_att = 1.75
 
-[node name="Sub" type="Sprite2D" parent="."]
+[node name="Sub" type="Sprite2D" parent="." unique_id=1305973725]
 texture = ExtResource("5_uycb4")
 
-[node name="Main" type="Sprite2D" parent="."]
+[node name="Main" type="Sprite2D" parent="." unique_id=2088263950]
 texture = ExtResource("6_n0ury")
 
-[node name="Glow" type="Sprite2D" parent="."]
+[node name="Glow" type="Sprite2D" parent="." unique_id=3060804]
 texture = ExtResource("7_0lpwe")
 
-[node name="AttachPos" type="Marker2D" parent="."]
+[node name="AttachPos" type="Marker2D" parent="." unique_id=320845006]
 position = Vector2(13.4073, 26.0568)
 
-[node name="EjectorPos" type="Marker2D" parent="."]
+[node name="EjectorPos" type="Marker2D" parent="." unique_id=465414546]
 position = Vector2(-0.646783, 40.2722)
 
-[node name="ShootingPosArray" type="Node2D" parent="."]
+[node name="ShootingPosArray" type="Node2D" parent="." unique_id=17616499]
 
-[node name="ShootingPos" type="Marker2D" parent="ShootingPosArray"]
+[node name="ShootingPos" type="Marker2D" parent="ShootingPosArray" unique_id=1060239242]
 position = Vector2(0, -71.2815)

@@ -1,20 +1,20 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cc1luqw40v7hh"]
 
-[ext_resource type="Script" path="res://game/mecha/devices/Device.gd" id="1_device"]
-[ext_resource type="Texture2D" path="res://assets/images/light_sources/light_point_soft.png" id="2_light"]
+[ext_resource type="Script" uid="uid://dpjjyh1f2iyk4" path="res://game/mecha/devices/Device.gd" id="1_device"]
+[ext_resource type="Texture2D" uid="uid://c5biylaxbd3px" path="res://assets/images/light_sources/light_point_soft.png" id="2_light"]
 
-[node name="Flare" type="StaticBody2D"]
+[node name="Flare" type="StaticBody2D" unique_id=819902468]
 z_index = 5
 script = ExtResource("1_device")
 kind = "flare"
 destructible = false
 reveal_everyone = true
 
-[node name="Glow" type="Sprite2D" parent="."]
+[node name="Glow" type="Sprite2D" parent="." unique_id=2101886760]
 scale = Vector2(0.8, 0.8)
 texture = ExtResource("2_light")
 
-[node name="Light" type="PointLight2D" parent="."]
+[node name="Light" type="PointLight2D" parent="." unique_id=253795274]
 energy = 1.3
 range_layer_max = 2
 range_item_cull_mask = 2

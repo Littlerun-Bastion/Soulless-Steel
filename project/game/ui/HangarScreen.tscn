@@ -1,14 +1,14 @@
-[gd_scene load_steps=7 format=3 uid="uid://c1bupwppgtkov"]
+[gd_scene format=3 uid="uid://c1bupwppgtkov"]
 
-[ext_resource type="Script" path="res://game/ui/HangarScreen.gd" id="1_6y6oh"]
+[ext_resource type="Script" uid="uid://dphr5r2apxefo" path="res://game/ui/HangarScreen.gd" id="1_6y6oh"]
 [ext_resource type="PackedScene" uid="uid://cbjnlqrdalvrn" path="res://game/mecha/Mecha.tscn" id="1_p705l"]
 [ext_resource type="Theme" uid="uid://c3dgk58unk2ta" path="res://game/ui/mech_os/MechTheme.tres" id="2_mech"]
-[ext_resource type="Script" path="res://game/ui/ParallaxBackgroundScrolling.gd" id="4_pe3m2"]
+[ext_resource type="Script" uid="uid://c4xe3wgl37nv3" path="res://game/ui/ParallaxBackgroundScrolling.gd" id="4_pe3m2"]
 [ext_resource type="Texture2D" uid="uid://b2n50oqbky7jq" path="res://assets/images/ui/menu/grid.png" id="5_ojaxq"]
 
 [sub_resource type="Theme" id="Theme_yeody"]
 
-[node name="HangarScreen" type="Control"]
+[node name="HangarScreen" type="Control" unique_id=280583642]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -18,9 +18,9 @@ grow_vertical = 2
 theme = ExtResource("2_mech")
 script = ExtResource("1_6y6oh")
 
-[node name="Mecha" parent="." instance=ExtResource("1_p705l")]
+[node name="Mecha" parent="." unique_id=1460185463 instance=ExtResource("1_p705l")]
 
-[node name="HangarBar" type="PanelContainer" parent="."]
+[node name="HangarBar" type="PanelContainer" parent="." unique_id=1142689721]
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
@@ -34,82 +34,77 @@ grow_horizontal = 2
 grow_vertical = 0
 theme_type_variation = &"ScreenBar"
 
-[node name="Row" type="HBoxContainer" parent="HangarBar"]
+[node name="Row" type="HBoxContainer" parent="HangarBar" unique_id=1699200379]
 layout_mode = 2
 theme_type_variation = &"BarRow"
 
-[node name="Credits" type="HBoxContainer" parent="HangarBar/Row"]
+[node name="Credits" type="HBoxContainer" parent="HangarBar/Row" unique_id=1928463582]
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"BarGroup"
 
-[node name="Heading" type="Label" parent="HangarBar/Row/Credits"]
+[node name="Heading" type="Label" parent="HangarBar/Row/Credits" unique_id=1299632611]
 layout_mode = 2
-size_flags_vertical = 4
 theme_type_variation = &"LabelMeta"
 text = "CREDITS"
 
-[node name="CreditsLabel" type="Label" parent="HangarBar/Row/Credits"]
+[node name="CreditsLabel" type="Label" parent="HangarBar/Row/Credits" unique_id=1338270334]
 layout_mode = 2
-size_flags_vertical = 4
 theme_type_variation = &"LabelBodyBright"
 text = "0 CT"
 
-[node name="Materials" type="HBoxContainer" parent="HangarBar/Row"]
+[node name="Materials" type="HBoxContainer" parent="HangarBar/Row" unique_id=1717505955]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 theme_type_variation = &"BarGroup"
 
-[node name="Heading" type="Label" parent="HangarBar/Row/Materials"]
+[node name="Heading" type="Label" parent="HangarBar/Row/Materials" unique_id=751391742]
 layout_mode = 2
-size_flags_vertical = 4
 theme_type_variation = &"LabelMeta"
 text = "MATERIALS"
 
-[node name="MaterialsLabel" type="Label" parent="HangarBar/Row/Materials"]
+[node name="MaterialsLabel" type="Label" parent="HangarBar/Row/Materials" unique_id=896454123]
 layout_mode = 2
-size_flags_vertical = 4
 theme_type_variation = &"LabelBodyBright"
 text = "LOW 0   MID 0   HIGH 0"
 
-[node name="Hint" type="Label" parent="HangarBar/Row/Materials"]
+[node name="Hint" type="Label" parent="HangarBar/Row/Materials" unique_id=2018586717]
 layout_mode = 2
-size_flags_vertical = 4
 theme_type_variation = &"LabelMeta"
 text = "MAT FOR THE FULL LIST · RIGHT-CLICK TO RECYCLE OR SELL"
 
-[node name="WarningBox" type="PanelContainer" parent="HangarBar/Row"]
+[node name="WarningBox" type="PanelContainer" parent="HangarBar/Row" unique_id=143503008]
 visible = false
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"AlertCritical"
 
-[node name="WarningLabel" type="Label" parent="HangarBar/Row/WarningBox"]
+[node name="WarningLabel" type="Label" parent="HangarBar/Row/WarningBox" unique_id=1817524787]
 visible = false
 layout_mode = 2
 theme_type_variation = &"AlertCriticalText"
 text = "! CAN'T LEAVE"
 vertical_alignment = 1
 
-[node name="LeaveButton" type="Button" parent="HangarBar/Row"]
+[node name="LeaveButton" type="Button" parent="HangarBar/Row" unique_id=1465926686]
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 size_flags_vertical = 4
 focus_mode = 0
 text = "LEAVE HANGAR [ESC]"
 
-[node name="ParallaxBackground" type="ParallaxBackground" parent="."]
+[node name="ParallaxBackground" type="ParallaxBackground" parent="." unique_id=1571461817]
 scale = Vector2(0.75, 0.75)
 transform = Transform2D(0.75, 0, 0, 0.75, 0, 0)
 scroll_base_scale = Vector2(3, 1)
 script = ExtResource("4_pe3m2")
 
-[node name="BackLayer" type="ParallaxLayer" parent="ParallaxBackground"]
+[node name="BackLayer" type="ParallaxLayer" parent="ParallaxBackground" unique_id=1575165655]
 motion_mirroring = Vector2(4000, 4000)
 
-[node name="ColorRect" type="ColorRect" parent="ParallaxBackground/BackLayer"]
+[node name="ColorRect" type="ColorRect" parent="ParallaxBackground/BackLayer" unique_id=1779751169]
 show_behind_parent = true
 offset_left = -605.0
 offset_top = -726.0
@@ -121,10 +116,10 @@ theme = SubResource("Theme_yeody")
 color = Color(0, 0, 0, 1)
 metadata/_edit_use_anchors_ = true
 
-[node name="GridLayer" type="ParallaxLayer" parent="ParallaxBackground"]
+[node name="GridLayer" type="ParallaxLayer" parent="ParallaxBackground" unique_id=184925350]
 motion_mirroring = Vector2(4000, 4000)
 
-[node name="Grid" type="TextureRect" parent="ParallaxBackground/GridLayer"]
+[node name="Grid" type="TextureRect" parent="ParallaxBackground/GridLayer" unique_id=501406872]
 offset_left = -602.776
 offset_top = -721.705
 offset_right = 3397.22
@@ -132,12 +127,12 @@ offset_bottom = 3278.3
 texture = ExtResource("5_ojaxq")
 metadata/_edit_use_anchors_ = true
 
-[node name="GridLayer2" type="ParallaxLayer" parent="ParallaxBackground"]
+[node name="GridLayer2" type="ParallaxLayer" parent="ParallaxBackground" unique_id=322652789]
 modulate = Color(1, 1, 1, 0.14902)
 motion_scale = Vector2(-0.5, 1)
 motion_mirroring = Vector2(4000, 4000)
 
-[node name="Grid" type="TextureRect" parent="ParallaxBackground/GridLayer2"]
+[node name="Grid" type="TextureRect" parent="ParallaxBackground/GridLayer2" unique_id=213904007]
 offset_left = -664.0
 offset_top = -794.667
 offset_right = 3336.0

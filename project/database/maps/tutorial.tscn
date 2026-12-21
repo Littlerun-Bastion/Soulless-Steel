@@ -1,17 +1,17 @@
-[gd_scene load_steps=22 format=3 uid="uid://codkg1mfdpptf"]
+[gd_scene format=3 uid="uid://codkg1mfdpptf"]
 
-[ext_resource type="Script" path="res://database/maps/Map.gd" id="1"]
+[ext_resource type="Script" uid="uid://cvuj4dem66ujh" path="res://database/maps/Map.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://cigthfo1prvqt" path="res://assets/images/map/floor/tutorial_room.png" id="2_sd72f"]
-[ext_resource type="PackedScene" path="res://database/buildings/old_gate_building4.tscn" id="4_ywm2c"]
-[ext_resource type="Script" path="res://database/props/Prop.gd" id="5"]
+[ext_resource type="PackedScene" uid="uid://pcqfw5c1ssf5" path="res://database/buildings/old_gate_building4.tscn" id="4_ywm2c"]
+[ext_resource type="Script" uid="uid://dw4hugijgb8wg" path="res://database/props/Prop.gd" id="5"]
 [ext_resource type="PackedScene" uid="uid://dstl8syajrw1c" path="res://database/buildings/old_gate_building3.tscn" id="5_hgax4"]
 [ext_resource type="PackedScene" path="res://game/arena/StartPoint.tscn" id="6"]
-[ext_resource type="PackedScene" path="res://database/buildings/building4_long.tscn" id="6_5p1sn"]
+[ext_resource type="PackedScene" uid="uid://v88p01n4av7i" path="res://database/buildings/building4_long.tscn" id="6_5p1sn"]
 [ext_resource type="PackedScene" uid="uid://dwf22ocgt8ucl" path="res://game/arena/ExitPoint.tscn" id="7"]
 [ext_resource type="PackedScene" uid="uid://cdk2qpw0x0e46" path="res://database/buildings/building2_long.tscn" id="7_0pf60"]
 [ext_resource type="PackedScene" path="res://database/props/tree_leafless_1_prop.tscn" id="7_w2ahm"]
 [ext_resource type="PackedScene" path="res://database/props/tree_leafless_2_prop.tscn" id="8_r6wai"]
-[ext_resource type="PackedScene" path="res://database/buildings/building1.tscn" id="8_vipbd"]
+[ext_resource type="PackedScene" uid="uid://b2835dkuuks7e" path="res://database/buildings/building1.tscn" id="8_vipbd"]
 [ext_resource type="PackedScene" path="res://database/props/tree1_prop.tscn" id="9_tobyd"]
 [ext_resource type="PackedScene" path="res://database/props/bush5_prop.tscn" id="11_8h6c0"]
 [ext_resource type="PackedScene" path="res://database/props/bush1_prop.tscn" id="12_47a3r"]
@@ -26,144 +26,144 @@ vertices = PackedVector2Array(-2412, -1996, 2385, -1996, 2385, 5632, -2412, 5632
 polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3)])
 outlines = Array[PackedVector2Array]([PackedVector2Array(-2412, 5632, 2385, 5632, 2385, -1996, -2412, -1996)])
 
-[node name="Map" type="Node2D"]
+[node name="Map" type="Node2D" unique_id=1346401342]
 script = ExtResource("1")
 is_tutorial = true
 
-[node name="BG" type="Sprite2D" parent="."]
+[node name="BG" type="Sprite2D" parent="." unique_id=639227170]
 z_index = -15
 z_as_relative = false
 scale = Vector2(3, 3)
 texture = ExtResource("2_sd72f")
 
-[node name="Bushes" type="Node2D" parent="."]
+[node name="Bushes" type="Node2D" parent="." unique_id=797486699]
 scale = Vector2(2, 2)
 
-[node name="Props" type="Node2D" parent="."]
+[node name="Props" type="Node2D" parent="." unique_id=1126761022]
 scale = Vector2(2, 2)
 
-[node name="Walls" type="Node2D" parent="."]
+[node name="Walls" type="Node2D" parent="." unique_id=1580551398]
 
-[node name="tutorial_wall" type="Node2D" parent="Walls"]
+[node name="tutorial_wall" type="Node2D" parent="Walls" unique_id=2089361310]
 script = ExtResource("5")
 
-[node name="StaticBody2D" type="StaticBody2D" parent="Walls/tutorial_wall"]
+[node name="StaticBody2D" type="StaticBody2D" parent="Walls/tutorial_wall" unique_id=801570996]
 
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Walls/tutorial_wall/StaticBody2D"]
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Walls/tutorial_wall/StaticBody2D" unique_id=863525604]
 position = Vector2(635, -6832)
 polygon = PackedVector2Array(-2731, 6228, 1171, 6228, 1170, 6389, 722, 6389, 720, 10438, 560, 10436, 558, 6388, -2733, 6386, -2730, 9080, -1980, 9080, -1980, 9394, -2129, 9394, -2127, 10725, -343, 10723, -343, 9386, -1541, 9388, -1541, 9227, -640, 9224, -641, 6826, -28, 6825, -28, 6988, -480, 6988, -478, 9225, -179, 9225, -179, 10729, 2059, 10727, 2059, 6388, 1608, 6387, 1609, 6227, 2060, 6226, 2059, 3088, -2730, 3089, -2732, 6228, -2891, 6227, -2888, 2929, 2219, 2931, 2225, 10890, -2294, 10892, -2290, 9238, -2892, 9238, -2891, 6227, -2732, 6228)
 
-[node name="Buildings" type="Node2D" parent="."]
+[node name="Buildings" type="Node2D" parent="." unique_id=266764119]
 
-[node name="Building6" parent="Buildings" instance=ExtResource("4_ywm2c")]
+[node name="Building6" parent="Buildings" unique_id=1980112854 instance=ExtResource("4_ywm2c")]
 position = Vector2(-720, -1541)
 rotation = 0.785398
 
-[node name="Building5" parent="Buildings" instance=ExtResource("5_hgax4")]
+[node name="Building5" parent="Buildings" unique_id=1323106715 instance=ExtResource("5_hgax4")]
 position = Vector2(54.9999, -2728)
 rotation = 0.785398
 
-[node name="Building3" parent="Buildings" instance=ExtResource("6_5p1sn")]
+[node name="Building3" parent="Buildings" unique_id=278988711 instance=ExtResource("6_5p1sn")]
 position = Vector2(1626, -2348)
 rotation = -0.785398
 
-[node name="Building4" parent="Buildings" instance=ExtResource("6_5p1sn")]
+[node name="Building4" parent="Buildings" unique_id=910033036 instance=ExtResource("6_5p1sn")]
 position = Vector2(1263, -2705)
 rotation = -0.785398
 
-[node name="Building" parent="Buildings" instance=ExtResource("7_0pf60")]
+[node name="Building" parent="Buildings" unique_id=526983392 instance=ExtResource("7_0pf60")]
 position = Vector2(554, 1282)
 rotation = 1.5708
 scale = Vector2(2, 2)
 
-[node name="Building2" parent="Buildings" instance=ExtResource("8_vipbd")]
+[node name="Building2" parent="Buildings" unique_id=2101913783 instance=ExtResource("8_vipbd")]
 position = Vector2(480, -1364)
 rotation = -0.785398
 
-[node name="StartPositions" type="Node2D" parent="."]
+[node name="StartPositions" type="Node2D" parent="." unique_id=1791198157]
 
-[node name="Pos1" parent="StartPositions" instance=ExtResource("6")]
+[node name="Pos1" parent="StartPositions" unique_id=1397235312 instance=ExtResource("6")]
 position = Vector2(-162, 3205)
 
-[node name="Pos2" parent="StartPositions" instance=ExtResource("6")]
+[node name="Pos2" parent="StartPositions" unique_id=1012600499 instance=ExtResource("6")]
 position = Vector2(543, -2387)
 
-[node name="Exits" type="Node2D" parent="."]
+[node name="Exits" type="Node2D" parent="." unique_id=296610578]
 rotation = -0.000512852
 
-[node name="ExitPos" parent="Exits" instance=ExtResource("7")]
+[node name="ExitPos" parent="Exits" unique_id=2101441179 instance=ExtResource("7")]
 position = Vector2(-1060.56, -2813.54)
 rotation = 0.785398
 scale = Vector2(0.33, 0.33)
 
-[node name="Trees" type="Node2D" parent="."]
+[node name="Trees" type="Node2D" parent="." unique_id=1076063372]
 
-[node name="pt1" type="Node2D" parent="Trees"]
+[node name="pt1" type="Node2D" parent="Trees" unique_id=175840096]
 
-[node name="bush5_prop" parent="Trees/pt1" instance=ExtResource("11_8h6c0")]
+[node name="bush5_prop" parent="Trees/pt1" unique_id=1410501663 instance=ExtResource("11_8h6c0")]
 position = Vector2(-1292, 1558)
 rotation = -1.02346
 scale = Vector2(0.650608, 0.651119)
 
-[node name="bush3_prop" parent="Trees/pt1" instance=ExtResource("12_o7xpe")]
+[node name="bush3_prop" parent="Trees/pt1" unique_id=65625776 instance=ExtResource("12_o7xpe")]
 position = Vector2(-691, 1260)
 rotation = -0.0961487
 scale = Vector2(0.616007, 0.616007)
 
-[node name="bush1_prop" parent="Trees/pt1" instance=ExtResource("12_47a3r")]
+[node name="bush1_prop" parent="Trees/pt1" unique_id=1133757134 instance=ExtResource("12_47a3r")]
 position = Vector2(-1427, 1605)
 
-[node name="bush1_prop2" parent="Trees/pt1" instance=ExtResource("12_47a3r")]
+[node name="bush1_prop2" parent="Trees/pt1" unique_id=496292907 instance=ExtResource("12_47a3r")]
 position = Vector2(-1012, 495)
 rotation = -0.689147
 
-[node name="bush4_prop" parent="Trees/pt1" instance=ExtResource("13_j7l7i")]
+[node name="bush4_prop" parent="Trees/pt1" unique_id=1974420700 instance=ExtResource("13_j7l7i")]
 position = Vector2(-596, 1113)
 rotation = -1.45085
 
-[node name="bush4_prop2" parent="Trees/pt1" instance=ExtResource("13_j7l7i")]
+[node name="bush4_prop2" parent="Trees/pt1" unique_id=336751990 instance=ExtResource("13_j7l7i")]
 position = Vector2(-523, 130)
 rotation = -1.45085
 
-[node name="bush2_prop" parent="Trees/pt1" instance=ExtResource("14_toa2g")]
+[node name="bush2_prop" parent="Trees/pt1" unique_id=4156828 instance=ExtResource("14_toa2g")]
 position = Vector2(-812, 1119)
 rotation = -1.265
 
-[node name="bush2_prop2" parent="Trees/pt1" instance=ExtResource("14_toa2g")]
+[node name="bush2_prop2" parent="Trees/pt1" unique_id=1561095437 instance=ExtResource("14_toa2g")]
 position = Vector2(-338, 240)
 rotation = -1.265
 scale = Vector2(0.778192, 0.804921)
 
-[node name="tree_leafless_2_prop" parent="Trees/pt1" instance=ExtResource("8_r6wai")]
+[node name="tree_leafless_2_prop" parent="Trees/pt1" unique_id=283236868 instance=ExtResource("8_r6wai")]
 position = Vector2(-763, 1823)
 rotation = 0.751637
 
-[node name="tree_leafless_1_prop2" parent="Trees/pt1" instance=ExtResource("7_w2ahm")]
+[node name="tree_leafless_1_prop2" parent="Trees/pt1" unique_id=639753900 instance=ExtResource("7_w2ahm")]
 position = Vector2(-343, 90)
 rotation = -1.00562
 scale = Vector2(0.8, 0.8)
 
-[node name="tree_leafless_1_prop" parent="Trees/pt1" instance=ExtResource("7_w2ahm")]
+[node name="tree_leafless_1_prop" parent="Trees/pt1" unique_id=2144326973 instance=ExtResource("7_w2ahm")]
 position = Vector2(-397, 1391)
 
-[node name="tree3_prop" parent="Trees/pt1" instance=ExtResource("18_trhiw")]
+[node name="tree3_prop" parent="Trees/pt1" unique_id=1323699093 instance=ExtResource("18_trhiw")]
 position = Vector2(-338, 2106)
 rotation = -1.0717
 
-[node name="tree1_prop" parent="Trees/pt1" instance=ExtResource("9_tobyd")]
+[node name="tree1_prop" parent="Trees/pt1" unique_id=170785979 instance=ExtResource("9_tobyd")]
 position = Vector2(-1648, 861)
 
-[node name="Texts" type="Node2D" parent="."]
+[node name="Texts" type="Node2D" parent="." unique_id=637183190]
 
-[node name="NavigationRegion2D" type="NavigationRegion2D" parent="."]
+[node name="NavigationRegion2D" type="NavigationRegion2D" parent="." unique_id=2108375856]
 visible = false
 position = Vector2(310, -1752)
 navigation_polygon = SubResource("8")
 
-[node name="Triggers" type="Node2D" parent="."]
+[node name="Triggers" type="Node2D" parent="." unique_id=282911706]
 
-[node name="pt1" parent="Triggers" instance=ExtResource("20_yke2c")]
+[node name="pt1" parent="Triggers" unique_id=1126760015 instance=ExtResource("20_yke2c")]
 trigger = "tutorial1"
 
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Triggers/pt1"]
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Triggers/pt1" unique_id=1365885172]
 polygon = PackedVector2Array(-1349, 2559, -908, 2559, -908, 2189, -1346, 2189)

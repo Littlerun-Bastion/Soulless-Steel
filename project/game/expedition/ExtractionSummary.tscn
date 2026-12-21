@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://d30c6ihuj6ntk"]
 
-[ext_resource type="Script" path="res://game/expedition/ExtractionSummary.gd" id="1_summary"]
+[ext_resource type="Script" uid="uid://bgdbm1krqslu1" path="res://game/expedition/ExtractionSummary.gd" id="1_summary"]
 
-[node name="ExtractionSummary" type="CanvasLayer"]
+[node name="ExtractionSummary" type="CanvasLayer" unique_id=1121972520]
 layer = 98
 script = ExtResource("1_summary")

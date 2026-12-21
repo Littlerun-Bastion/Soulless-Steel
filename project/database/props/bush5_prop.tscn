@@ -1,16 +1,15 @@
-[gd_scene load_steps=3 format=2]
+[gd_scene format=3 uid="uid://c8foktg6xocxj"]
 
-[ext_resource path="res://assets/images/props/trees/bush5.png" type="Texture2D" id=1]
+[ext_resource type="Texture2D" uid="uid://bu6ktjq3lpk8q" path="res://assets/images/props/trees/bush5.png" id="1"]
 
-[sub_resource type="OccluderPolygon2D" id=1]
-polygon = PackedVector2Array( -54.5151, -67.5872, -94.0372, -15.0311, -81.4238, 54.3428, -29.2882, 95.1263, 43.4493, 100.592, 86.7555, 44.6725, 67.4149, -25.9628, 19.4838, -65.0645 )
+[sub_resource type="OccluderPolygon2D" id="1"]
+polygon = PackedVector2Array(-54.5151, -67.5872, -94.0372, -15.0311, -81.4238, 54.3428, -29.2882, 95.1263, 43.4493, 100.592, 86.7555, 44.6725, 67.4149, -25.9628, 19.4838, -65.0645)
 
-[node name="bush5_prop" type="Node2D"]
+[node name="bush5_prop" type="Node2D" unique_id=1056667142]
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
-position = Vector2( 0.420441, 6.72717 )
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1509408067]
+position = Vector2(0.420441, 6.72717)
+texture = ExtResource("1")
 
-texture = ExtResource( 1 )
-
-[node name="LightOccluder2D" type="LightOccluder2D" parent="."]
-occluder = SubResource( 1 )
+[node name="LightOccluder2D" type="LightOccluder2D" parent="." unique_id=1525782950]
+occluder = SubResource("1")

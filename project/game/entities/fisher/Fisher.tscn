@@ -1,14 +1,14 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene format=3 uid="uid://doi1sjwequltj"]
 
-[ext_resource type="Script" path="res://game/entities/fisher/Fisher.gd" id="1_fisher"]
-[ext_resource type="Script" path="res://game/entities/fisher/FisherBody.gd" id="2_body"]
-[ext_resource type="Resource" path="res://database/loot-tables/entity_fisher.tres" id="3_loot"]
+[ext_resource type="Script" uid="uid://b6o0oemtcpb2l" path="res://game/entities/fisher/Fisher.gd" id="1_fisher"]
+[ext_resource type="Script" uid="uid://dck3qhatqprfy" path="res://game/entities/fisher/FisherBody.gd" id="2_body"]
+[ext_resource type="Resource" uid="uid://hkejvwltuni7" path="res://database/loot-tables/entity_fisher.tres" id="3_loot"]
 [ext_resource type="Resource" path="res://database/items/salvage/fisher_heart.tres" id="4_heart"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_body"]
 radius = 83.0
 
-[node name="Fisher" type="CharacterBody2D"]
+[node name="Fisher" type="CharacterBody2D" unique_id=1508313395]
 motion_mode = 1
 script = ExtResource("1_fisher")
 species = "Fisher"
@@ -32,8 +32,8 @@ rare_drop = ExtResource("4_heart")
 rare_chance = 1.0
 carcass_grid = Vector2i(6, 6)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=223955487]
 shape = SubResource("CircleShape2D_body")
 
-[node name="Body" type="Node2D" parent="."]
+[node name="Body" type="Node2D" parent="." unique_id=1928148003]
 script = ExtResource("2_body")

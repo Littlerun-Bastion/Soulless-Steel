@@ -1,19 +1,15 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dxpng61kqx5i7"]
 
-[ext_resource type="Script" path="res://database/parts/weapon.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://oo5s1k62ue3h" path="res://database/parts/weapon.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://1lf4oq2x37fu" path="res://assets/images/mechas/shoulder_weapons/Arend_main.png" id="2_main"]
 [ext_resource type="PackedScene" uid="uid://byovnld2knw84" path="res://game/ui/effects/SmallMissileMuzzleFlash.tscn" id="3_flash"]
-[ext_resource type="PackedScene" path="res://database/parts/projectiles/V4_missile.tscn" id="4_projectile"]
+[ext_resource type="PackedScene" uid="uid://b1ymkg20o5bt" path="res://database/parts/projectiles/V4_missile.tscn" id="4_projectile"]
 [ext_resource type="Texture2D" uid="uid://np0kmkrfg73v" path="res://assets/images/mechas/shoulder_weapons/Arend_sub.png" id="5_sub"]
 [ext_resource type="Texture2D" uid="uid://ebu8pn7urd5a" path="res://assets/images/mechas/shoulder_weapons/Arend_glow.png" id="6_glow"]
 
-[node name="Part" type="Node"]
+[node name="Part" type="Node" unique_id=2060124228]
 script = ExtResource("1_script")
 part_name = "TORI-V4"
-ai_engage_range = 3000
-is_indirect_fire = true
-tech_tier = 2
-composition = Dictionary[String, int]({"steel": 1170, "copper": 290, "electronics": 20, "noble_metals": 5, "energetics": 13})
 manufacturer_name = "Yamaguchi Heavy Industries"
 manufacturer_name_short = "Tamaguchi"
 tagline = "VLS Missiles"
@@ -21,6 +17,16 @@ tags = Array[String](["shoulder_weapon"])
 price = 1900.0
 weight = 2.5
 image = ExtResource("2_main")
+tech_tier = 2
+composition = Dictionary[String, int]({
+"copper": 290,
+"electronics": 20,
+"energetics": 13,
+"noble_metals": 5,
+"steel": 1170
+})
+ai_engage_range = 3000
+is_indirect_fire = true
 muzzle_flash = ExtResource("3_flash")
 projectile = ExtResource("4_projectile")
 requires_lock = true
@@ -39,31 +45,31 @@ scatter_radius = 200.0
 barrage_count = 4
 barrage_interval = 0.25
 
-[node name="Sub" type="Sprite2D" parent="."]
+[node name="Sub" type="Sprite2D" parent="." unique_id=1380026940]
 texture = ExtResource("5_sub")
 
-[node name="Main" type="Sprite2D" parent="."]
+[node name="Main" type="Sprite2D" parent="." unique_id=257887409]
 texture = ExtResource("2_main")
 
-[node name="Glow" type="Sprite2D" parent="."]
+[node name="Glow" type="Sprite2D" parent="." unique_id=133568272]
 texture = ExtResource("6_glow")
 
-[node name="AttachPos" type="Marker2D" parent="."]
+[node name="AttachPos" type="Marker2D" parent="." unique_id=26128212]
 position = Vector2(0, 10)
 
-[node name="EjectorPos" type="Marker2D" parent="."]
+[node name="EjectorPos" type="Marker2D" parent="." unique_id=502367467]
 position = Vector2(8, 10)
 
-[node name="ShootingPosArray" type="Node2D" parent="."]
+[node name="ShootingPosArray" type="Node2D" parent="." unique_id=647816540]
 
-[node name="ShootingPos" type="Marker2D" parent="ShootingPosArray"]
+[node name="ShootingPos" type="Marker2D" parent="ShootingPosArray" unique_id=1421345734]
 position = Vector2(-6, -20)
 
-[node name="ShootingPos2" type="Marker2D" parent="ShootingPosArray"]
+[node name="ShootingPos2" type="Marker2D" parent="ShootingPosArray" unique_id=336799659]
 position = Vector2(6, -20)
 
-[node name="ShootingPos3" type="Marker2D" parent="ShootingPosArray"]
+[node name="ShootingPos3" type="Marker2D" parent="ShootingPosArray" unique_id=1945247817]
 position = Vector2(-6, 0)
 
-[node name="ShootingPos4" type="Marker2D" parent="ShootingPosArray"]
+[node name="ShootingPos4" type="Marker2D" parent="ShootingPosArray" unique_id=149888949]
 position = Vector2(6, 0)

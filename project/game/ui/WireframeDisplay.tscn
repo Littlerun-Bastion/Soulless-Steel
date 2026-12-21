@@ -1,76 +1,76 @@
 [gd_scene format=3 uid="uid://drcrlsi0fjar4"]
 
 [ext_resource type="Script" uid="uid://bsf5t1pju7iq3" path="res://game/ui/WireframeDisplay.gd" id="1_l326r"]
-[ext_resource type="Script" path="res://game/ui/wireframe/OutlinePart.gd" id="2_part"]
+[ext_resource type="Script" uid="uid://djuxkdcfbjyx" path="res://game/ui/wireframe/OutlinePart.gd" id="2_part"]
 
-[node name="WireframeDisplay" type="Node2D"]
+[node name="WireframeDisplay" type="Node2D" unique_id=505951014]
 script = ExtResource("1_l326r")
 
-[node name="WFNodeChassisSingle" type="Node2D" parent="."]
+[node name="WFNodeChassisSingle" type="Node2D" parent="." unique_id=513018246]
 
-[node name="WFChassisSingle" type="Node2D" parent="WFNodeChassisSingle"]
+[node name="WFChassisSingle" type="Node2D" parent="WFNodeChassisSingle" unique_id=14470158]
 script = ExtResource("2_part")
 
-[node name="WFCore" type="Node2D" parent="."]
+[node name="WFCore" type="Node2D" parent="." unique_id=954340362]
 script = ExtResource("2_part")
 
-[node name="WFNodeChassisLeft" type="Node2D" parent="."]
+[node name="WFNodeChassisLeft" type="Node2D" parent="." unique_id=1684591245]
 position = Vector2(-29, 41)
 
-[node name="WFChassisLeft" type="Node2D" parent="WFNodeChassisLeft"]
+[node name="WFChassisLeft" type="Node2D" parent="WFNodeChassisLeft" unique_id=956370321]
 position = Vector2(-4, 22)
 script = ExtResource("2_part")
 
-[node name="WFNodeChassisRight" type="Node2D" parent="."]
+[node name="WFNodeChassisRight" type="Node2D" parent="." unique_id=1746319087]
 position = Vector2(29, 41)
 
-[node name="WFChassisRight" type="Node2D" parent="WFNodeChassisRight"]
+[node name="WFChassisRight" type="Node2D" parent="WFNodeChassisRight" unique_id=14277572]
 position = Vector2(3, 21)
 script = ExtResource("2_part")
 
-[node name="WFNodeLeftShoulder" type="Node2D" parent="."]
+[node name="WFNodeLeftShoulder" type="Node2D" parent="." unique_id=901503135]
 position = Vector2(-29, 4)
 
-[node name="WFLeftShoulder" type="Node2D" parent="WFNodeLeftShoulder"]
+[node name="WFLeftShoulder" type="Node2D" parent="WFNodeLeftShoulder" unique_id=1669542657]
 position = Vector2(-8, 0)
 script = ExtResource("2_part")
 
-[node name="WFNodeRightShoulder" type="Node2D" parent="."]
+[node name="WFNodeRightShoulder" type="Node2D" parent="." unique_id=582909569]
 position = Vector2(29, 4)
 
-[node name="WFRightShoulder" type="Node2D" parent="WFNodeRightShoulder"]
+[node name="WFRightShoulder" type="Node2D" parent="WFNodeRightShoulder" unique_id=1143502622]
 position = Vector2(8, 0)
 script = ExtResource("2_part")
 
-[node name="WFNodeLeftArm" type="Node2D" parent="."]
+[node name="WFNodeLeftArm" type="Node2D" parent="." unique_id=636465307]
 position = Vector2(-39, 0)
 
-[node name="WFLeftArmWeapon" type="Node2D" parent="WFNodeLeftArm"]
+[node name="WFLeftArmWeapon" type="Node2D" parent="WFNodeLeftArm" unique_id=1797701632]
 position = Vector2(0, -27)
 script = ExtResource("2_part")
 
-[node name="WFNodeRightArm" type="Node2D" parent="."]
+[node name="WFNodeRightArm" type="Node2D" parent="." unique_id=70882335]
 position = Vector2(39, 0)
 
-[node name="WFRightArmWeapon" type="Node2D" parent="WFNodeRightArm"]
+[node name="WFRightArmWeapon" type="Node2D" parent="WFNodeRightArm" unique_id=74926961]
 position = Vector2(0, -27)
 script = ExtResource("2_part")
 
-[node name="WFNodeLeftShoulderWeapon" type="Node2D" parent="."]
+[node name="WFNodeLeftShoulderWeapon" type="Node2D" parent="." unique_id=591890037]
 position = Vector2(-21, 33)
 
-[node name="WFLeftShoulderWeapon" type="Node2D" parent="WFNodeLeftShoulderWeapon"]
+[node name="WFLeftShoulderWeapon" type="Node2D" parent="WFNodeLeftShoulderWeapon" unique_id=2071050192]
 position = Vector2(0, -10)
 script = ExtResource("2_part")
 
-[node name="WFNodeRightShoulderWeapon" type="Node2D" parent="."]
+[node name="WFNodeRightShoulderWeapon" type="Node2D" parent="." unique_id=194018040]
 position = Vector2(21, 33)
 
-[node name="WFRightShoulderWeapon" type="Node2D" parent="WFNodeRightShoulderWeapon"]
+[node name="WFRightShoulderWeapon" type="Node2D" parent="WFNodeRightShoulderWeapon" unique_id=1330934029]
 position = Vector2(0, -10)
 script = ExtResource("2_part")
 
-[node name="WFNodeHead" type="Node2D" parent="."]
+[node name="WFNodeHead" type="Node2D" parent="." unique_id=1192294040]
 
-[node name="WFHead" type="Node2D" parent="WFNodeHead"]
+[node name="WFHead" type="Node2D" parent="WFNodeHead" unique_id=1913998576]
 script = ExtResource("2_part")

@@ -1,8 +1,8 @@
-[gd_scene load_steps=23 format=3 uid="uid://bu22r8a2ybnso"]
+[gd_scene format=3 uid="uid://bu22r8a2ybnso"]
 
-[ext_resource type="Script" path="res://game/ui/customizer/Storepage.gd" id="1_mota4"]
+[ext_resource type="Script" uid="uid://dsmi51fv2i14u" path="res://game/ui/customizer/Storepage.gd" id="1_mota4"]
 [ext_resource type="PackedScene" uid="uid://cbjnlqrdalvrn" path="res://game/mecha/Mecha.tscn" id="2_clna7"]
-[ext_resource type="Script" path="res://game/ui/ParallaxBackgroundScrolling.gd" id="3_pwurs"]
+[ext_resource type="Script" uid="uid://c4xe3wgl37nv3" path="res://game/ui/ParallaxBackgroundScrolling.gd" id="3_pwurs"]
 [ext_resource type="Texture2D" uid="uid://b2n50oqbky7jq" path="res://assets/images/ui/menu/grid.png" id="4_o5x3i"]
 [ext_resource type="Theme" uid="uid://butjorp5qm377" path="res://game/ui/HUDFont.tres" id="5_afve1"]
 [ext_resource type="Theme" uid="uid://d1jq50hkufdkk" path="res://game/customizer_buttons_theme.tres" id="6_1ptfd"]
@@ -16,28 +16,28 @@
 
 [sub_resource type="Theme" id="14"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vd7ux"]
-bg_color = Color(0.6, 0.6, 0.6, 0)
-border_width_bottom = 2
-border_color = Color(1, 1, 1, 1)
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_b5s5m"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_414lh"]
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_b5s5m"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bgaso"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vd7ux"]
 bg_color = Color(0.6, 0.6, 0.6, 0)
 border_width_bottom = 2
 border_color = Color(1, 1, 1, 1)
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_rot1g"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3nyvn"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bgaso"]
 bg_color = Color(0.6, 0.6, 0.6, 0)
 border_width_bottom = 2
 border_color = Color(1, 1, 1, 1)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_axi2k"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3nyvn"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mwtti"]
 bg_color = Color(1, 1, 1, 1)
@@ -47,7 +47,7 @@ border_width_right = 2
 border_width_bottom = 2
 border_color = Color(1, 1, 1, 1)
 
-[node name="Storepage" type="Control"]
+[node name="Storepage" type="Control" unique_id=245826704]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -59,26 +59,26 @@ grow_vertical = 2
 pivot_offset = Vector2(-611, -230)
 script = ExtResource("1_mota4")
 
-[node name="Mecha" parent="." instance=ExtResource("2_clna7")]
+[node name="Mecha" parent="." unique_id=1870304991 instance=ExtResource("2_clna7")]
 visible = false
 position = Vector2(1558.73, 671)
 display_mode = true
 
-[node name="ComparisonMecha" parent="." instance=ExtResource("2_clna7")]
+[node name="ComparisonMecha" parent="." unique_id=998587716 instance=ExtResource("2_clna7")]
 position = Vector2(1558, 500)
 scale = Vector2(1.25, 1.25)
 display_mode = true
 
-[node name="ParallaxBackground" type="ParallaxBackground" parent="."]
+[node name="ParallaxBackground" type="ParallaxBackground" parent="." unique_id=1490132225]
 scale = Vector2(0.75, 0.75)
 transform = Transform2D(0.75, 0, 0, 0.75, 0, 0)
 scroll_base_scale = Vector2(3, 1)
 script = ExtResource("3_pwurs")
 
-[node name="BackLayer" type="ParallaxLayer" parent="ParallaxBackground"]
+[node name="BackLayer" type="ParallaxLayer" parent="ParallaxBackground" unique_id=1065998389]
 motion_mirroring = Vector2(4000, 4000)
 
-[node name="ColorRect" type="ColorRect" parent="ParallaxBackground/BackLayer"]
+[node name="ColorRect" type="ColorRect" parent="ParallaxBackground/BackLayer" unique_id=782838976]
 show_behind_parent = true
 offset_left = -605.0
 offset_top = -726.0
@@ -89,34 +89,34 @@ size_flags_vertical = 3
 theme = SubResource("14")
 color = Color(0, 0, 0, 1)
 
-[node name="GridLayer" type="ParallaxLayer" parent="ParallaxBackground"]
+[node name="GridLayer" type="ParallaxLayer" parent="ParallaxBackground" unique_id=1445136254]
 motion_mirroring = Vector2(4000, 4000)
 
-[node name="Grid" type="TextureRect" parent="ParallaxBackground/GridLayer"]
+[node name="Grid" type="TextureRect" parent="ParallaxBackground/GridLayer" unique_id=242868568]
 offset_left = -602.776
 offset_top = -721.705
 offset_right = 3397.22
 offset_bottom = 3278.3
 texture = ExtResource("4_o5x3i")
 
-[node name="GridLayer2" type="ParallaxLayer" parent="ParallaxBackground"]
+[node name="GridLayer2" type="ParallaxLayer" parent="ParallaxBackground" unique_id=1372771865]
 modulate = Color(1, 1, 1, 0.14902)
 motion_scale = Vector2(-0.5, 1)
 motion_mirroring = Vector2(4000, 4000)
 
-[node name="Grid" type="TextureRect" parent="ParallaxBackground/GridLayer2"]
+[node name="Grid" type="TextureRect" parent="ParallaxBackground/GridLayer2" unique_id=1647133389]
 offset_left = -664.0
 offset_top = -794.667
 offset_right = 3336.0
 offset_bottom = 3205.34
 texture = ExtResource("4_o5x3i")
 
-[node name="BackgroundElements" type="Control" parent="."]
+[node name="BackgroundElements" type="Control" parent="." unique_id=2114267564]
 anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 
-[node name="LowerBar" type="ColorRect" parent="BackgroundElements"]
+[node name="LowerBar" type="ColorRect" parent="BackgroundElements" unique_id=481110222]
 custom_minimum_size = Vector2(0, 15)
 layout_mode = 0
 anchor_top = 0.978755
@@ -127,13 +127,13 @@ offset_bottom = 1036.0
 pivot_offset = Vector2(0.0615444, 39.8171)
 color = Color(0, 0, 0, 1)
 
-[node name="LeftBar" type="ColorRect" parent="BackgroundElements"]
+[node name="LeftBar" type="ColorRect" parent="BackgroundElements" unique_id=1056347486]
 layout_mode = 0
 offset_right = 43.0
 offset_bottom = 1084.0
 color = Color(0, 0, 0, 1)
 
-[node name="RightBar" type="ColorRect" parent="BackgroundElements"]
+[node name="RightBar" type="ColorRect" parent="BackgroundElements" unique_id=687524412]
 visible = false
 layout_mode = 0
 offset_left = 1383.0
@@ -141,7 +141,7 @@ offset_right = 1923.0
 offset_bottom = 1084.0
 color = Color(0, 0, 0, 1)
 
-[node name="UpperBar2" type="ColorRect" parent="BackgroundElements"]
+[node name="UpperBar2" type="ColorRect" parent="BackgroundElements" unique_id=1245530934]
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 1
 anchors_preset = 10
@@ -152,7 +152,7 @@ offset_bottom = 316.0
 grow_horizontal = 2
 color = Color(0, 0, 0, 1)
 
-[node name="UpperBar" type="ColorRect" parent="BackgroundElements"]
+[node name="UpperBar" type="ColorRect" parent="BackgroundElements" unique_id=942003701]
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 0
 anchor_right = 1.0
@@ -161,15 +161,15 @@ offset_right = 1878.0
 offset_bottom = 207.0
 color = Color(0, 0, 0, 1)
 
-[node name="MainSystemContainer2" type="VBoxContainer" parent="BackgroundElements"]
-layout_mode = 2
+[node name="MainSystemContainer2" type="VBoxContainer" parent="BackgroundElements" unique_id=571190685]
+layout_mode = 0
 offset_left = 32.0
 offset_top = 47.0
 offset_right = 459.0
 offset_bottom = 100.0
 theme_override_constants/separation = -5
 
-[node name="Label" type="Label" parent="BackgroundElements/MainSystemContainer2"]
+[node name="Label" type="Label" parent="BackgroundElements/MainSystemContainer2" unique_id=1245920828]
 layout_mode = 2
 theme = ExtResource("5_afve1")
 theme_override_constants/outline_size = 2
@@ -177,13 +177,13 @@ theme_override_font_sizes/font_size = 25
 text = "Market
 "
 
-[node name="Label2" type="Label" parent="BackgroundElements/MainSystemContainer2"]
+[node name="Label2" type="Label" parent="BackgroundElements/MainSystemContainer2" unique_id=358231681]
 layout_mode = 2
 theme = ExtResource("5_afve1")
 theme_override_font_sizes/font_size = 25
 text = "SAV_hUNTERos.EXE -storehook"
 
-[node name="SideBar1" type="ColorRect" parent="BackgroundElements"]
+[node name="SideBar1" type="ColorRect" parent="BackgroundElements" unique_id=1220330353]
 custom_minimum_size = Vector2(2, 0)
 layout_mode = 0
 anchor_bottom = 1.0
@@ -191,7 +191,7 @@ offset_left = 12.0
 offset_right = 14.0
 offset_bottom = 1040.0
 
-[node name="SideBar2" type="ColorRect" parent="BackgroundElements"]
+[node name="SideBar2" type="ColorRect" parent="BackgroundElements" unique_id=1626714342]
 custom_minimum_size = Vector2(7, 0)
 layout_mode = 0
 anchor_bottom = 1.0
@@ -199,12 +199,12 @@ offset_left = 17.2305
 offset_right = 24.2305
 offset_bottom = 1040.0
 
-[node name="PartCategories" type="Control" parent="."]
+[node name="PartCategories" type="Control" parent="." unique_id=1423882207]
 anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 
-[node name="Hardware" type="GridContainer" parent="PartCategories"]
+[node name="Hardware" type="GridContainer" parent="PartCategories" unique_id=2086943665]
 layout_mode = 0
 offset_left = 40.0
 offset_top = 325.0
@@ -213,7 +213,7 @@ offset_bottom = 385.0
 theme_override_constants/h_separation = 20
 columns = 4
 
-[node name="head" type="Button" parent="PartCategories/Hardware"]
+[node name="head" type="Button" parent="PartCategories/Hardware" unique_id=361538485]
 custom_minimum_size = Vector2(275, 45)
 layout_mode = 2
 theme = ExtResource("6_1ptfd")
@@ -222,7 +222,7 @@ text = "Head"
 alignment = 0
 icon_alignment = 2
 
-[node name="core" type="Button" parent="PartCategories/Hardware"]
+[node name="core" type="Button" parent="PartCategories/Hardware" unique_id=1840519030]
 custom_minimum_size = Vector2(275, 45)
 layout_mode = 2
 theme = ExtResource("6_1ptfd")
@@ -231,7 +231,7 @@ text = "Core"
 alignment = 0
 icon_alignment = 2
 
-[node name="shoulders" type="Button" parent="PartCategories/Hardware"]
+[node name="shoulders" type="Button" parent="PartCategories/Hardware" unique_id=2145200992]
 custom_minimum_size = Vector2(275, 45)
 layout_mode = 2
 theme = ExtResource("6_1ptfd")
@@ -240,7 +240,7 @@ text = "Shoulders"
 alignment = 0
 icon_alignment = 2
 
-[node name="chassis" type="Button" parent="PartCategories/Hardware"]
+[node name="chassis" type="Button" parent="PartCategories/Hardware" unique_id=1664679168]
 custom_minimum_size = Vector2(275, 45)
 layout_mode = 2
 theme = ExtResource("6_1ptfd")
@@ -249,7 +249,7 @@ text = "Chassis"
 alignment = 0
 icon_alignment = 2
 
-[node name="Wetware" type="GridContainer" parent="PartCategories"]
+[node name="Wetware" type="GridContainer" parent="PartCategories" unique_id=135812385]
 visible = false
 layout_mode = 0
 offset_left = 40.0
@@ -259,7 +259,7 @@ offset_bottom = 385.0
 theme_override_constants/h_separation = 20
 columns = 4
 
-[node name="chipset" type="Button" parent="PartCategories/Wetware"]
+[node name="chipset" type="Button" parent="PartCategories/Wetware" unique_id=1110805957]
 custom_minimum_size = Vector2(275, 45)
 layout_mode = 2
 theme = ExtResource("6_1ptfd")
@@ -268,7 +268,7 @@ text = "Chipset"
 alignment = 0
 icon_alignment = 2
 
-[node name="generator" type="Button" parent="PartCategories/Wetware"]
+[node name="generator" type="Button" parent="PartCategories/Wetware" unique_id=86040148]
 custom_minimum_size = Vector2(275, 45)
 layout_mode = 2
 theme = ExtResource("6_1ptfd")
@@ -277,7 +277,7 @@ text = "Generator"
 alignment = 0
 icon_alignment = 2
 
-[node name="thruster" type="Button" parent="PartCategories/Wetware"]
+[node name="thruster" type="Button" parent="PartCategories/Wetware" unique_id=1855361888]
 custom_minimum_size = Vector2(275, 45)
 layout_mode = 2
 theme = ExtResource("6_1ptfd")
@@ -286,7 +286,7 @@ text = "Thruster"
 alignment = 0
 icon_alignment = 2
 
-[node name="internal" type="Button" parent="PartCategories/Wetware"]
+[node name="internal" type="Button" parent="PartCategories/Wetware" unique_id=1865627011]
 custom_minimum_size = Vector2(275, 45)
 layout_mode = 2
 theme = ExtResource("6_1ptfd")
@@ -295,7 +295,7 @@ text = "Internal"
 alignment = 0
 icon_alignment = 2
 
-[node name="Equipment" type="GridContainer" parent="PartCategories"]
+[node name="Equipment" type="GridContainer" parent="PartCategories" unique_id=1917474262]
 visible = false
 layout_mode = 0
 offset_left = 40.0
@@ -305,7 +305,7 @@ offset_bottom = 385.0
 theme_override_constants/h_separation = 20
 columns = 4
 
-[node name="arm_weapon_right" type="Button" parent="PartCategories/Equipment"]
+[node name="arm_weapon_right" type="Button" parent="PartCategories/Equipment" unique_id=720328844]
 custom_minimum_size = Vector2(275, 45)
 layout_mode = 2
 theme = ExtResource("6_1ptfd")
@@ -314,7 +314,7 @@ text = "Right Arm"
 alignment = 0
 icon_alignment = 2
 
-[node name="arm_weapon_left" type="Button" parent="PartCategories/Equipment"]
+[node name="arm_weapon_left" type="Button" parent="PartCategories/Equipment" unique_id=334028947]
 custom_minimum_size = Vector2(275, 45)
 layout_mode = 2
 theme = ExtResource("6_1ptfd")
@@ -323,7 +323,7 @@ text = "Left Arm"
 alignment = 0
 icon_alignment = 2
 
-[node name="shoulder_weapon_right" type="Button" parent="PartCategories/Equipment"]
+[node name="shoulder_weapon_right" type="Button" parent="PartCategories/Equipment" unique_id=1515896778]
 custom_minimum_size = Vector2(275, 45)
 layout_mode = 2
 theme = ExtResource("6_1ptfd")
@@ -332,7 +332,7 @@ text = "R Shoulder"
 alignment = 0
 icon_alignment = 2
 
-[node name="shoulder_weapon_left" type="Button" parent="PartCategories/Equipment"]
+[node name="shoulder_weapon_left" type="Button" parent="PartCategories/Equipment" unique_id=1082474569]
 custom_minimum_size = Vector2(275, 45)
 layout_mode = 2
 theme = ExtResource("6_1ptfd")
@@ -341,12 +341,12 @@ text = "L Shoulder"
 alignment = 0
 icon_alignment = 2
 
-[node name="CategorySelectedUI" type="Control" parent="."]
+[node name="CategorySelectedUI" type="Control" parent="." unique_id=1089874507]
 anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 
-[node name="Hardware" type="TextureRect" parent="CategorySelectedUI"]
+[node name="Hardware" type="TextureRect" parent="CategorySelectedUI" unique_id=879232918]
 layout_mode = 0
 offset_left = 43.44
 offset_top = 131.72
@@ -354,7 +354,7 @@ offset_right = 1872.44
 offset_bottom = 205.72
 texture = ExtResource("7_vn5lx")
 
-[node name="Wetware" type="TextureRect" parent="CategorySelectedUI"]
+[node name="Wetware" type="TextureRect" parent="CategorySelectedUI" unique_id=1447113417]
 visible = false
 layout_mode = 0
 offset_left = 44.0
@@ -363,7 +363,7 @@ offset_right = 1873.0
 offset_bottom = 206.0
 texture = ExtResource("8_qmmn5")
 
-[node name="Equipment" type="TextureRect" parent="CategorySelectedUI"]
+[node name="Equipment" type="TextureRect" parent="CategorySelectedUI" unique_id=1331294389]
 visible = false
 layout_mode = 0
 offset_left = 44.0
@@ -372,12 +372,12 @@ offset_right = 1873.0
 offset_bottom = 206.0
 texture = ExtResource("9_7sv3q")
 
-[node name="CategoryButtons" type="Control" parent="."]
+[node name="CategoryButtons" type="Control" parent="." unique_id=767728407]
 anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 
-[node name="Hardware" type="Button" parent="CategoryButtons"]
+[node name="Hardware" type="Button" parent="CategoryButtons" unique_id=2000806929]
 layout_mode = 0
 offset_left = 46.0
 offset_top = 139.0
@@ -385,13 +385,13 @@ offset_right = 357.0
 offset_bottom = 199.0
 theme_override_fonts/font = ExtResource("10_oi7dk")
 theme_override_font_sizes/font_size = 60
-theme_override_styles/hover = SubResource("StyleBoxFlat_vd7ux")
-theme_override_styles/pressed = SubResource("StyleBoxEmpty_414lh")
 theme_override_styles/normal = SubResource("StyleBoxEmpty_b5s5m")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_414lh")
+theme_override_styles/hover = SubResource("StyleBoxFlat_vd7ux")
 text = "Hardware"
 icon_alignment = 1
 
-[node name="Wetware" type="Button" parent="CategoryButtons"]
+[node name="Wetware" type="Button" parent="CategoryButtons" unique_id=684513708]
 layout_mode = 0
 offset_left = 370.0
 offset_top = 139.0
@@ -399,13 +399,13 @@ offset_right = 681.0
 offset_bottom = 199.0
 theme_override_fonts/font = ExtResource("10_oi7dk")
 theme_override_font_sizes/font_size = 60
-theme_override_styles/hover = SubResource("StyleBoxFlat_bgaso")
-theme_override_styles/pressed = SubResource("StyleBoxEmpty_414lh")
 theme_override_styles/normal = SubResource("StyleBoxEmpty_rot1g")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_414lh")
+theme_override_styles/hover = SubResource("StyleBoxFlat_bgaso")
 text = "Wetware"
 icon_alignment = 1
 
-[node name="Equipment" type="Button" parent="CategoryButtons"]
+[node name="Equipment" type="Button" parent="CategoryButtons" unique_id=252126651]
 layout_mode = 0
 offset_left = 692.0
 offset_top = 139.0
@@ -413,13 +413,13 @@ offset_right = 1003.0
 offset_bottom = 199.0
 theme_override_fonts/font = ExtResource("10_oi7dk")
 theme_override_font_sizes/font_size = 60
-theme_override_styles/hover = SubResource("StyleBoxFlat_3nyvn")
-theme_override_styles/pressed = SubResource("StyleBoxEmpty_414lh")
 theme_override_styles/normal = SubResource("StyleBoxTexture_axi2k")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_414lh")
+theme_override_styles/hover = SubResource("StyleBoxFlat_3nyvn")
 text = "weapons"
 icon_alignment = 1
 
-[node name="PartListContainer" type="ScrollContainer" parent="."]
+[node name="PartListContainer" type="ScrollContainer" parent="." unique_id=430443368]
 layout_mode = 0
 offset_left = 40.0
 offset_top = 377.0
@@ -427,18 +427,18 @@ offset_right = 533.0
 offset_bottom = 995.0
 theme = ExtResource("6_1ptfd")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="PartListContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="PartListContainer" unique_id=177941702]
 layout_mode = 2
 theme_override_constants/separation = 120
 
-[node name="Basket" type="Control" parent="."]
+[node name="Basket" type="Control" parent="." unique_id=722562385]
 anchors_preset = 0
 offset_left = 1225.0
 offset_top = 329.0
 offset_right = 1265.0
 offset_bottom = 369.0
 
-[node name="PanelContainer" type="PanelContainer" parent="Basket"]
+[node name="PanelContainer" type="PanelContainer" parent="Basket" unique_id=1002745318]
 layout_mode = 0
 offset_left = -7.0
 offset_top = -6.0
@@ -446,7 +446,7 @@ offset_right = 647.0
 offset_bottom = 670.0
 theme = ExtResource("6_1ptfd")
 
-[node name="Collapse" type="Button" parent="Basket"]
+[node name="Collapse" type="Button" parent="Basket" unique_id=1994941519]
 layout_mode = 0
 offset_left = 562.0
 offset_top = 8.0
@@ -456,8 +456,8 @@ theme = ExtResource("6_1ptfd")
 theme_override_font_sizes/font_size = 22
 text = "V"
 
-[node name="Title" type="Label" parent="Basket"]
-layout_mode = 2
+[node name="Title" type="Label" parent="Basket" unique_id=1443151400]
+layout_mode = 0
 offset_top = 5.0
 offset_right = 548.0
 offset_bottom = 50.0
@@ -465,15 +465,15 @@ theme = ExtResource("6_1ptfd")
 theme_override_font_sizes/font_size = 40
 text = "Basket"
 
-[node name="ColorRect" type="ColorRect" parent="Basket/Title"]
+[node name="ColorRect" type="ColorRect" parent="Basket/Title" unique_id=1331417822]
 layout_mode = 0
 offset_left = 1.0
 offset_top = 37.0
 offset_right = 639.0
 offset_bottom = 39.0
 
-[node name="BottomSect" type="Label" parent="Basket"]
-layout_mode = 2
+[node name="BottomSect" type="Label" parent="Basket" unique_id=961657273]
+layout_mode = 0
 offset_left = -10.0
 offset_top = 587.0
 offset_right = 640.0
@@ -483,32 +483,32 @@ theme_override_font_sizes/font_size = 40
 text = "Total"
 horizontal_alignment = 2
 
-[node name="ColorRect" type="ColorRect" parent="Basket/BottomSect"]
+[node name="ColorRect" type="ColorRect" parent="Basket/BottomSect" unique_id=1924214152]
 layout_mode = 0
 offset_left = 11.0
 offset_top = -6.0
 offset_right = 649.0
 offset_bottom = -4.0
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Basket/BottomSect"]
+[node name="HBoxContainer" type="HBoxContainer" parent="Basket/BottomSect" unique_id=71555833]
 layout_mode = 0
 offset_left = 10.0
 offset_top = 3.0
 offset_right = 50.0
 offset_bottom = 43.0
 
-[node name="Total" type="Label" parent="Basket/BottomSect/HBoxContainer"]
+[node name="Total" type="Label" parent="Basket/BottomSect/HBoxContainer" unique_id=341599371]
 layout_mode = 2
 theme_override_font_sizes/font_size = 30
 text = "0"
 
-[node name="Label2" type="Label" parent="Basket/BottomSect/HBoxContainer"]
+[node name="Label2" type="Label" parent="Basket/BottomSect/HBoxContainer" unique_id=1348801108]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "ct"
 vertical_alignment = 2
 
-[node name="Button" type="Button" parent="Basket/BottomSect"]
+[node name="Button" type="Button" parent="Basket/BottomSect" unique_id=1841923806]
 layout_mode = 0
 offset_left = 13.0
 offset_top = 41.0
@@ -519,17 +519,17 @@ theme_override_font_sizes/font_size = 25
 disabled = true
 text = "Purchase"
 
-[node name="ScrollContainer" type="ScrollContainer" parent="Basket"]
+[node name="ScrollContainer" type="ScrollContainer" parent="Basket" unique_id=1539343808]
 layout_mode = 0
 offset_top = 49.0
 offset_right = 639.0
 offset_bottom = 577.0
 
-[node name="Basket" type="VBoxContainer" parent="Basket/ScrollContainer"]
+[node name="Basket" type="VBoxContainer" parent="Basket/ScrollContainer" unique_id=376855034]
 layout_mode = 2
 theme_override_constants/separation = 50
 
-[node name="Basket2" type="Control" parent="."]
+[node name="Basket2" type="Control" parent="." unique_id=376069990]
 visible = false
 anchors_preset = 0
 offset_left = 1225.0
@@ -537,7 +537,7 @@ offset_top = 329.0
 offset_right = 1265.0
 offset_bottom = 369.0
 
-[node name="PanelContainer" type="PanelContainer" parent="Basket2"]
+[node name="PanelContainer" type="PanelContainer" parent="Basket2" unique_id=1269637244]
 layout_mode = 0
 offset_left = -7.0
 offset_top = 482.0
@@ -545,7 +545,7 @@ offset_right = 647.0
 offset_bottom = 670.0
 theme = ExtResource("6_1ptfd")
 
-[node name="Expand" type="Button" parent="Basket2"]
+[node name="Expand" type="Button" parent="Basket2" unique_id=1694511244]
 layout_mode = 0
 offset_left = 562.0
 offset_top = 495.0
@@ -553,8 +553,8 @@ offset_right = 637.0
 offset_bottom = 520.0
 theme = ExtResource("6_1ptfd")
 
-[node name="Title" type="Label" parent="Basket2"]
-layout_mode = 2
+[node name="Title" type="Label" parent="Basket2" unique_id=2081037542]
+layout_mode = 0
 offset_top = 492.0
 offset_right = 650.0
 offset_bottom = 537.0
@@ -562,15 +562,15 @@ theme = ExtResource("6_1ptfd")
 theme_override_font_sizes/font_size = 40
 text = "Basket"
 
-[node name="ColorRect" type="ColorRect" parent="Basket2/Title"]
+[node name="ColorRect" type="ColorRect" parent="Basket2/Title" unique_id=1046905666]
 layout_mode = 0
 offset_left = 1.0
 offset_top = 37.0
 offset_right = 639.0
 offset_bottom = 39.0
 
-[node name="BottomSect" type="Label" parent="Basket2"]
-layout_mode = 2
+[node name="BottomSect" type="Label" parent="Basket2" unique_id=881557824]
+layout_mode = 0
 offset_left = -10.0
 offset_top = 587.0
 offset_right = 640.0
@@ -580,33 +580,33 @@ theme_override_font_sizes/font_size = 40
 text = "Total"
 horizontal_alignment = 2
 
-[node name="ColorRect" type="ColorRect" parent="Basket2/BottomSect"]
+[node name="ColorRect" type="ColorRect" parent="Basket2/BottomSect" unique_id=2103549064]
 layout_mode = 0
 offset_left = 11.0
 offset_top = -6.0
 offset_right = 649.0
 offset_bottom = -4.0
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Basket2/BottomSect"]
+[node name="HBoxContainer" type="HBoxContainer" parent="Basket2/BottomSect" unique_id=1370716501]
 layout_mode = 0
 offset_left = 10.0
 offset_top = 3.0
 offset_right = 50.0
 offset_bottom = 43.0
 
-[node name="Total" type="Label" parent="Basket2/BottomSect/HBoxContainer"]
+[node name="Total" type="Label" parent="Basket2/BottomSect/HBoxContainer" unique_id=513535529]
 layout_mode = 2
 theme_override_font_sizes/font_size = 30
 text = "
 0"
 
-[node name="Label2" type="Label" parent="Basket2/BottomSect/HBoxContainer"]
+[node name="Label2" type="Label" parent="Basket2/BottomSect/HBoxContainer" unique_id=1219479066]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "ct"
 vertical_alignment = 2
 
-[node name="Button" type="Button" parent="Basket2/BottomSect"]
+[node name="Button" type="Button" parent="Basket2/BottomSect" unique_id=309808968]
 layout_mode = 0
 offset_left = 13.0
 offset_top = 41.0
@@ -617,7 +617,7 @@ theme_override_font_sizes/font_size = 25
 disabled = true
 text = "Purchase"
 
-[node name="BalanceLabel" type="Label" parent="."]
+[node name="BalanceLabel" type="Label" parent="." unique_id=1320005482]
 custom_minimum_size = Vector2(600, 65)
 layout_mode = 0
 offset_left = 553.0
@@ -631,7 +631,7 @@ text = "100000
 horizontal_alignment = 2
 vertical_alignment = 2
 
-[node name="Label2" type="Label" parent="BalanceLabel"]
+[node name="Label2" type="Label" parent="BalanceLabel" unique_id=1001269429]
 layout_mode = 0
 offset_left = 424.0
 offset_top = -62.0
@@ -643,7 +643,7 @@ text = "Balance"
 horizontal_alignment = 2
 vertical_alignment = 2
 
-[node name="Label" type="Label" parent="BalanceLabel"]
+[node name="Label" type="Label" parent="BalanceLabel" unique_id=1330245100]
 layout_mode = 0
 offset_left = 600.0
 offset_top = 23.0
@@ -652,7 +652,7 @@ offset_bottom = 62.0
 theme_override_font_sizes/font_size = 35
 text = "Ct"
 
-[node name="OptionButton" type="OptionButton" parent="."]
+[node name="OptionButton" type="OptionButton" parent="." unique_id=854314208]
 visible = false
 layout_mode = 0
 offset_left = 38.0
@@ -664,8 +664,9 @@ theme_override_font_sizes/font_size = 30
 selected = 0
 item_count = 1
 popup/item_0/text = "Nomhoyi Superheavy"
+popup/item_0/id = 0
 
-[node name="Label" type="Label" parent="OptionButton"]
+[node name="Label" type="Label" parent="OptionButton" unique_id=690036697]
 layout_mode = 0
 offset_top = -42.0
 offset_right = 136.0
@@ -673,7 +674,7 @@ offset_bottom = 1.0
 theme_override_font_sizes/font_size = 40
 text = "Vendor"
 
-[node name="Load" type="Button" parent="."]
+[node name="Load" type="Button" parent="." unique_id=41678146]
 custom_minimum_size = Vector2(300, 60)
 layout_mode = 0
 offset_left = 1428.63
@@ -687,7 +688,7 @@ text = "SAVE/LOAD"
 alignment = 0
 icon_alignment = 2
 
-[node name="Exit" type="Button" parent="."]
+[node name="Exit" type="Button" parent="." unique_id=1541293561]
 custom_minimum_size = Vector2(300, 60)
 layout_mode = 0
 offset_left = 1660.0
@@ -701,8 +702,9 @@ text = "Exit"
 alignment = 0
 icon_alignment = 2
 
-[node name="Statcard" parent="." instance=ExtResource("11_5metr")]
+[node name="Statcard" parent="." unique_id=1775436185 instance=ExtResource("11_5metr")]
 visible = false
+layout_mode = 0
 anchors_preset = 0
 anchor_right = 0.0
 anchor_bottom = 0.0
@@ -711,8 +713,9 @@ offset_top = 378.0
 offset_right = 1202.0
 offset_bottom = 1000.0
 
-[node name="LoadScreen" parent="." instance=ExtResource("12_jvh0j")]
+[node name="LoadScreen" parent="." unique_id=303252171 instance=ExtResource("12_jvh0j")]
 visible = false
+layout_mode = 0
 anchors_preset = 0
 anchor_right = 0.0
 anchor_bottom = 0.0
@@ -723,7 +726,7 @@ offset_bottom = -743.0
 grow_horizontal = 1
 grow_vertical = 1
 
-[node name="PurchaseConfirm" type="Control" parent="."]
+[node name="PurchaseConfirm" type="Control" parent="." unique_id=1226163073]
 visible = false
 custom_minimum_size = Vector2(700, 400)
 layout_mode = 1
@@ -735,7 +738,7 @@ anchor_bottom = 0.5
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="PanelContainer" type="PanelContainer" parent="PurchaseConfirm"]
+[node name="PanelContainer" type="PanelContainer" parent="PurchaseConfirm" unique_id=355755804]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -744,7 +747,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("6_1ptfd")
 
-[node name="confirm" type="VBoxContainer" parent="PurchaseConfirm"]
+[node name="confirm" type="VBoxContainer" parent="PurchaseConfirm" unique_id=975955436]
 custom_minimum_size = Vector2(680, 380)
 layout_mode = 1
 anchors_preset = 8
@@ -759,7 +762,7 @@ offset_bottom = 190.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Label" type="Label" parent="PurchaseConfirm/confirm"]
+[node name="Label" type="Label" parent="PurchaseConfirm/confirm" unique_id=892090951]
 layout_mode = 2
 theme = ExtResource("6_1ptfd")
 theme_override_colors/font_color = Color(0, 0, 0, 1)
@@ -768,16 +771,16 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_mwtti")
 text = "SAV_HUNTEROS.EXE -STOREHOOK -ESCROW"
 vertical_alignment = 2
 
-[node name="HBoxContainer2" type="HBoxContainer" parent="PurchaseConfirm/confirm"]
+[node name="HBoxContainer2" type="HBoxContainer" parent="PurchaseConfirm/confirm" unique_id=20143443]
 layout_mode = 2
 
-[node name="Market" type="Label" parent="PurchaseConfirm/confirm/HBoxContainer2"]
+[node name="Market" type="Label" parent="PurchaseConfirm/confirm/HBoxContainer2" unique_id=784220850]
 layout_mode = 2
 theme = ExtResource("6_1ptfd")
 theme_override_font_sizes/font_size = 30
 text = "Market REgion"
 
-[node name="Market2" type="Label" parent="PurchaseConfirm/confirm/HBoxContainer2"]
+[node name="Market2" type="Label" parent="PurchaseConfirm/confirm/HBoxContainer2" unique_id=1861987531]
 custom_minimum_size = Vector2(480, 0)
 layout_mode = 2
 theme = ExtResource("6_1ptfd")
@@ -785,11 +788,11 @@ theme_override_font_sizes/font_size = 30
 text = "United Federation of America"
 horizontal_alignment = 2
 
-[node name="Control" type="Control" parent="PurchaseConfirm/confirm"]
+[node name="Control" type="Control" parent="PurchaseConfirm/confirm" unique_id=899172960]
 custom_minimum_size = Vector2(0, 160)
 layout_mode = 2
 
-[node name="Label" type="Label" parent="PurchaseConfirm/confirm/Control"]
+[node name="Label" type="Label" parent="PurchaseConfirm/confirm/Control" unique_id=689125687]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -807,10 +810,10 @@ theme_override_font_sizes/font_size = 30
 text = "Purchase 40 items?"
 horizontal_alignment = 1
 
-[node name="TotalCost" type="HBoxContainer" parent="PurchaseConfirm/confirm"]
+[node name="TotalCost" type="HBoxContainer" parent="PurchaseConfirm/confirm" unique_id=1875293824]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="PurchaseConfirm/confirm/TotalCost"]
+[node name="Label" type="Label" parent="PurchaseConfirm/confirm/TotalCost" unique_id=1509072761]
 custom_minimum_size = Vector2(265, 0)
 layout_mode = 2
 theme = ExtResource("6_1ptfd")
@@ -819,7 +822,7 @@ text = "Total Cost
 "
 vertical_alignment = 2
 
-[node name="Amount" type="Label" parent="PurchaseConfirm/confirm/TotalCost"]
+[node name="Amount" type="Label" parent="PurchaseConfirm/confirm/TotalCost" unique_id=1703844087]
 custom_minimum_size = Vector2(390, 0)
 layout_mode = 2
 theme = ExtResource("6_1ptfd")
@@ -828,7 +831,7 @@ text = "0000"
 horizontal_alignment = 2
 vertical_alignment = 2
 
-[node name="Label3" type="Label" parent="PurchaseConfirm/confirm/TotalCost"]
+[node name="Label3" type="Label" parent="PurchaseConfirm/confirm/TotalCost" unique_id=937414335]
 layout_mode = 2
 theme = ExtResource("6_1ptfd")
 theme_override_font_sizes/font_size = 20
@@ -836,10 +839,10 @@ text = "CT"
 horizontal_alignment = 2
 vertical_alignment = 2
 
-[node name="CurrentBalance" type="HBoxContainer" parent="PurchaseConfirm/confirm"]
+[node name="CurrentBalance" type="HBoxContainer" parent="PurchaseConfirm/confirm" unique_id=711722787]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="PurchaseConfirm/confirm/CurrentBalance"]
+[node name="Label" type="Label" parent="PurchaseConfirm/confirm/CurrentBalance" unique_id=1062135401]
 custom_minimum_size = Vector2(265, 0)
 layout_mode = 2
 theme = ExtResource("6_1ptfd")
@@ -847,7 +850,7 @@ theme_override_font_sizes/font_size = 25
 text = "Current Balance"
 vertical_alignment = 2
 
-[node name="Amount" type="Label" parent="PurchaseConfirm/confirm/CurrentBalance"]
+[node name="Amount" type="Label" parent="PurchaseConfirm/confirm/CurrentBalance" unique_id=886761205]
 custom_minimum_size = Vector2(390, 0)
 layout_mode = 2
 theme = ExtResource("6_1ptfd")
@@ -856,7 +859,7 @@ text = "0000"
 horizontal_alignment = 2
 vertical_alignment = 2
 
-[node name="Label3" type="Label" parent="PurchaseConfirm/confirm/CurrentBalance"]
+[node name="Label3" type="Label" parent="PurchaseConfirm/confirm/CurrentBalance" unique_id=829122465]
 layout_mode = 2
 theme = ExtResource("6_1ptfd")
 theme_override_font_sizes/font_size = 20
@@ -864,16 +867,16 @@ text = "CT"
 horizontal_alignment = 2
 vertical_alignment = 2
 
-[node name="RemainingBalance" type="HBoxContainer" parent="PurchaseConfirm/confirm"]
+[node name="RemainingBalance" type="HBoxContainer" parent="PurchaseConfirm/confirm" unique_id=1737743884]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="PurchaseConfirm/confirm/RemainingBalance"]
+[node name="Label" type="Label" parent="PurchaseConfirm/confirm/RemainingBalance" unique_id=866169960]
 layout_mode = 2
 theme = ExtResource("6_1ptfd")
 theme_override_font_sizes/font_size = 30
 text = "BALANCE REMAINING"
 
-[node name="Amount" type="Label" parent="PurchaseConfirm/confirm/RemainingBalance"]
+[node name="Amount" type="Label" parent="PurchaseConfirm/confirm/RemainingBalance" unique_id=256086583]
 custom_minimum_size = Vector2(390, 0)
 layout_mode = 2
 theme = ExtResource("6_1ptfd")
@@ -881,7 +884,7 @@ theme_override_font_sizes/font_size = 30
 text = "0000"
 horizontal_alignment = 2
 
-[node name="Label3" type="Label" parent="PurchaseConfirm/confirm/RemainingBalance"]
+[node name="Label3" type="Label" parent="PurchaseConfirm/confirm/RemainingBalance" unique_id=647110965]
 layout_mode = 2
 theme = ExtResource("6_1ptfd")
 theme_override_font_sizes/font_size = 20
@@ -889,26 +892,26 @@ text = "CT"
 horizontal_alignment = 2
 vertical_alignment = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="PurchaseConfirm/confirm"]
+[node name="HBoxContainer" type="HBoxContainer" parent="PurchaseConfirm/confirm" unique_id=1083612440]
 custom_minimum_size = Vector2(680, 30)
 layout_mode = 2
 theme_override_constants/separation = 20
 alignment = 1
 
-[node name="Purchase" type="Button" parent="PurchaseConfirm/confirm/HBoxContainer"]
+[node name="Purchase" type="Button" parent="PurchaseConfirm/confirm/HBoxContainer" unique_id=1817557310]
 custom_minimum_size = Vector2(330, 0)
 layout_mode = 2
 theme = ExtResource("6_1ptfd")
 text = "Purchase
 "
 
-[node name="Cancel" type="Button" parent="PurchaseConfirm/confirm/HBoxContainer"]
+[node name="Cancel" type="Button" parent="PurchaseConfirm/confirm/HBoxContainer" unique_id=1010638175]
 custom_minimum_size = Vector2(330, 0)
 layout_mode = 2
 theme = ExtResource("6_1ptfd")
 text = "Cancel"
 
-[node name="complete" type="VBoxContainer" parent="PurchaseConfirm"]
+[node name="complete" type="VBoxContainer" parent="PurchaseConfirm" unique_id=1568619098]
 visible = false
 custom_minimum_size = Vector2(680, 380)
 layout_mode = 1
@@ -924,7 +927,7 @@ offset_bottom = 190.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Label" type="Label" parent="PurchaseConfirm/complete"]
+[node name="Label" type="Label" parent="PurchaseConfirm/complete" unique_id=867964711]
 layout_mode = 2
 theme = ExtResource("6_1ptfd")
 theme_override_colors/font_color = Color(0, 0, 0, 1)
@@ -933,16 +936,16 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_mwtti")
 text = "SAV_HUNTEROS.EXE -STOREHOOK -ESCROW"
 vertical_alignment = 2
 
-[node name="HBoxContainer2" type="HBoxContainer" parent="PurchaseConfirm/complete"]
+[node name="HBoxContainer2" type="HBoxContainer" parent="PurchaseConfirm/complete" unique_id=1796613167]
 layout_mode = 2
 
-[node name="Market" type="Label" parent="PurchaseConfirm/complete/HBoxContainer2"]
+[node name="Market" type="Label" parent="PurchaseConfirm/complete/HBoxContainer2" unique_id=60634029]
 layout_mode = 2
 theme = ExtResource("6_1ptfd")
 theme_override_font_sizes/font_size = 30
 text = "Market REgion"
 
-[node name="Market2" type="Label" parent="PurchaseConfirm/complete/HBoxContainer2"]
+[node name="Market2" type="Label" parent="PurchaseConfirm/complete/HBoxContainer2" unique_id=450275334]
 custom_minimum_size = Vector2(480, 0)
 layout_mode = 2
 theme = ExtResource("6_1ptfd")
@@ -950,11 +953,11 @@ theme_override_font_sizes/font_size = 30
 text = "United Federation of America"
 horizontal_alignment = 2
 
-[node name="Control" type="Control" parent="PurchaseConfirm/complete"]
+[node name="Control" type="Control" parent="PurchaseConfirm/complete" unique_id=672122345]
 custom_minimum_size = Vector2(0, 265)
 layout_mode = 2
 
-[node name="Label" type="Label" parent="PurchaseConfirm/complete/Control"]
+[node name="Label" type="Label" parent="PurchaseConfirm/complete/Control" unique_id=477142599]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -972,20 +975,20 @@ theme_override_font_sizes/font_size = 30
 text = "Thank you for your patronage!"
 horizontal_alignment = 1
 
-[node name="HBoxContainer" type="HBoxContainer" parent="PurchaseConfirm/complete"]
+[node name="HBoxContainer" type="HBoxContainer" parent="PurchaseConfirm/complete" unique_id=1631348378]
 custom_minimum_size = Vector2(680, 30)
 layout_mode = 2
 theme_override_constants/separation = 20
 alignment = 1
 
-[node name="Return" type="Button" parent="PurchaseConfirm/complete/HBoxContainer"]
+[node name="Return" type="Button" parent="PurchaseConfirm/complete/HBoxContainer" unique_id=974015048]
 custom_minimum_size = Vector2(330, 0)
 layout_mode = 2
 theme = ExtResource("6_1ptfd")
 text = "Return
 "
 
-[node name="CommandLine" parent="." instance=ExtResource("13_qi0db")]
+[node name="CommandLine" parent="." unique_id=1290618707 instance=ExtResource("13_qi0db")]
 layout_mode = 0
 offset_left = 57.0
 offset_top = 1034.0

@@ -1,13 +1,11 @@
-[gd_resource type="Resource" script_class="MaterialData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="MaterialData" format=3 uid="uid://b3uxfufjb5p24"]
 
-[ext_resource type="Script" path="res://database/materials/MaterialData.gd" id="1_material"]
+[ext_resource type="Script" uid="uid://8l8gnkicbowq" path="res://database/materials/MaterialData.gd" id="1_material"]
 
 [resource]
 script = ExtResource("1_material")
 id = "steel"
 display_name = "Steel"
-unit = "kg"
 display_unit = "t"
-kg_per_unit = 1.0
 value = 0.008
 description = "An iron-carbon alloy, found all over the world in buildings, machines and all sorts of human constructs. Car scrap, engines, track links and bulk steel break into it. Used in almost all SAV parts as structural reinforcement, armour plating, circuit shielding, and any number of other applications."

@@ -1,6 +1,6 @@
-[gd_scene load_steps=8 format=3 uid="uid://crgwoh07aotnw"]
+[gd_scene format=3 uid="uid://crgwoh07aotnw"]
 
-[ext_resource type="Script" path="res://database/parts/weapon.gd" id="1_8ujy5"]
+[ext_resource type="Script" uid="uid://oo5s1k62ue3h" path="res://database/parts/weapon.gd" id="1_8ujy5"]
 [ext_resource type="Texture2D" uid="uid://da0eh3thjm72b" path="res://assets/images/mechas/arm_weapons/Carnwen-02A/Carnwen-02A_PV.png" id="2_e3q53"]
 [ext_resource type="PackedScene" uid="uid://vgnw24sqctdr" path="res://game/ui/effects/SmallLaserMuzzleFlash.tscn" id="3_fk7gc"]
 [ext_resource type="PackedScene" uid="uid://d1jyd2oh71u71" path="res://database/parts/projectiles/Carnwen-02A_projectile.tscn" id="4_wjwkw"]
@@ -8,20 +8,26 @@
 [ext_resource type="Texture2D" uid="uid://bvj1xy4odjjlu" path="res://assets/images/mechas/arm_weapons/Carnwen-02A/Carnwen-02A_main.png" id="6_1qdnp"]
 [ext_resource type="Texture2D" uid="uid://c8naq1rwdlr74" path="res://assets/images/mechas/arm_weapons/Carnwen-02A/Carnwen-02A_glow.png" id="7_37ke7"]
 
-[node name="Part" type="Node"]
+[node name="Part" type="Node" unique_id=440642593]
 script = ExtResource("1_8ujy5")
 part_name = "Carnwen-02A"
-ai_engage_range = 1200
-tech_tier = 2
-composition = Dictionary[String, int]({"steel": 1490, "copper": 370, "electronics": 20, "cells": 3300, "nt_fluid": 10000})
 manufacturer_name = "Claymore International"
 manufacturer_name_short = "Claymore"
 tagline = "CW2A"
-price = 1180.0
 tags = Array[String](["arm_weapon", "claymore"])
+price = 1180.0
 weight = 3.3
 description = "Based on the venerated Excalibur-model laser cannon, the Carnwen features a rapid q-switch to distribute the otherwise massive power of the Excalibur's condenser cavity into a rapid-fire weapon analogous to a chaingun in stopping power - making the weapon pass civilian-grade safety standards."
 image = ExtResource("2_e3q53")
+tech_tier = 2
+composition = Dictionary[String, int]({
+"cells": 3300,
+"copper": 370,
+"electronics": 20,
+"nt_fluid": 10000,
+"steel": 1490
+})
+ai_engage_range = 1200
 muzzle_flash = ExtResource("3_fk7gc")
 muzzle_flash_size = 0.5
 muzzle_flash_speed = 1.5
@@ -36,26 +42,25 @@ reload_speed = 1.4
 muzzle_heat = 8.0
 ammo_cost = 25
 battery_drain = 9.0
-min_power_rating = 0.0
 sound_max_range = 1000
 sound_att = 1.75
 
-[node name="Sub" type="Sprite2D" parent="."]
+[node name="Sub" type="Sprite2D" parent="." unique_id=592214045]
 texture = ExtResource("5_0u6lv")
 
-[node name="Main" type="Sprite2D" parent="."]
+[node name="Main" type="Sprite2D" parent="." unique_id=899955849]
 texture = ExtResource("6_1qdnp")
 
-[node name="Glow" type="Sprite2D" parent="."]
+[node name="Glow" type="Sprite2D" parent="." unique_id=858630257]
 texture = ExtResource("7_37ke7")
 
-[node name="AttachPos" type="Marker2D" parent="."]
+[node name="AttachPos" type="Marker2D" parent="." unique_id=812671204]
 position = Vector2(11, 8)
 
-[node name="EjectorPos" type="Marker2D" parent="."]
+[node name="EjectorPos" type="Marker2D" parent="." unique_id=1564397192]
 position = Vector2(-1, 14)
 
-[node name="ShootingPosArray" type="Node2D" parent="."]
+[node name="ShootingPosArray" type="Node2D" parent="." unique_id=1241287644]
 
-[node name="ShootingPos" type="Marker2D" parent="ShootingPosArray"]
+[node name="ShootingPos" type="Marker2D" parent="ShootingPosArray" unique_id=1816508764]
 position = Vector2(-6, -34)

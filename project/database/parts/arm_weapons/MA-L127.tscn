@@ -11,14 +11,16 @@
 [node name="Part" type="Node" unique_id=932622949]
 script = ExtResource("1_6dusy")
 part_name = "MA-L127"
-tech_tier = 1
-composition = Dictionary[String, int]({"steel": 1800, "copper": 150})
 manufacturer_name = "Martel Shipping and SAV Manufacturing"
 manufacturer_name_short = "Martel"
 tagline = "Chaingun"
 price = 340.0
 weight = 3.25
 image = ExtResource("2_sp3op")
+composition = Dictionary[String, int]({
+"copper": 150,
+"steel": 1800
+})
 additional_components = Array[Dictionary]([{
 "hp": 3,
 "max_hp": 3,

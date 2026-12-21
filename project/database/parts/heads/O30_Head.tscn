@@ -1,38 +1,43 @@
-[gd_scene load_steps=8 format=3 uid="uid://ddujc8s2dd7r8"]
+[gd_scene format=3 uid="uid://ddujc8s2dd7r8"]
 
 [ext_resource type="Material" path="res://database/parts/part_glow_canvas.tres" id="1"]
 [ext_resource type="Texture2D" uid="uid://bgaxbfvfn0u4x" path="res://assets/images/mechas/heads/O30/O30-Head_sub.png" id="2"]
 [ext_resource type="Texture2D" uid="uid://mrvea2ug4e7d" path="res://assets/images/mechas/heads/O30/O30-Head_main.png" id="3"]
 [ext_resource type="Texture2D" uid="uid://ctmy8fgqx45av" path="res://game/fx/Heatmaps/BluehotBow.tres" id="3_bytkj"]
-[ext_resource type="Script" path="res://database/parts/head.gd" id="4"]
+[ext_resource type="Script" uid="uid://c08rko1hxtavu" path="res://database/parts/head.gd" id="4"]
 [ext_resource type="Texture2D" uid="uid://bxxoaj4px1006" path="res://assets/images/mechas/heads/O30/O30-Head_glow.png" id="5"]
 [ext_resource type="Texture2D" uid="uid://bupygocqubbmk" path="res://assets/images/mechas/heads/O30/O30-Head_pv.png" id="7"]
 
-[node name="Part" type="Node2D"]
+[node name="Part" type="Node2D" unique_id=1338011973]
 script = ExtResource("4")
 part_name = "O30-Head"
-frame = "O30"
-price = 650.0
-tech_tier = 2
-composition = Dictionary[String, int]({"steel": 1000, "copper": 750, "electronics": 40, "neural_biomatter": 2, "avidendrites": 2})
 manufacturer_name = "Orontes Constructions"
 manufacturer_name_short = "Orontes"
 tagline = "O30H"
+price = 650.0
+tech_tier = 2
+composition = Dictionary[String, int]({
+"avidendrites": 2,
+"copper": 750,
+"electronics": 40,
+"neural_biomatter": 2,
+"steel": 1000
+})
+frame = "O30"
 description = "Lighter than the O10 series, the O30 series features competitive visual sensors and stability, but sacrifices a lot of the armor plating that made the O10 so exceptional. "
 image = ExtResource("7")
 heatmap = ExtResource("3_bytkj")
 accuracy_modifier = 1.35
-visual_range = 150
 weight = 5.0
 
-[node name="Sub" type="Sprite2D" parent="."]
+[node name="Sub" type="Sprite2D" parent="." unique_id=2089252513]
 texture = ExtResource("2")
 
-[node name="Main" type="Sprite2D" parent="."]
+[node name="Main" type="Sprite2D" parent="." unique_id=840766822]
 texture = ExtResource("3")
 
-[node name="Glow" type="Sprite2D" parent="."]
+[node name="Glow" type="Sprite2D" parent="." unique_id=1645491981]
 material = ExtResource("1")
 texture = ExtResource("5")
 
-[node name="Collision" type="Polygon2D" parent="."]
+[node name="Collision" type="Polygon2D" parent="." unique_id=622992548]

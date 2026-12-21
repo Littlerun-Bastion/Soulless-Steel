@@ -1,21 +1,21 @@
-[gd_scene load_steps=4 format=2]
+[gd_scene format=3 uid="uid://dlu2bjy7d75iy"]
 
-[ext_resource path="res://assets/images/props/buildings/building_small_2.png" type="Texture2D" id=1]
-[ext_resource path="res://database/props/Prop.gd" type="Script" id=2]
+[ext_resource type="Texture2D" uid="uid://dld1lcxqind6d" path="res://assets/images/props/buildings/building_small_2.png" id="1"]
+[ext_resource type="Script" uid="uid://dw4hugijgb8wg" path="res://database/props/Prop.gd" id="2"]
 
-[sub_resource type="OccluderPolygon2D" id=1]
-polygon = PackedVector2Array( -141.69, -291.958, 116, -292.219, 116.18, 80.8359, 142.242, 80.8906, 141.769, 259.381, 116.233, 259.672, 116.19, 288.968, -141.25, 288.75 )
+[sub_resource type="OccluderPolygon2D" id="1"]
+polygon = PackedVector2Array(-141.69, -291.958, 116, -292.219, 116.18, 80.8359, 142.242, 80.8906, 141.769, 259.381, 116.233, 259.672, 116.19, 288.968, -141.25, 288.75)
 
-[node name="building_small_2" type="Node2D"]
-script = ExtResource( 2 )
+[node name="building_small_2" type="Node2D" unique_id=661323980]
+script = ExtResource("2")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
-texture = ExtResource( 1 )
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1218037408]
+texture = ExtResource("1")
 
-[node name="StaticBody2D" type="StaticBody2D" parent="."]
+[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=609768769]
 
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="StaticBody2D"]
-polygon = PackedVector2Array( -141.669, -291.88, -141.243, 288.729, 116.133, 288.954, 116.133, 259.554, 141.749, 259.354, 142.242, 80.8983, 116.177, 80.8405, 116.005, -292.164 )
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="StaticBody2D" unique_id=1009526940]
+polygon = PackedVector2Array(-141.669, -291.88, -141.243, 288.729, 116.133, 288.954, 116.133, 259.554, 141.749, 259.354, 142.242, 80.8983, 116.177, 80.8405, 116.005, -292.164)
 
-[node name="LightOccluder2D" type="LightOccluder2D" parent="."]
-occluder = SubResource( 1 )
+[node name="LightOccluder2D" type="LightOccluder2D" parent="." unique_id=1572844537]
+occluder = SubResource("1")

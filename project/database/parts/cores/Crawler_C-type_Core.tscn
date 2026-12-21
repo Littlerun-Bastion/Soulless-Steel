@@ -17,15 +17,20 @@
 
 [node name="Part" type="Node" unique_id=1822267096]
 script = ExtResource("6")
-coolant_type = ExtResource("coolant_default")
 part_name = "Crawler C-type"
-frame = "Crawler C-type"
-price = 1900.0
-tech_tier = 2
-composition = Dictionary[String, int]({"steel": 7000, "copper": 1000, "electronics": 20, "nt_fluid": 20000, "avidendrites": 2})
 manufacturer_name = "Nomhoyi Superheavy"
 manufacturer_name_short = "Nomhoyi"
 tagline = "Heavy Core"
+price = 1900.0
+tech_tier = 2
+composition = Dictionary[String, int]({
+"avidendrites": 2,
+"copper": 1000,
+"electronics": 20,
+"nt_fluid": 20000,
+"steel": 7000
+})
+frame = "Crawler C-type"
 description = "Heavyweight core with excellent defensive capabilities and top-of-class stability. Its heavy plating comes at the cost of its very restrictive weight."
 image = ExtResource("13")
 shield_strength = 3.0
@@ -34,6 +39,7 @@ rotation_range = 15.0
 has_left_shoulder = true
 has_right_shoulder = true
 weight = 38.2
+coolant_type = ExtResource("coolant_default")
 
 [node name="LeftChassisOffset" type="Marker2D" parent="." unique_id=1347084067]
 position = Vector2(-30, 50)

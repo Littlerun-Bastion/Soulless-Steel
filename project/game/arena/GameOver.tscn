@@ -1,6 +1,6 @@
-[gd_scene load_steps=8 format=3 uid="uid://bad6i3ad8t17j"]
+[gd_scene format=3 uid="uid://bad6i3ad8t17j"]
 
-[ext_resource type="Script" path="res://game/arena/GameOver.gd" id="2"]
+[ext_resource type="Script" uid="uid://4n4ce7ohn00e" path="res://game/arena/GameOver.gd" id="2"]
 [ext_resource type="Theme" uid="uid://butjorp5qm377" path="res://game/ui/HUDFont.tres" id="2_8dhrv"]
 [ext_resource type="Texture2D" uid="uid://cce5c46a32yhd" path="res://assets/images/ui/pause_menu/return_button_highlight.png" id="3"]
 [ext_resource type="Texture2D" uid="uid://c26exnrusfy22" path="res://assets/images/ui/pause_menu/return_button_pressed.png" id="4"]
@@ -30,27 +30,27 @@ void fragment()
 shader = SubResource("20")
 shader_parameter/warpAmount = 0.15
 
-[node name="GameOver" type="CanvasLayer"]
+[node name="GameOver" type="CanvasLayer" unique_id=1150232106]
 layer = 99
 script = ExtResource("2")
 
-[node name="SubViewportContainer" type="SubViewportContainer" parent="."]
+[node name="SubViewportContainer" type="SubViewportContainer" parent="." unique_id=1224667499]
 material = SubResource("21")
 offset_right = 40.0
 offset_bottom = 40.0
 
-[node name="SubViewport" type="SubViewport" parent="SubViewportContainer"]
+[node name="SubViewport" type="SubViewport" parent="SubViewportContainer" unique_id=1849275769]
 handle_input_locally = false
 size = Vector2i(1920, 1080)
 render_target_update_mode = 4
 
-[node name="Control" type="Control" parent="SubViewportContainer/SubViewport"]
+[node name="Control" type="Control" parent="SubViewportContainer/SubViewport" unique_id=1336392004]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 
-[node name="ColorRect" type="ColorRect" parent="SubViewportContainer/SubViewport/Control"]
+[node name="ColorRect" type="ColorRect" parent="SubViewportContainer/SubViewport/Control" unique_id=901820022]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -59,7 +59,7 @@ offset_bottom = 1040.0
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
-[node name="Label" type="Label" parent="SubViewportContainer/SubViewport/Control"]
+[node name="Label" type="Label" parent="SubViewportContainer/SubViewport/Control" unique_id=441509686]
 layout_mode = 0
 offset_left = 12.0208
 offset_top = 974.013
@@ -69,7 +69,7 @@ theme = ExtResource("2_8dhrv")
 text = "Lost connection...
 Would you like to return to the menu?"
 
-[node name="LossLabel" type="Label" parent="SubViewportContainer/SubViewport/Control"]
+[node name="LossLabel" type="Label" parent="SubViewportContainer/SubViewport/Control" unique_id=988063313]
 visible = false
 layout_mode = 0
 offset_left = 12.0208
@@ -82,7 +82,7 @@ text = "Mecha lost: ..."
 vertical_alignment = 2
 autowrap_mode = 3
 
-[node name="ReturnButton" type="TextureButton" parent="SubViewportContainer/SubViewport/Control"]
+[node name="ReturnButton" type="TextureButton" parent="SubViewportContainer/SubViewport/Control" unique_id=482715090]
 layout_mode = 0
 anchor_left = 1.0
 anchor_top = 1.0

@@ -9,13 +9,16 @@
 [node name="Part3" type="Node" unique_id=1794012866]
 script = ExtResource("1")
 part_name = "MSV-M3-L"
-frame = "MSV-M3"
-price = 1150.0
-tech_tier = 1
-composition = Dictionary[String, int]({"steel": 4000, "copper": 250, "oil": 300000})
 manufacturer_name = "Martel Shipping and SAV Manufacturing"
 manufacturer_name_short = "Martel"
 tagline = "Wheeled"
+price = 1150.0
+composition = Dictionary[String, int]({
+"copper": 250,
+"oil": 300000,
+"steel": 4000
+})
+frame = "MSV-M3"
 image = ExtResource("5")
 movement_type = "tank"
 max_speed = 430

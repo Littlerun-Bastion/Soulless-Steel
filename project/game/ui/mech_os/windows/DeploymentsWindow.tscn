@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cayai6unkai4n"]
 
 [ext_resource type="PackedScene" uid="uid://bhhfpeexxaqjn" path="res://game/ui/mech_os/MechWindow.tscn" id="1_window"]
-[ext_resource type="Script" path="res://game/ui/mech_os/windows/DeploymentsWindow.gd" id="2_script"]
+[ext_resource type="Script" uid="uid://dpx5imys6x6xu" path="res://game/ui/mech_os/windows/DeploymentsWindow.gd" id="2_script"]
 
-[node name="DeploymentsWindow" instance=ExtResource("1_window")]
+[node name="DeploymentsWindow" unique_id=308320245 instance=ExtResource("1_window")]
 script = ExtResource("2_script")
 window_title = "DEPLOYMENTS"
 min_size = Vector2(1200, 720)

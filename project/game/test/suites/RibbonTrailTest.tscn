@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://fpihelfgcudm"]
 
-[ext_resource type="Script" path="res://game/test/suites/RibbonTrailTest.gd" id="1_ribbon"]
+[ext_resource type="Script" uid="uid://c3iwu635rvl07" path="res://game/test/suites/RibbonTrailTest.gd" id="1_ribbon"]
 
-[node name="RibbonTrailTest" type="Node"]
+[node name="RibbonTrailTest" type="Node" unique_id=511405909]
 script = ExtResource("1_ribbon")

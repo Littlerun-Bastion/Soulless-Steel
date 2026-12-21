@@ -1,14 +1,14 @@
 [gd_scene format=3 uid="uid://c5r3r3jlxvedd"]
 
-[ext_resource type="Script" path="res://game/ui/player_radar/PlayerRadar.gd" id="3"]
-[ext_resource type="Script" path="res://game/ui/player_radar/RadarRing.gd" id="4"]
+[ext_resource type="Script" uid="uid://cw7afjwfk0x5c" path="res://game/ui/player_radar/PlayerRadar.gd" id="3"]
+[ext_resource type="Script" uid="uid://l0de53cu1amd" path="res://game/ui/player_radar/RadarRing.gd" id="4"]
 
-[node name="PlayerRadar" type="Control"]
+[node name="PlayerRadar" type="Control" unique_id=1604940802]
 layout_mode = 3
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3")
 
-[node name="Circle" type="Node2D" parent="."]
+[node name="Circle" type="Node2D" parent="." unique_id=1865160992]
 show_behind_parent = true
 script = ExtResource("4")

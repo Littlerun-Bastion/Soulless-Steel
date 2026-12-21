@@ -145,7 +145,7 @@ var _gun_cool := 0.0
 var _gun_sight := 0.0
 var _gun_clear := false
 
-@onready var coyote_body: CoyoteBody = $Body as CoyoteBody
+@onready var coyote_body: CoyoteBody = $Body
 
 
 func _ready() -> void:

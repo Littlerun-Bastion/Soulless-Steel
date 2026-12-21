@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cx3371w63f3yj"]
 
-[ext_resource type="Script" path="res://game/test/suites/SightCircleTest.gd" id="1_sight"]
+[ext_resource type="Script" uid="uid://bnc857pob84p6" path="res://game/test/suites/SightCircleTest.gd" id="1_sight"]
 
-[node name="SightCircleTest" type="Node"]
+[node name="SightCircleTest" type="Node" unique_id=757575171]
 script = ExtResource("1_sight")

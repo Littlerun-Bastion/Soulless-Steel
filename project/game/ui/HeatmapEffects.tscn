@@ -1,7 +1,7 @@
-[gd_scene load_steps=7 format=3 uid="uid://b2k1xpl1h6tme"]
+[gd_scene format=3 uid="uid://b2k1xpl1h6tme"]
 
 [ext_resource type="Texture2D" uid="uid://bgr3uc2fbmoo6" path="res://game/fx/Heatmaps/Blackhot.tres" id="1"]
-[ext_resource type="Script" path="res://game/ui/HeatmapEffects.gd" id="2"]
+[ext_resource type="Script" uid="uid://d0mebi3d41qjq" path="res://game/ui/HeatmapEffects.gd" id="2"]
 
 [sub_resource type="Shader" id="5"]
 code = "shader_type canvas_item;
@@ -70,12 +70,16 @@ void fragment() {
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mask"]
 shader = SubResource("Shader_mask")
+shader_parameter/centre = Vector2(960, 540)
+shader_parameter/radius = 100000.0
+shader_parameter/edge = 2.0
+shader_parameter/screen_size = Vector2(1920, 1080)
 
-[node name="HeatmapEffects" type="CanvasLayer"]
+[node name="HeatmapEffects" type="CanvasLayer" unique_id=821873181]
 layer = 2
 script = ExtResource("2")
 
-[node name="Heatmap" type="ColorRect" parent="."]
+[node name="Heatmap" type="ColorRect" parent="." unique_id=79468428]
 material = SubResource("4")
 anchors_preset = 15
 anchor_right = 1.0
@@ -85,9 +89,9 @@ offset_bottom = -540.0
 scale = Vector2(2, 2)
 mouse_filter = 2
 
-; Black past the player's sight circle, over the IR colour map and under the
-; HUD (HeatmapEffects.gd sets its centre and radius every frame).
-[node name="SightMask" type="ColorRect" parent="."]
+[node name="SightMask" type="ColorRect" parent="." unique_id=1299643330]
+editor_description = "Black past the player's sight circle, over the IR colour map and under the
+HUD (HeatmapEffects.gd sets its centre and radius every frame)."
 visible = false
 material = SubResource("ShaderMaterial_mask")
 anchors_preset = 15

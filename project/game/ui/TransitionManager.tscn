@@ -196,6 +196,7 @@ offset_top = 1004.0
 offset_right = 1197.0
 offset_bottom = 1040.0
 lifespan = 0.5
+shows_work = true
 
 [node name="BlurScreen" type="ColorRect" parent="." unique_id=2114560478]
 material = SubResource("ShaderMaterial_8a1ln")

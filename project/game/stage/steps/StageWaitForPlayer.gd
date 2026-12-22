@@ -47,6 +47,7 @@ const TRIGGERS := ["arm_weapon_left_shoot", "arm_weapon_right_shoot"]
 ## begins, and a line for each result as it ends, "LABEL=VALUE".
 @export var log_prompt := ">"
 @export var log_command := ""
+@export var log_work: Array[String] = []
 @export var log_results: Array[String] = []
 
 @export_group("")
@@ -90,6 +91,8 @@ func _start() -> void:
 		director.get_dialogue().say(speaker, StageKeys.expand(hint), false)
 	if log_command != "":
 		director.get_log().add_command(log_command, log_prompt)
+	if not log_work.is_empty():
+		director.get_log().add_work(log_work)
 	for ability in grants:
 		director.grant(ability)
 	director.hand_over()

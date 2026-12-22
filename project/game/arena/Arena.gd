@@ -50,7 +50,7 @@ func _ready():
 	_setup_mission()
 
 	var title := "SIMULATION" if is_tutorial else "ARENA"
-	IntroAnimation.play_boot(CLIBoots.deployment(player, title, BOOT_COMMAND))
+	play_boot(CLIBoots.deployment(player, title, BOOT_COMMAND))
 
 	# Compile FX shader pipelines while the intro covers the screen and all
 	# mechas are frozen, so the first shot doesn't stall (see CombatScene).

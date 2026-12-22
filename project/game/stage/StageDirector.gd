@@ -8,6 +8,7 @@ signal step_started(step: StageStep)
 const FREEZE_SWEEP_INTERVAL := 0.2
 const LOG_LAYER := 96
 const LOG_POSITION := Vector2(96, 168)
+const LOG_ROWS := 24
 
 @export var shows_bars := true
 @export var takes_control := true
@@ -189,6 +190,7 @@ func get_log() -> CLILog:
 		_log = CLILog.new()
 		_log.position = LOG_POSITION
 		_log.on_panel = true
+		_log.max_rows = LOG_ROWS
 		layer.add_child(_log)
 	return _log
 

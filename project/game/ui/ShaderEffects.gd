@@ -6,6 +6,7 @@ extends CanvasLayer
 ## (The HUD used to curve on its own, which left MechOS flat on top of it.)
 
 const SCREEN_CURVE := 0.15
+const OPEN_QUALITY := 5000.0
 const DAMAGED_NOISE := 0.0035
 const DAMAGED_COLOUR_SPLIT := 0.175
 
@@ -30,6 +31,15 @@ func play_transition(from_value, to_value, duration):
 
 func change_noise_quality(value):
 	VCREffect.material.set_shader_parameter("noiseQuality", value)
+
+
+## How far the picture is folded away: 1 all there, 0 collapsed to black. In
+## between it breaks into fewer and fewer bands that drain down the screen
+## (noiseQuality is how many). Takes over from any transition running.
+func set_picture(share: float) -> void:
+	for tween in tweens:
+		tween.kill()
+	change_noise_quality(pow(OPEN_QUALITY, clampf(share, 0.0, 1.0)))
 
 
 func end_transitions() -> void:

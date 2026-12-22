@@ -2,7 +2,7 @@ class_name CLILog
 extends Control
 
 ## A few lines of the MechOS command line on the HUD, in small type: commands
-## that type out, and results whose dots run to a value. Same grammar as the
+## that type out, what they are doing, and results whose dots run to a value. Same grammar as the
 ## full screen (MechCLI).
 
 const THEME := preload("res://game/ui/mech_os/MechTheme.tres")
@@ -14,6 +14,9 @@ const DOT_STEP := 6.0
 const CHARS_PER_SECOND := 45.0
 const DOTS_TIME := 0.25
 const CLICK_EVERY := 4
+const WORK_TIME := 0.14
+const WORK_X := 10.0
+const WORK_LIGHT := 0.7
 
 const PANEL_WIDTH := 264.0
 const PANEL_PAD := 12.0
@@ -41,6 +44,12 @@ func add_command(text: String, prompt := ">") -> void:
 	_add({"kind": "cmd", "text": text, "prompt": prompt, "takes": text.length() / CHARS_PER_SECOND})
 
 
+## What the command is doing, a dim line each (MechCLI's work lines).
+func add_work(lines: Array) -> void:
+	for line: String in lines:
+		_add({"kind": "work", "text": line, "takes": WORK_TIME * (MechCLI.COUNT_LINES if "#/" in line else 1.0)})
+
+
 func add_result(label: String, value: String) -> void:
 	_add({"kind": "row", "text": label, "value": value, "takes": DOTS_TIME})
 
@@ -61,6 +70,7 @@ func get_text() -> String:
 		match row.kind:
 			"cmd": lines.append("%s %s" % [row.prompt, row.text])
 			"row": lines.append("%s: %s" % [row.text, row.value])
+			"work": lines.append(MechCLI.count_up(row.text, row.age / row.takes))
 			_: lines.append(row.text)
 	return "\n".join(lines)
 
@@ -104,6 +114,8 @@ func _draw() -> void:
 				_text(row.text, Vector2(0, y), "g4")
 			"cmd":
 				_text("%s %s" % [row.prompt, row.text.left(floori(row.age * CHARS_PER_SECOND))], Vector2(0, y), "g6")
+			"work":
+				_text(MechCLI.count_up(row.text, row.age / row.takes), Vector2(WORK_X, y), "g4", WORK_LIGHT)
 			"row":
 				_text(row.text, Vector2(0, y), "g4")
 				var from := ceilf((_width(row.text) + 6.0) / DOT_STEP) * DOT_STEP
@@ -117,8 +129,8 @@ func _draw() -> void:
 		draw_multiline(dots, get_theme_color("g3", "MechTokens"), DOT)
 
 
-func _text(text: String, at: Vector2, token: String) -> void:
-	draw_string(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, get_theme_color(token, "MechTokens"))
+func _text(text: String, at: Vector2, token: String, light := 1.0) -> void:
+	draw_string(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color(get_theme_color(token, "MechTokens"), light))
 
 
 func _width(text: String) -> float:

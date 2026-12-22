@@ -75,7 +75,7 @@ func _ready() -> void:
 	# several frames in which the scene actively renders (that's how the
 	# pipelines compile), and those frames were visible as a flash of raw
 	# scene + the player's force-emitted particles.
-	IntroAnimation.play_boot(_boot())
+	play_boot(_boot())
 
 	# Compile FX shader pipelines before anyone can shoot. NPCs fight each
 	# other, so the first impact can happen before the player ever fires —

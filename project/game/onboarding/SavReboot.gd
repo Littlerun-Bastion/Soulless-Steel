@@ -1,12 +1,12 @@
 extends CanvasLayer
 
-## A wrecked SAV rebooted from afar: the picture dies, Trobairitz's remote
-## session plays on the command line, then the screen comes back on.
+## A wrecked SAV rebooted from afar: the picture collapses, Trobairitz's
+## remote session plays on the command line, then the picture unfolds again.
 
 signal finished
 
 const LAYER := 98
-const FLICKERS := [0.05, 0.07, 0.04, 0.1, 0.03, 0.12]
+const COLLAPSE_TIME := 0.9
 const DARK_HOLD := 0.8
 
 ## The SAV it reboots: the scene's player (StageOverlay sets it).
@@ -14,6 +14,7 @@ var mecha = null
 
 var _cover: ColorRect = null
 var _cli: MechCLI = null
+var _collapsing := false
 
 
 func _ready() -> void:
@@ -30,16 +31,29 @@ func _ready() -> void:
 
 func play() -> void:
 	AudioManager.play_sfx("low_tone")
-	for seconds in FLICKERS:
-		_cover.visible = not _cover.visible
-		await _wait(seconds)
+	_collapsing = true
+	var fold := create_tween()
+	fold.tween_method(ShaderEffects.set_picture, 1.0, 0.0, COLLAPSE_TIME)
+	await fold.finished
 	_cover.visible = true
+	_unfold()
 	await _wait(DARK_HOLD)
 	_cli.play(CLIBoots.remote_reboot(mecha))
 	_cli.release()
 	_cover.visible = false
 	await _cli.closed
 	finished.emit()
+
+
+# Cut short (Trobairitz was shot): the picture isn't left folded.
+func _exit_tree() -> void:
+	if _collapsing:
+		_unfold()
+
+
+func _unfold() -> void:
+	_collapsing = false
+	ShaderEffects.set_picture(1.0)
 
 
 func is_covering() -> bool:

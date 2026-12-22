@@ -69,7 +69,7 @@ func _ready() -> void:
 	_add_player()
 	_start_combat_log()
 	_setup_heatmap()
-	IntroAnimation.play_boot(CLIBoots.deployment(player, "TEST ARENA", BOOT_COMMAND))
+	play_boot(CLIBoots.deployment(player, "TEST ARENA", BOOT_COMMAND))
 	await _prewarm_fx()
 	_spawn_lineup()
 	_spawn_entities()

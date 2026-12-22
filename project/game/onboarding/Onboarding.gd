@@ -46,7 +46,7 @@ func _ready() -> void:
 	_start_combat_log()
 	_add_trobairitz()
 	_add_practice_wreck()
-	IntroAnimation.play_boot(_boot())
+	play_boot(_boot())
 	await _prewarm_fx()
 	set_mechas_block_status(true)
 	IntroAnimation.release()

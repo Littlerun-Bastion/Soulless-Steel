@@ -8,6 +8,8 @@ extends StageStep
 @export var title := ""
 @export var prompt := ">"
 @export var command := ""
+## What the command does, a line each.
+@export var work: Array[String] = []
 ## A line each, "LABEL=VALUE".
 @export var results: Array[String] = []
 
@@ -20,6 +22,7 @@ func _start() -> void:
 		log_lines.add_title(title)
 	if command != "":
 		log_lines.add_command(command, prompt)
+	log_lines.add_work(work)
 	for result in results:
 		log_lines.add_result(result.get_slice("=", 0), result.get_slice("=", 1))
 	_finish()

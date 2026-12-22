@@ -6,6 +6,8 @@ extends TestSuite
 #     signs off; no other boot does
 #   - the opening's commands are typed badly at first, better as it goes, and
 #     are right by the time they run; the player's keys can type them
+#   - every command prints what it is doing
+#   - the picture collapses to black and unfolds again (ShaderEffects)
 #   - it is MechOS everywhere, and loading lines are commands
 
 const MECHA := preload("res://game/mecha/Mecha.tscn")
@@ -38,6 +40,11 @@ func run_tests() -> void:
 	await case("the player's keys type the opening's commands", _test_player_types)
 	await case("left alone, the commands type themselves", _test_types_itself)
 	await case("a small log types its lines in order", _test_small_log)
+	await case("every command prints what it is doing before what it found", _test_work)
+	await case("a line of work counts up", _test_counts_up)
+	await case("the picture collapses, then unfolds", _test_picture)
+	await case("leaving mid-collapse doesn't leave the picture folded", _test_picture_left)
+	await case("a loading line prints its work above the prompt", _test_loading_work)
 	await case("it is MechOS everywhere", _test_one_name)
 	await case("every loading line is a command", _test_loading_lines)
 	_mecha.queue_free()
@@ -207,12 +214,72 @@ func _test_small_log() -> void:
 	var small := CLILog.new()
 	add_child(small)
 	small.add_command("legs --test", CLIBoots.TROBAIRITZ_PROMPT)
+	small.add_work(["reading motors #/8"])
 	small.add_result("DRIVE", "OK")
 	check(small.is_typing(), "it types")
 	var done := await wait_until(func(): return not small.is_typing(), 5.0)
 	check(done, "and finishes")
-	check_eq(small.get_text(), "TROBAIRITZ> legs --test\nDRIVE: OK", "with both lines")
+	check_eq(small.get_text(), "TROBAIRITZ> legs --test\nreading motors 8/8\nDRIVE: OK", "with every line")
 	small.queue_free()
+
+
+func _test_work() -> void:
+	var boots := _boots()
+	for boot_name in boots:
+		var steps: Array = boots[boot_name].steps
+		for i in steps.size():
+			if steps[i].kind == "cmd" and steps[i + 1].kind != "work":
+				check(false, "%s: \"%s\" says nothing of what it does" % [boot_name, steps[i].text])
+		for step in steps:
+			for line: String in step.get("lines", []):
+				check(line == line.to_lower() and not "you" in line, "\"%s\" isn't MechOS's voice" % line) if line != line.to_lower() or "you" in line else null
+	_cli.play(boots.opening)
+	_cli.time = _cli.get_length()
+	var log_text := _cli.get_log_text()
+	check(log_text.find("> link --status") < log_text.find("comparing signal to pilot record"), "the command, then its work")
+	check(log_text.find("comparing signal to pilot record") < log_text.find("! LINK ACTIVE, NO PILOT"), "then what it found")
+
+
+func _test_counts_up() -> void:
+	check_eq(MechCLI.count_up("reading cells #/12", 0.0), "reading cells 0/12", "from nothing")
+	check_eq(MechCLI.count_up("reading cells #/12", 0.5), "reading cells 6/12", "up")
+	check_eq(MechCLI.count_up("reading cells #/12", 9.0), "reading cells 12/12", "to all of them")
+	check_eq(MechCLI.count_up("starting core", 0.5), "starting core", "and a line without a count stays as it is")
+
+
+func _picture_bands() -> float:
+	return ShaderEffects.VCREffect.material.get_shader_parameter("noiseQuality")
+
+
+func _test_picture() -> void:
+	ShaderEffects.set_picture(1.0)
+	_cli.play({"steps": [MechCLI.wait(0.5)]})
+	_cli.release()
+	var seen := {"lowest": INF, "at_open": INF}
+	_cli.opening.connect(func(): seen.at_open = _picture_bands())
+	while _cli.is_playing():
+		seen.lowest = minf(seen.lowest, _picture_bands())
+		await wait_frames(1)
+	check(seen.at_open < 20.0, "collapsed when the boot gives way (%.1f bands)" % seen.at_open)
+	check(seen.lowest <= 1.5, "to black (%.1f)" % seen.lowest)
+	check_eq(_picture_bands(), ShaderEffects.OPEN_QUALITY, "and all there at the end")
+
+
+func _test_picture_left() -> void:
+	_cli.play({"steps": [MechCLI.wait(0.1)]})
+	_cli.release()
+	await wait_until(func(): return not _cli.is_covering(), 3.0)
+	_cli.queue_free()
+	await wait_frames(2)
+	check_eq(_picture_bands(), ShaderEffects.OPEN_QUALITY, "it comes back whole")
+
+
+func _test_loading_work() -> void:
+	for command in ["home", "hangar --open", "hangar --close", "arena --test", "deploy --site helwan", "ladder --sync", "profile --list", "profile --delete", "shutdown"]:
+		check(not CLIBoots.get_work(command).is_empty(), command)
+	check(CLIBoots.get_work("arena --test") != CLIBoots.get_work("arena --start"), "the longest match is the one that counts")
+	check(CLIBoots.get_work("parts --clear").is_empty(), "none for a command that has none")
+	check(TransitionManager.CommandLine.shows_work, "the loading line shows it")
 
 
 func _test_one_name() -> void:

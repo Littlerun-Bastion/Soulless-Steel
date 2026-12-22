@@ -2,7 +2,8 @@ class_name MechCLI
 extends Control
 
 ## The MechOS command line, full screen: plays a boot, a list of steps
-## (CLIBoots writes them), then opens the picture under it.
+## (CLIBoots writes them), then collapses, and the picture under it unfolds
+## (ShaderEffects.set_picture).
 ##
 ##   left    the log: commands, results whose dots run out while they are
 ##           checked, errors. The command being typed is on the bottom line.
@@ -23,6 +24,8 @@ extends Control
 ##   cmd     typed at `speed` characters a second, kept `hold` s, then run.
 ##           `glitch` (0..1) is how badly it is typed: wrong characters that
 ##           flicker before they settle, and a tearing line (CLIGlitch).
+##   work    what the command is doing, a dim line each, `each` s apart. "#/12"
+##           in a line counts up to 12, over COUNT_LINES times as long.
 ##   row     a label, dots for `run` s, then its value; `gap` s before the
 ##           next step. `hot` draws the value bright.
 ##   err     "! text"; `inverted` for a full stop
@@ -42,7 +45,6 @@ signal closed
 const THEME := preload("res://game/ui/mech_os/MechTheme.tres")
 const OUTLINES: WireframeOutlines = preload("res://game/ui/wireframe/wireframe_outlines.tres")
 const GLITCH_SHADER := preload("res://game/ui/cli/CLIGlitch.gdshader")
-const STATIC_SHADER := preload("res://game/onboarding/Static.gdshader")
 
 const SCREEN := Vector2(1920, 1080)
 const TEXT := 32
@@ -68,11 +70,12 @@ const IDLE_BEFORE_TYPING := 1.5
 const LIT_AFTER := 0.7
 const SIGN_OFF_DELAY := 0.25
 const SIGN_OFF_SPEED := 34.0
-const SIGN_OFF_HOLD := 1.4
-const BEAM_TIME := 0.15
-const OPEN_TIME := 0.45
-const STATIC_TIME := 1.0
-const BEAM_HEIGHT := 4.0
+const SIGN_OFF_HOLD := 1.1
+const COLLAPSE_TIME := 0.4
+const OPEN_TIME := 1.3
+const COUNT_LINES := 3.0
+const WORK_X := 212.0
+const WORK_LIGHT := 0.62
 const FULL_VOLTAGE := 28.0
 const RUN_VOLTAGE := 8.0
 const TRACE_SPEED := 150.0
@@ -119,7 +122,6 @@ var _idle := 0.0
 var _typing_event := -1
 var _types_itself := false
 var _glitch: ColorRect
-var _static: ColorRect
 var _text_font: Font
 var _caps_font: Font
 var _grid := PackedVector2Array()
@@ -127,6 +129,10 @@ var _grid := PackedVector2Array()
 
 static func cmd(text: String, speed := 14.0, hold := 0.45, glitch := 0.0) -> Dictionary:
 	return {"kind": "cmd", "text": text, "speed": speed, "hold": hold, "glitch": glitch}
+
+
+static func work(lines: Array, each := 0.13) -> Dictionary:
+	return {"kind": "work", "lines": lines, "each": each}
 
 
 static func row(label: String, value: String, run := 0.3, gap := 0.16, hot := false) -> Dictionary:
@@ -153,6 +159,14 @@ static func parts(names: Array, part_state: Part) -> Dictionary:
 	return result
 
 
+## A line of work as it reads `share` (0..1) of the way through it.
+static func count_up(line: String, share: float) -> String:
+	var at := line.find("#/")
+	if at < 0:
+		return line
+	return line.replace("#/", "%d/" % ceili(line.substr(at + 2).to_int() * clampf(share, 0.0, 1.0)))
+
+
 func _ready() -> void:
 	theme = THEME
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -163,7 +177,6 @@ func _ready() -> void:
 		for x in range(80, 1860, 40):
 			_grid.append_array([Vector2(x, y), Vector2(x + 2, y)])
 	_glitch = _shader_rect(GLITCH_SHADER)
-	_static = _shader_rect(STATIC_SHADER)
 	visible = false
 	set_process(false)
 
@@ -204,14 +217,21 @@ func stop() -> void:
 		return
 	var was_open := _opened
 	_opened = true
+	ShaderEffects.set_picture(1.0)
 	if not was_open:
 		opening.emit()
 	_close()
 
 
+# Gone in the middle of it (the scene was left): the picture isn't left folded.
+func _exit_tree() -> void:
+	if _playing:
+		ShaderEffects.set_picture(1.0)
+
+
 ## Seconds from the start until the picture opens, if nothing holds it.
 func get_length() -> float:
-	return _script_end + _sign_off_time()
+	return _script_end + _sign_off_time() + COLLAPSE_TIME
 
 
 ## The log so far, a line a row, as it reads on the screen.
@@ -223,6 +243,7 @@ func get_log_text() -> String:
 		match event.kind:
 			"cmd": lines.append("%s %s" % [_boot.prompt, event.text])
 			"err": lines.append("! " + event.text)
+			"work": lines.append(count_up(event.text, (time - event.at) / event.run))
 			"row": lines.append(event.text + (": " + event.value if time >= event.at + event.run else ""))
 	return "\n".join(lines)
 
@@ -255,6 +276,12 @@ func _compile() -> void:
 	var at := 0.0
 	_hold_at = -1.0
 	for step: Dictionary in _boot.steps:
+		if step.kind == "work":
+			for line: String in step.lines:
+				var run: float = step.each * (COUNT_LINES if "#/" in line else 1.0)
+				_events.append({"kind": "work", "text": line, "run": run, "at": at, "shown_at": at})
+				at += run
+			continue
 		var event := step.duplicate(true)
 		event.at = at
 		event.shown_at = at
@@ -285,12 +312,12 @@ func _process(dt: float) -> void:
 		_open()
 	if _opened:
 		var since := time - get_length()
-		var fading := clampf(1.0 - (since - BEAM_TIME - OPEN_TIME) / STATIC_TIME, 0.0, 1.0)
-		_static.visible = since >= BEAM_TIME
-		(_static.material as ShaderMaterial).set_shader_parameter("amount", fading)
-		if since >= BEAM_TIME + OPEN_TIME + STATIC_TIME:
+		ShaderEffects.set_picture(since / OPEN_TIME)
+		if since >= OPEN_TIME:
 			_close()
 			return
+	elif time > get_length() - COLLAPSE_TIME:
+		ShaderEffects.set_picture((get_length() - time) / COLLAPSE_TIME)
 	queue_redraw()
 
 
@@ -340,7 +367,6 @@ func _open() -> void:
 func _close() -> void:
 	_playing = false
 	visible = false
-	_static.visible = false
 	_glitch.visible = false
 	set_process(false)
 	closed.emit()
@@ -441,7 +467,6 @@ func _draw() -> void:
 	if not _playing:
 		return
 	if _opened:
-		_draw_opening(time - get_length())
 		return
 	draw_rect(Rect2(Vector2.ZERO, SCREEN), Color.BLACK)
 	if time >= _script_end and _boot.sign_off != "":
@@ -498,7 +523,7 @@ func _draw_brackets() -> void:
 
 
 func _draw_log(lit: bool, light: float) -> void:
-	var shown := _events.filter(func(event): return event.kind in ["cmd", "row", "err"] and time >= event.shown_at)
+	var shown := _events.filter(func(event): return event.kind in ["cmd", "work", "row", "err"] and time >= event.shown_at)
 	var scrolled: bool = shown.size() > LOG_ROWS or not lit
 	var first := maxi(shown.size() - LOG_ROWS, 0)
 	var rows := shown.size() - first
@@ -515,6 +540,8 @@ func _draw_log(lit: bool, light: float) -> void:
 				if event.inverted:
 					draw_rect(Rect2(LOG_X - 8, y - 24, _width("! " + event.text) + 16, 30), _grey(6))
 				_text("! " + event.text, Vector2(LOG_X, y), 0 if event.inverted else 6, TEXT, false, light)
+			"work":
+				_text(count_up(event.text, (time - event.at) / event.run), Vector2(WORK_X, y), 4, TEXT, false, light * WORK_LIGHT)
 			"row":
 				_text(event.text, Vector2(LOG_X, y), 4, TEXT, false, light)
 				dots.append_array(_dots(event, y))
@@ -631,18 +658,6 @@ func _draw_sign_off(since: float) -> void:
 	if typed.length() < line.length() or fposmod(time * 2.2, 2.0) < 1.0:
 		var x := 130.0 + _text_font.get_string_size(typed, HORIZONTAL_ALIGNMENT_LEFT, -1, SIGN_OFF).x
 		draw_rect(Rect2(x + 6, 528, 20, 34), _grey(6))
-
-
-# A line grows across the middle, then the black parts from it.
-func _draw_opening(since: float) -> void:
-	var share := clampf((since - BEAM_TIME) / OPEN_TIME, 0.0, 1.0)
-	var left := 1.0 - (1.0 - pow(2.0, -10.0 * share) if share < 1.0 else 1.0)
-	var half := SCREEN.y / 2.0 * left
-	draw_rect(Rect2(0, 0, SCREEN.x, half), Color.BLACK)
-	draw_rect(Rect2(0, SCREEN.y - half, SCREEN.x, half), Color.BLACK)
-	if share < 1.0:
-		var width := SCREEN.x * clampf(since / BEAM_TIME, 0.0, 1.0)
-		draw_rect(Rect2((SCREEN.x - width) / 2.0, (SCREEN.y - BEAM_HEIGHT) / 2.0, width, BEAM_HEIGHT), Color(_grey(6), 1.0 - share))
 
 
 func _trace(top: float, height: float, grey: int, wave: Callable) -> void:

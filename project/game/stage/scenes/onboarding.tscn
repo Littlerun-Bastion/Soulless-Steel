@@ -146,6 +146,7 @@ hint = "Drive with {up} {left} {down} {right}."
 log_prompt = "TROBAIRITZ>"
 travel = 600.0
 log_command = "legs --test"
+log_work = Array[String](["unlocking leg motors", "reading motors #/8"])
 log_results = Array[String](["DRIVE=OK"])
 grants = Array[String](["move"])
 settle = 0.5
@@ -161,6 +162,7 @@ speaker = "Trobairitz"
 hint = "Move the mouse to turn. Face Trobairitz."
 log_prompt = "TROBAIRITZ>"
 face_actor = "Trobairitz"
+log_work = Array[String](["reading gyros #/3"])
 log_results = Array[String](["TURN=OK"])
 settle = 0.5
 
@@ -177,6 +179,7 @@ log_prompt = "TROBAIRITZ>"
 fake_sound = true
 sound_angle = 80.0
 log_command = "sensors --test"
+log_work = Array[String](["muting real tracks", "making false track 1"])
 log_results = Array[String](["TRACK 1=FOUND"])
 settle = 0.4
 
@@ -192,6 +195,7 @@ hint = "Turn towards the dotted arc on your radar."
 log_prompt = "TROBAIRITZ>"
 fake_sound = true
 sound_angle = -160.0
+log_work = Array[String](["making false track 2"])
 log_results = Array[String](["TRACK 2=FOUND"])
 settle = 0.4
 
@@ -214,6 +218,7 @@ hint = "Hold {lock_mode} and keep the reticle on Trobairitz."
 log_prompt = "TROBAIRITZ>"
 lock_on = "Trobairitz"
 log_command = "lock --test"
+log_work = Array[String](["opening targeting", "waiting for lock"])
 log_results = Array[String](["LOCK=OK"])
 settle = 1.2
 
@@ -236,6 +241,7 @@ log_prompt = "TROBAIRITZ>"
 action = "shield"
 hold_time = 0.8
 log_command = "shield --test"
+log_work = Array[String](["charging emitters", "reading emitters #/6"])
 log_results = Array[String](["SHIELD=OK"])
 grants = Array[String](["shield"])
 settle = 0.4
@@ -252,6 +258,7 @@ hint = "Tap {thruster_dash} while you move to dash."
 log_prompt = "TROBAIRITZ>"
 dashes = true
 log_command = "thruster --test"
+log_work = Array[String](["opening fuel lines", "testing igniters #/4"])
 log_results = Array[String](["DASH=OK", "OUTPUT=92 %"])
 grants = Array[String](["dash"])
 settle = 0.8
@@ -267,6 +274,7 @@ speaker = "Trobairitz"
 hint = "Hold {thruster_dash} and {up} to sprint."
 log_prompt = "TROBAIRITZ>"
 sprint_time = 0.8
+log_work = Array[String](["opening throttle"])
 log_results = Array[String](["SPRINT=OK", "HEAT=RISING"])
 settle = 0.6
 
@@ -288,6 +296,7 @@ hint = "Fire with {arm_weapon_left_shoot} and {arm_weapon_right_shoot}."
 log_prompt = "TROBAIRITZ>"
 pulls_trigger = true
 log_command = "weapons --test"
+log_work = Array[String](["loading weapon drivers", "testing trigger lines"])
 settle = 1.0
 
 [node name="NothingFires" type="Node2D" parent="." unique_id=275862673]
@@ -367,6 +376,7 @@ speaker = "Trobairitz"
 hint = "Press {raise_flag} to lower your Flag."
 log_prompt = "TROBAIRITZ>"
 flag_down = true
+log_work = Array[String](["waiting for pilot"])
 log_results = Array[String](["SAFETY FLAG=DOWN"])
 settle = 0.5
 
@@ -383,6 +393,7 @@ log_prompt = "TROBAIRITZ>"
 shoots_at = "PracticeWreck"
 shots = 5
 log_command = "weapons --test --live"
+log_work = Array[String](["testing trigger lines", "counting rounds"])
 log_results = Array[String](["TRIGGER=OK"])
 settle = 1.0
 
@@ -397,6 +408,7 @@ speaker = "Trobairitz"
 hint = "Press {reload_mode}, then click with the gun you want to reload."
 log_prompt = "TROBAIRITZ>"
 player_signal = "reloading"
+log_work = Array[String](["reading feeds #/2"])
 log_results = Array[String](["RELOAD=OK"])
 settle = 0.8
 

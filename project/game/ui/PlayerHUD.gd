@@ -55,6 +55,7 @@ const CINEMATIC_LAYER := 1 << 1
 
 var _full_cull_mask := 0
 var _cinematic := false
+var _booting := false
 var _boot: HudBoot = null
 
 
@@ -193,6 +194,13 @@ func set_cinematic(on: bool) -> void:
 	_refresh_top_strip()
 
 
+## A boot covers the screen (CombatScene.play_boot). The top strip is drawn
+## above it, so it goes until the boot is over.
+func set_booting(on: bool) -> void:
+	_booting = on
+	_refresh_top_strip()
+
+
 func is_cinematic() -> bool:
 	return hud_viewport.canvas_cull_mask == CINEMATIC_LAYER
 
@@ -237,7 +245,7 @@ func _boot_systems() -> Array:
 
 
 func _refresh_top_strip() -> void:
-	top_strip.visible = not _cinematic and player is Node and _boot.is_lit(top_strip)
+	top_strip.visible = not _cinematic and not _booting and player is Node and _boot.is_lit(top_strip)
 
 
 func setup(player_ref, mechas_ref):

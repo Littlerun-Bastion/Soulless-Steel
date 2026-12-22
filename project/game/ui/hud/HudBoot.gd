@@ -15,6 +15,8 @@ const HOLD := 0.6
 const LOG_FADE := 0.8
 const LOG_POSITION := Vector2(48, 240)
 const COMMAND := "repair --all"
+const WORK := ["unpacking repair kit", "patching power lines", "resetting breakers #/9"]
+const WORK_HOLD := 0.8
 const FOOTER := ["ALL SYSTEMS", "ONLINE"]
 
 var _systems: Array = []
@@ -52,7 +54,8 @@ func boot() -> void:
 	_log.modulate.a = 1.0
 	_tween = create_tween()
 	_tween.tween_callback(_log.add_command.bind(COMMAND))
-	_tween.tween_interval(SYSTEM_GAP)
+	_tween.tween_callback(_log.add_work.bind(WORK))
+	_tween.tween_interval(WORK_HOLD)
 	for system in _systems:
 		_tween.tween_callback(_log.add_result.bind(system[0], "OK"))
 		var on := true

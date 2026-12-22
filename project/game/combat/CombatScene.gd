@@ -789,6 +789,13 @@ func set_mechas_block_status(status: bool) -> void:
 		AudioManager.play_bgm("ambience", true, 40)
 
 
+## Plays the boot the scene starts under (CLIBoots); IntroAnimation.release()
+## lets it end.
+func play_boot(boot: Dictionary) -> void:
+	PlayerHUD.set_booting(true)
+	IntroAnimation.play_boot(boot)
+
+
 ## Whether the boot still hides the scene.
 func is_booting() -> bool:
 	return is_instance_valid(IntroAnimation) and IntroAnimation.has_method("is_booting") and IntroAnimation.is_booting()
@@ -813,6 +820,7 @@ func _on_IntroAnimation_animation_ending() -> void:
 	# Intro finished — unblock AI and start ambient BGM. Pilots who join Local
 	# from now on are announced.
 	set_mechas_block_status(false)
+	PlayerHUD.set_booting(false)
 	local_pilots.go_live()
 	# The boot opens the picture over the first moments of play (MechCLI);
 	# then it goes.

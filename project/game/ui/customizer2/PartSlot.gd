@@ -44,4 +44,3 @@ func get_context_target(_global_pos: Vector2) -> Dictionary:
 	if node == null:
 		return {}
 	return (node as EquipmentWindow).slot_context(self)
-

@@ -219,7 +219,7 @@ suites, and print what they measure (with `--out=<file>`, they also write it
 to a file). Each loads the real Expedition (Helwan) with no profile loaded, so
 nothing is saved. Run one from the repo's `project` folder:
 
-    godot --path . res://game/test/probes/CombatFrameProbe.tscn -- --near=4 --out=combat.txt
+	godot --path . res://game/test/probes/CombatFrameProbe.tscn -- --near=4 --out=combat.txt
 
 Add `--headless` for script and physics time only; leave it out (with
 `--windowed --screen 1` to keep it off the main monitor) for render and GPU time.

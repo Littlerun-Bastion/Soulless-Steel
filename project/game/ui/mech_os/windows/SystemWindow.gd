@@ -7,7 +7,8 @@ class_name SystemWindow
 ## return), so changes apply at once and persist. CRT and UI-scale settings
 ## from the spec wait until those options exist. Auto-salvage only works with
 ## Recycler Mk II or better (PlayerProgress.auto_salvage_on); until then its
-## row says so.
+## row says so. Debug builds also get a DEBUG section, with a button that
+## deletes the pilot profile in use and boots the game again as a new pilot.
 
 const VOLUME_STEP := 0.1
 const AUDIO := [
@@ -44,10 +45,14 @@ const CONTROLS := [
 	{"label": "RELOAD MODE", "action": "reload_mode"},
 ]
 const QUIT_CONFIRM := "CONFIRM: QUIT ABANDONS THE EXPEDITION"
+const NEW_PILOT := "DELETE PROFILE AND RESTART"
+const NEW_PILOT_CONFIRM := "CONFIRM: DELETE THIS PROFILE"
+const BOOT_SCENE := "res://game/start_menu/Intro.tscn"
 
 var _volume_rows: Dictionary = {}  # option -> {"bar": StatBar, "value": Label}
 var _toggle_buttons: Dictionary = {}  # option -> Button
 var quit_button: Button
+var new_pilot_button: Button  # null outside debug builds
 var anti_aliasing_button: Button
 var auto_salvage_note: Label
 
@@ -68,6 +73,8 @@ func _ready() -> void:
 	sections.add_child(_section("HANGAR", hangar))
 	sections.add_child(_section("AUDIO", _volume_rows_list()))
 	sections.add_child(_section("CONTROLS", _control_rows()))
+	if OS.is_debug_build():
+		sections.add_child(_section("DEBUG", [_new_pilot_row()]))
 
 	var actions := MechUI.hbox(&"BarRow")
 	var save := MechUI.button("SAVE")
@@ -180,6 +187,13 @@ func _control_rows() -> Array:
 	return rows
 
 
+func _new_pilot_row() -> Control:
+	new_pilot_button = MechUI.button(NEW_PILOT)
+	new_pilot_button.tooltip_text = "Debug: starts this pilot over, from the onboarding"
+	new_pilot_button.pressed.connect(_on_new_pilot_pressed)
+	return new_pilot_button
+
+
 # ---- behaviour ----------------------------------------------------------
 
 func _refresh() -> void:
@@ -196,6 +210,9 @@ func _refresh() -> void:
 	anti_aliasing_button.text = Global.ANTI_ALIASING_NAMES[level]
 	anti_aliasing_button.set_pressed_no_signal(level != Global.ANTI_ALIASING_OFF)
 	auto_salvage_note.visible = not Facilities.auto_salvage_unlocked()
+	if new_pilot_button != null:
+		# A scene run on its own (F6) has no profile loaded to delete.
+		new_pilot_button.disabled = not FileManager.profile_loaded
 
 
 func _on_save_pressed() -> void:
@@ -211,3 +228,24 @@ func _on_quit_pressed() -> void:
 		AudioManager.play_sfx("back")
 		return
 	FileManager.save_and_quit()
+
+
+# The first click only asks. The new profile takes the same slot and callsign,
+# with the onboarding to do. Saving stays off until the boot screen loads it:
+# the scene being left saves its own mecha and cargo on the way out, which
+# belong to the deleted pilot.
+func _on_new_pilot_pressed() -> void:
+	if new_pilot_button.text != NEW_PILOT_CONFIRM:
+		new_pilot_button.text = NEW_PILOT_CONFIRM
+		AudioManager.play_sfx("back")
+		return
+	var slot := FileManager.slot
+	var callsign := PlayerProgress.get_callsign()
+	if not FileManager.delete_slot(slot):
+		return
+	FileManager.create_slot(slot, callsign)
+	StoryDirector.set_flag(Onboarding.DONE_FLAG, false, false)
+	FileManager.save_profile()
+	FileManager.profile_loaded = false
+	AudioManager.play_sfx("confirm")
+	TransitionManager.transition_to(BOOT_SCENE, "Deleting pilot profile...")

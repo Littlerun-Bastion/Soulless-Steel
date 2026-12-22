@@ -3,6 +3,7 @@ extends TestSuite
 const INTRO := preload("res://game/start_menu/Intro.tscn")
 const PROFILES := preload("res://game/start_menu/Profiles.tscn")
 const HUB_PATH := Home.SCENE_PATH
+const SYSTEM_WINDOW := preload("res://game/ui/mech_os/windows/SystemWindow.tscn")
 
 
 func run_tests() -> void:
@@ -19,6 +20,8 @@ func run_tests() -> void:
 	await case("back to the hub only with a profile loaded", _test_back)
 	await case("back goes to the hub with the onboarding still to do", _test_back_unfinished)
 	await case("the game can be quit from the page", _test_quit)
+	await case("SYS deletes the profile in use and boots into the onboarding", _test_restart_as_new_pilot)
+	await case("SYS has no profile to delete when none is loaded", _test_restart_without_profile)
 
 
 func before_each() -> void:
@@ -236,3 +239,44 @@ func _test_quit() -> void:
 	page.quit_button.pressed.emit()
 	check_eq(TransitionManager.captured, ["res://game/start_menu/Exiting.tscn"], "it closes the game")
 	await _close(page)
+
+
+func _test_restart_as_new_pilot() -> void:
+	_create_done(1, "Kestrel")
+	_create_done(2, "Wren")
+	PlayerProgress.add_money(300, false)
+	FileManager.save_profile()
+	var window = SYSTEM_WINDOW.instantiate()
+	add_child(window)
+	await wait_frames()
+
+	window.new_pilot_button.pressed.emit()
+	check_eq(window.new_pilot_button.text, SystemWindow.NEW_PILOT_CONFIRM, "the first click asks")
+	check(StoryDirector.get_flag(Onboarding.DONE_FLAG) == true, "and deletes nothing")
+	check(TransitionManager.captured.is_empty(), "or goes anywhere")
+
+	window.new_pilot_button.pressed.emit()
+	check_eq(TransitionManager.captured, [SystemWindow.BOOT_SCENE], "confirmed, the game boots again")
+	PlayerProgress.add_money(999, false)
+	FileManager.save_game()
+	await _close(window)
+
+	TransitionManager.captured.clear()
+	var intro = INTRO.instantiate()
+	add_child(intro)
+	await wait_until(func(): return not TransitionManager.captured.is_empty(), 10.0)
+	check_eq(TransitionManager.captured, [Onboarding.SCENE_PATH], "into the onboarding")
+	check_eq(FileManager.slot, 2, "in the same slot")
+	check_eq(PlayerProgress.get_callsign(), "Wren", "under the same callsign")
+	check_eq(PlayerProgress.get_money(), float(PlayerProgress.STARTING_MONEY),
+			"with a new pilot's money, whatever the scene being left tried to save")
+	check_eq(FileManager.slot_summary(1).get("callsign"), "Kestrel", "the other pilot is untouched")
+	await _close(intro)
+
+
+func _test_restart_without_profile() -> void:
+	var window = SYSTEM_WINDOW.instantiate()
+	add_child(window)
+	await wait_frames()
+	check(window.new_pilot_button.disabled, "the button is off")
+	await _close(window)

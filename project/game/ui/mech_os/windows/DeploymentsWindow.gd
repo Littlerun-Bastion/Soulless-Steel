@@ -262,4 +262,4 @@ func _on_deploy_pressed() -> void:
 	AudioManager.play_sfx("confirm")
 	AudioManager.stop_bgm()
 	MechOS.close_all()
-	TransitionManager.transition_to(_site.scene, "Launching Expedition...")
+	TransitionManager.transition_to(_site.scene, CLIBoots.deploy_command(str(_site.name)))

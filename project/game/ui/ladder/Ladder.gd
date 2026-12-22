@@ -94,7 +94,7 @@ func start_game(mode):
 		_:
 			push_error("Not a valid mode: " + str(mode))
 	ShaderEffects.play_transition(5000.0, 0, 0.5)
-	TransitionManager.transition_to("res://game/arena/Arena.tscn", "Initializing Combat Simulation...")
+	TransitionManager.transition_to("res://game/arena/Arena.tscn", "arena --start")
 
 
 func start_match():
@@ -133,15 +133,15 @@ func _on_Dismiss_pressed():
 
 func _on_main_menu_pressed():
 	AudioManager.play_sfx("confirm")
-	Home.go("Unloading...")
+	Home.go("home")
 
 
 func _on_hangar_pressed():
 	AudioManager.play_sfx("confirm")
-	TransitionManager.transition_to("res://game/ui/customizer/Customizer.tscn", "Loading Visualizer...")
+	TransitionManager.transition_to("res://game/ui/customizer/Customizer.tscn", "hangar --open")
 
 
 func _on_store_pressed():
 	AudioManager.play_sfx("confirm")
 	HangarScreen.open_net_url = NetSites.STORE_DOMAIN
-	TransitionManager.transition_to("res://game/ui/HangarScreen.tscn", "Dialling in...")
+	TransitionManager.transition_to("res://game/ui/HangarScreen.tscn", "hangar --open")

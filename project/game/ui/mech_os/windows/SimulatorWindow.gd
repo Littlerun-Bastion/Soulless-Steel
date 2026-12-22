@@ -12,11 +12,11 @@ class_name SimulatorWindow
 
 const MODES := [
 	{"id": "test_arena", "name": "TEST ARENA", "note": "A walled range to try a build in. Nothing is at stake.",
-		"scene": "res://game/arena/TestArena.tscn", "loading": "Loading Test Arena...", "needs_mecha": true},
+		"scene": "res://game/arena/TestArena.tscn", "loading": "arena --test", "needs_mecha": true},
 	{"id": "observer", "name": "OBSERVER", "note": "Watch NPCs fight, from above. No mecha needed.",
-		"scene": "res://game/arena/ObserverArena.tscn", "loading": "Loading Observer Arena...", "needs_mecha": false},
+		"scene": "res://game/arena/ObserverArena.tscn", "loading": "arena --observe", "needs_mecha": false},
 	{"id": "onboarding", "name": "ONBOARDING", "note": "The first wake-up again. Nothing is at stake.",
-		"scene": "res://game/onboarding/Onboarding.tscn", "loading": "Rebooting System...", "needs_mecha": false},
+		"scene": "res://game/onboarding/Onboarding.tscn", "loading": "", "needs_mecha": false},
 ]
 
 ## Mode id -> its button.

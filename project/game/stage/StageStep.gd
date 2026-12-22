@@ -3,6 +3,9 @@ extends Node2D
 
 signal done
 
+## Left out if the player has the Flag down.
+@export var only_while_flagged := false
+
 var director: StageDirector = null
 
 var _running := false
@@ -10,6 +13,9 @@ var _running := false
 
 func run(stage_director: StageDirector) -> void:
 	director = stage_director
+	var player = director.get_player() if only_while_flagged else null
+	if player != null and not player.is_flagged():
+		return
 	_running = true
 	if director.is_skipping:
 		_skip_to_end()

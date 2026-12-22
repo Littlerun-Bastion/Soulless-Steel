@@ -67,7 +67,7 @@ func _on_Quit_pressed():
 	if quits_game:
 		FileManager.save_and_quit()
 	else:
-		Home.go("Rebooting System...")
+		Home.go("home")
 
 
 func _on_Resume_pressed():

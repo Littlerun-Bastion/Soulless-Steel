@@ -15,6 +15,6 @@ const ARRIVE_ROAD := "Road"
 static var arrive_at := ""
 
 
-static func go(command_line_text := "Rebooting System...", at := "") -> void:
+static func go(command := "home", at := "") -> void:
 	arrive_at = at
-	TransitionManager.transition_to(SCENE_PATH, command_line_text)
+	TransitionManager.transition_to(SCENE_PATH, command)

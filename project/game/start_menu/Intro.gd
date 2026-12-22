@@ -16,7 +16,7 @@ func _ready():
 	await tween.finished
 	await get_tree().create_timer(2.0).timeout
 	
-	TransitionManager.transition_to(first_scene(), "Booting System.........")
+	TransitionManager.transition_to(first_scene(), boot_command())
 
 
 ## Where the game goes from the logo: straight into the hub (Home), with no
@@ -28,3 +28,9 @@ static func first_scene() -> String:
 	if not FileManager.profile_loaded:
 		return Profiles.SCENE_PATH
 	return Onboarding.SCENE_PATH if Onboarding.is_due() else Home.SCENE_PATH
+
+
+## What MechOS types on the way to first_scene(). Nothing before the
+## onboarding: its SAV is dead.
+static func boot_command() -> String:
+	return "" if first_scene() == Onboarding.SCENE_PATH else "boot"

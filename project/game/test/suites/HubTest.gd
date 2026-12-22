@@ -500,7 +500,7 @@ func _test_arrival() -> void:
 	check(not exit.mechas_inside().has(hub.player), "outside the exit")
 
 	TransitionManager.captured.clear()
-	Home.go("Leaving Hangar...", Home.ARRIVE_HANGAR)
+	Home.go("hangar --close", Home.ARRIVE_HANGAR)
 	check_eq(TransitionManager.captured, [Home.SCENE_PATH], "Home.go leaves for the hub")
 	check_eq(Home.arrive_at, Home.ARRIVE_HANGAR, "and names the place")
 	check(hub.has_node("Map/StartPositions/" + Home.ARRIVE_HANGAR), "which the map has")

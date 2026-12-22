@@ -13,23 +13,20 @@ const FLICKER := [0.06, 0.08, 0.04, 0.12, 0.05]
 const SYSTEM_GAP := 0.15
 const HOLD := 0.6
 const LOG_FADE := 0.8
-const LINE_WIDTH := 14
 const LOG_POSITION := Vector2(48, 240)
-const HEADER := "SAV-OS // FIELD REPAIR"
-const FOOTER := "ALL SYSTEMS ONLINE"
+const COMMAND := "repair --all"
+const FOOTER := ["ALL SYSTEMS", "ONLINE"]
 
 var _systems: Array = []
 var _layers := {}
 var _unlit := {}
 var _booting := false
-var _log: BootLog = null
+var _log: CLILog = null
 var _tween: Tween = null
 
 
 func _ready() -> void:
-	_log = BootLog.new()
-	_log.theme = preload("res://game/ui/mech_os/MechTheme.tres")
-	_log.theme_type_variation = &"LabelBodyBright"
+	_log = CLILog.new()
 	_log.position = LOG_POSITION
 	add_child(_log)
 
@@ -51,13 +48,13 @@ func boot() -> void:
 	if _unlit.is_empty() or _booting:
 		return
 	_booting = true
-	_log.clear_log()
+	_log.clear()
 	_log.modulate.a = 1.0
 	_tween = create_tween()
-	_tween.tween_callback(_log.add_line.bind(HEADER))
+	_tween.tween_callback(_log.add_command.bind(COMMAND))
 	_tween.tween_interval(SYSTEM_GAP)
 	for system in _systems:
-		_tween.tween_callback(_log.add_line.bind(system[0].rpad(LINE_WIDTH, ".") + " OK"))
+		_tween.tween_callback(_log.add_result.bind(system[0], "OK"))
 		var on := true
 		for seconds in FLICKER:
 			_tween.tween_callback(_light_system.bind(system, on))
@@ -65,11 +62,11 @@ func boot() -> void:
 			on = not on
 		_tween.tween_callback(_light_system.bind(system, true))
 		_tween.tween_interval(SYSTEM_GAP)
-	_tween.tween_callback(_log.add_line.bind(FOOTER))
+	_tween.tween_callback(_log.add_result.bindv(FOOTER))
 	_tween.tween_interval(HOLD)
 	_tween.tween_callback(_finish)
 	_tween.tween_property(_log, "modulate:a", 0.0, LOG_FADE)
-	_tween.tween_callback(_log.clear_log)
+	_tween.tween_callback(_log.clear)
 
 
 func is_dark() -> bool:
@@ -85,7 +82,7 @@ func is_lit(item: Object) -> bool:
 
 
 func get_log_text() -> String:
-	return _log.text
+	return _log.get_text()
 
 
 func _light_system(system: Array, on: bool) -> void:

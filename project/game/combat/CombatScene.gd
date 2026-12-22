@@ -66,6 +66,9 @@ const STAGE_SCENE_DIR := "res://game/stage/scenes/"
 ## Arena and the Ladder.
 @export var records_losses := false
 
+# How long (s) after the boot ends its opening picture may take.
+const INTRO_OPENS_IN := 2.0
+
 @onready var Mechas = $Mechas
 @onready var Projectiles = $Projectiles
 @onready var Trails = $Trails
@@ -786,14 +789,23 @@ func set_mechas_block_status(status: bool) -> void:
 		AudioManager.play_bgm("ambience", true, 40)
 
 
+## Whether the boot still hides the scene.
+func is_booting() -> bool:
+	return is_instance_valid(IntroAnimation) and IntroAnimation.has_method("is_booting") and IntroAnimation.is_booting()
+
+
 func _on_PauseMenu_pause_toggle(paused: bool) -> void:
 	# Coming out of pause: re-fade the world in.
 	if not paused:
 		ShaderEffects.play_transition(0.0, 5000.0, 2.0)
 	if is_instance_valid(current_stage):
 		current_stage.set_paused(paused)
+	var booting := is_booting()
+	if is_instance_valid(IntroAnimation) and IntroAnimation.has_method("set_paused"):
+		IntroAnimation.set_paused(paused)
 	if player:
-		player.set_pause(paused)
+		# Nobody moves until the boot is over (set_mechas_block_status).
+		player.set_pause(paused or booting)
 		PlayerHUD.set_pause(paused)
 
 
@@ -802,19 +814,10 @@ func _on_IntroAnimation_animation_ending() -> void:
 	# from now on are announced.
 	set_mechas_block_status(false)
 	local_pilots.go_live()
-	# Tear down the Intro entirely. Two reasons:
-	#   1. VCREffect / VCREffect2 are full-screen canvas-item shaders
-	#      (noise + scanlines, noiseQuality up to 5000) that keep rendering
-	#      every frame as long as they're in the tree.
-	#   2. Even hidden, the AnimationPlayer keeps ticking track
-	#      interpolations and pushing shader-uniform values.
-	# Stop the player explicitly, hide for the rest of this frame's tweens,
-	# then queue_free a beat later so any in-flight fade tweens can finish.
+	# The boot opens the picture over the first moments of play (MechCLI);
+	# then it goes.
 	if has_node("Intro"):
-		if has_node("Intro/IntroAnimation/AnimationPlayer"):
-			$Intro/IntroAnimation/AnimationPlayer.stop()
-		$Intro.visible = false
-		await get_tree().create_timer(1.5).timeout
+		await get_tree().create_timer(INTRO_OPENS_IN).timeout
 		if is_instance_valid(self) and has_node("Intro"):
 			$Intro.queue_free()
 

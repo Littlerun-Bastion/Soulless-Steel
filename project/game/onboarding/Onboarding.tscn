@@ -68,6 +68,10 @@ script = ExtResource("2_director")
 [node name="TrobairitzStart" type="Marker2D" parent="." unique_id=77162016]
 position = Vector2(-1125, 1700)
 
+[node name="WreckSpot" type="Marker2D" parent="." unique_id=77162017]
+position = Vector2(60, 3640)
+rotation = 2.2
+
 [connection signal="pause_toggle" from="PauseMenu" to="." method="_on_PauseMenu_pause_toggle"]
 [connection signal="timeout" from="WindsTimer" to="." method="_on_WindsTimer_timeout"]
 [connection signal="animation_ending" from="Intro/IntroAnimation" to="." method="_on_IntroAnimation_animation_ending"]

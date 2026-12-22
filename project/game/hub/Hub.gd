@@ -474,7 +474,7 @@ func _on_player_extracted(_mecha) -> void:
 	MechLog.write("DEP", "Deploying to %s" % str(site.name).capitalize())
 	AudioManager.stop_bgm()
 	MechOS.close_all()
-	TransitionManager.transition_to(site.scene, "Launching Expedition...")
+	TransitionManager.transition_to(site.scene, CLIBoots.deploy_command(str(site.name)))
 
 
 # ---- What can't be lost here ----
@@ -484,7 +484,7 @@ func _on_player_destroyed() -> String:
 
 
 func _show_death_screen(_game_over_text: String) -> void:
-	Home.go("Rebooting System...", Home.ARRIVE_HANGAR)
+	Home.go("home", Home.ARRIVE_HANGAR)
 
 
 # ---- Notices ----

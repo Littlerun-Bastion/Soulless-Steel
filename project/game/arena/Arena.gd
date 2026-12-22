@@ -9,6 +9,9 @@ extends "res://game/combat/CombatScene.gd"
 # triggers, intro, prewarm, debug cam) lives in game/combat/CombatScene.gd.
 
 
+## What MechOS types to start a fight here.
+const BOOT_COMMAND := "arena --start"
+
 var is_tutorial := false
 
 
@@ -46,17 +49,15 @@ func _ready():
 		activate_debug_cam()
 	_setup_mission()
 
-	if is_tutorial:
-		IntroAnimation.play("simEntrance")
-	else:
-		IntroAnimation.play("Entrance")
+	var title := "SIMULATION" if is_tutorial else "ARENA"
+	IntroAnimation.play_boot(CLIBoots.deployment(player, title, BOOT_COMMAND))
 
 	# Compile FX shader pipelines while the intro covers the screen and all
 	# mechas are frozen, so the first shot doesn't stall (see CombatScene).
 	await _prewarm_fx()
 
-	# Must come after the freeze — stop_animation fires the ending signal
-	# that unfreezes everyone.
+	# Must come after the freeze: the boot's ending signal unfreezes everyone.
+	IntroAnimation.release()
 	if Debug.get_setting("skip_intro"):
 		await get_tree().create_timer(.01).timeout
 		IntroAnimation.stop_animation()
@@ -164,7 +165,7 @@ func _applies_reputation() -> bool:
 func _on_player_mech_extracted(_player_mech):
 	MissionManager.report_extraction()
 	if is_tutorial:
-		Home.go("Rebooting System...")
+		Home.go("home")
 	else:
 		var right_arm_ammo_cost = 0.0
 		if player.get_max_ammo("arm_weapon_right") and player.get_ammo_cost("arm_weapon_right"):
@@ -224,13 +225,13 @@ func _on_player_mech_extracted(_player_mech):
 			# Credit now, not when the Ladder screen opens, so the payout can't
 			# depend on UI. Ladder only displays last_match.
 			PlayerProgress.add_money(total_payout)
-			TransitionManager.transition_to("res://game/ui/ladder/Ladder.tscn", "Downloading Data...")
+			TransitionManager.transition_to("res://game/ui/ladder/Ladder.tscn", "ladder --sync")
 			ArenaManager.last_match_unread = true
 		else:
 			# Tutorial mode on a non-tutorial map, or no mode set (e.g. the
 			# debug go_to_mode start): no payout, just go back to the menu so
 			# extraction never leaves the player stuck in the arena.
-			Home.go("Downloading Data...")
+			Home.go("home")
 
 
 #---TRIGGERS---

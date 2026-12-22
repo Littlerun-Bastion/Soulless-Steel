@@ -7,28 +7,17 @@ const STAGE := "onboarding"
 const DONE_FLAG := "onboarding_done"
 const TROBAIRITZ := "Trobairitz"
 const TROBAIRITZ_DEAD := "trobairitz_dead"
+const MECHA := preload("res://game/mecha/Mecha.tscn")
+## The wreck the player tries its guns on; the scene finds it by this name.
+const PRACTICE_WRECK := "PracticeWreck"
 const CALM_NOISE_QUALITY := 5000.0
 
-## One line a row; a row starting with "> " is a command, typed at the
-## bottom just before the rows it brings up.
-@export_multiline var boot_text := "\n".join([
-	"> /startup --recovery",
-	"SURFACE ACTIVITY VEHICLE NEURALOS - EMERGENCY RESTART",
-	"HunterOS ver. 1.02 LN // RECOVERY MODE",
-	"> /diag --all",
-	"LAST SESSION ........... TERMINATED ABNORMALLY",
-	"PILOT VITALS ........... UNSTABLE",
-	"HULL INTEGRITY ......... CRITICAL",
-	"PRIMARY SYSTEMS ........ OFFLINE",
-	"SAFETY FLAG ............ RAISED (AUTO)",
-	"> /beacon --broadcast",
-	"DISTRESS BEACON ........ BROADCASTING",
-	"---Waiting for a reply---",
-])
-@export_multiline var boot_card := "SURFACE ACTIVITY VEHICLE NEURALOS - EMERGENCY RESTART\n\n\n\nHold on, Pilot. Someone may be listening."
-@export var boot_text_inset := Vector2(100, 72)
+## Whether the player's key presses type the commands of the first boot. Left
+## alone, and with this off, they type themselves.
+@export var player_types_commands := true
 
 @onready var TrobairitzStart: Marker2D = $TrobairitzStart
+@onready var WreckSpot: Marker2D = $WreckSpot
 
 var trobairitz: Mecha = null
 
@@ -56,13 +45,20 @@ func _ready() -> void:
 	# Only now: the crippling is the boot screen's story, not the combat log's.
 	_start_combat_log()
 	_add_trobairitz()
-	IntroAnimation.inset_text(boot_text_inset)
-	IntroAnimation.play_retold("Entrance", boot_text, boot_card)
+	_add_practice_wreck()
+	IntroAnimation.play_boot(_boot())
 	await _prewarm_fx()
 	set_mechas_block_status(true)
+	IntroAnimation.release()
 	if Debug.get_setting("skip_intro"):
 		await get_tree().create_timer(.01).timeout
 		IntroAnimation.stop_animation()
+
+
+func _boot() -> Dictionary:
+	var to_her: Vector2 = TrobairitzStart.global_position - player.global_position
+	var bearing := posmod(roundi(rad_to_deg(to_her.angle()) + 90.0), 360)
+	return CLIBoots.recovery(player, bearing, player_types_commands)
 
 
 ## A throwaway cargo, empty, sized when the mecha is set up: the onboarding
@@ -77,6 +73,26 @@ func _add_trobairitz() -> void:
 	trobairitz = add_enemy(design, TROBAIRITZ, TrobairitzStart.global_position)
 	trobairitz.hides_debug_state = true
 	trobairitz.component_damaged.connect(_on_trobairitz_damaged)
+
+
+# Somebody who wasn't found in time: the starting mecha's body, with nothing
+# left in it.
+func _add_practice_wreck() -> void:
+	var mecha: Mecha = MECHA.instantiate()
+	mecha.mech_inventory = Inventory.new()
+	mecha.position = WreckSpot.global_position
+	mecha.rotation = WreckSpot.global_rotation
+	Mechas.add_child(mecha)
+	mecha.set_parts_from_design(PlayerProgress.DEFAULT_MECHA)
+	var wreck: Wreck = WRECK.instantiate()
+	wreck.name = PRACTICE_WRECK
+	wreck.position = mecha.global_position
+	wreck.setup("", [])
+	wreck.copy_mecha_visuals(mecha)
+	wreck.body.cool_down()
+	Wrecks.add_child(wreck)
+	Mechas.remove_child(mecha)
+	mecha.queue_free()
 
 
 func _on_trobairitz_damaged(_part_name, _component_name, _hp, _max_hp) -> void:
@@ -118,7 +134,7 @@ func _on_player_extracted(_mecha) -> void:
 	StoryDirector.set_flag(DONE_FLAG, true)
 	MissionManager.report_extraction()
 	_remove_extracted_player()
-	TransitionManager.transition_to(MENU_PATH, "Rebooting System...")
+	TransitionManager.transition_to(MENU_PATH, "home")
 
 
 func _on_player_destroyed() -> String:
@@ -126,4 +142,4 @@ func _on_player_destroyed() -> String:
 
 
 func _show_death_screen(_game_over_text: String) -> void:
-	TransitionManager.transition_to(MENU_PATH, "Rebooting System...")
+	TransitionManager.transition_to(MENU_PATH, "home")

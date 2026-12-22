@@ -253,7 +253,7 @@ func _on_BackButton_pressed() -> void:
 		AudioManager.play_sfx("back")
 		return
 	_save_progress()
-	Home.go("Leaving Hangar...", Home.ARRIVE_HANGAR)
+	Home.go("hangar --close", Home.ARRIVE_HANGAR)
 
 
 # Without saving: the next save, whatever triggers it, includes the design.

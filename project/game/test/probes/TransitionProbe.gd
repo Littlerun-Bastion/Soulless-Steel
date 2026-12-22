@@ -30,4 +30,4 @@ func _ready() -> void:
 	await get_tree().process_frame
 	watch.started = Time.get_ticks_usec()
 	watch.last = watch.started
-	TransitionManager.transition_to("res://game/expedition/Expedition.tscn", "Launching Expedition...")
+	TransitionManager.transition_to("res://game/expedition/Expedition.tscn", "deploy --site helwan")

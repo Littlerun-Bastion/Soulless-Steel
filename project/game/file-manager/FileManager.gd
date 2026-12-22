@@ -24,7 +24,7 @@ func _notification(what):
 
 func save_and_quit():
 	save_game()
-	TransitionManager.transition_to("res://game/start_menu/Exiting.tscn", "Closing out application...")
+	TransitionManager.transition_to("res://game/start_menu/Exiting.tscn", "shutdown")
 
 
 func save_game():

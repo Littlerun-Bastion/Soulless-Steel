@@ -75,7 +75,7 @@ func _ready() -> void:
 	# several frames in which the scene actively renders (that's how the
 	# pipelines compile), and those frames were visible as a flash of raw
 	# scene + the player's force-emitted particles.
-	IntroAnimation.play("Entrance")
+	IntroAnimation.play_boot(_boot())
 
 	# Compile FX shader pipelines before anyone can shoot. NPCs fight each
 	# other, so the first impact can happen before the player ever fires —
@@ -84,11 +84,12 @@ func _ready() -> void:
 
 	ExpeditionDirector.start(self)
 
-	# Freeze AI until the entrance animation finishes. Must run after
-	# ExpeditionDirector.start (it iterates existing mechas), and the skip-intro stop
-	# must come after the freeze — stop_animation fires the ending signal
-	# that unfreezes everyone.
+	# Freeze AI until the boot finishes. Must run after
+	# ExpeditionDirector.start (it iterates existing mechas), and the boot may only
+	# end (release, or the skip-intro stop) after the freeze: its ending
+	# signal unfreezes everyone.
 	set_mechas_block_status(true)
+	IntroAnimation.release()
 	if Debug.get_setting("skip_intro"):
 		await get_tree().create_timer(.01).timeout
 		IntroAnimation.stop_animation()
@@ -97,6 +98,11 @@ func _ready() -> void:
 	# ExpeditionDirector still tracks its own kills for tuning; this adds player-facing
 	# objectives on top.
 	_setup_mission()
+
+
+func _boot() -> Dictionary:
+	var site := get_site_name()
+	return CLIBoots.deployment(player, "DEPLOYMENT: " + site.to_upper(), CLIBoots.deploy_command(site), CLIBoots.SIGN_OFF)
 
 
 # The map joins the light layer the darkness and vision cones act on
@@ -230,7 +236,7 @@ func _show_death_screen(_game_over_text: String) -> void:
 	add_child(summary)
 	summary.show_written_off(_death_debrief.get("report", {}), _death_debrief.get("kills", 0), MissionManager.current_mission, _death_debrief.get("details", {}))
 	await summary.continued
-	Home.go("Rebooting System...")
+	Home.go("home")
 
    # Exit (the one nearest pos, by grid square) and run time, for the debrief.
 func _run_details(pos: Vector2) -> Dictionary:
@@ -834,7 +840,7 @@ func _on_player_extracted(_mecha) -> void:
 	add_child(summary)
 	summary.show_summary(PlayerProgress.describe_cargo(), kills, MissionManager.current_mission, details)
 	await summary.continued
-	Home.go("Rebooting System...", Home.ARRIVE_ROAD)
+	Home.go("home", Home.ARRIVE_ROAD)
 
 
 # The extracted mecha has left: off the map, so NPCs can't shoot it while the

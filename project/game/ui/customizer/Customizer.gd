@@ -131,7 +131,7 @@ func unequip_part(type, side) -> bool:
 		return true
 	if not PlayerProgress.add_part(type, $CurrentItemFrame.current_part, false):
 		AudioManager.play_sfx("deny")
-		CommandLine.display("/throw-error: Stash Full")
+		CommandLine.display("! STASH FULL")
 		return false
 	if typeof(side) == TYPE_INT:
 		DisplayMecha.callv("set_" + str(type), [null,side])
@@ -156,7 +156,7 @@ func update_quantities(type):
 
 func unequip_core():
 	AudioManager.play_sfx("deny")
-	CommandLine.display("/throw-error: Trying to Remove Core")
+	CommandLine.display("! CORE CAN'T BE REMOVED")
 
 
 func shoulder_weapon_check():
@@ -183,7 +183,7 @@ func is_build_valid():
 
 
 func reset_category():
-	CommandLine.display("/inventory_parser --clear")
+	CommandLine.display("parts --clear")
 	Statcard.visible = false
 	var group_node = PartCategories.get_node(current_group)
 	cur_type_selected = false
@@ -213,7 +213,7 @@ func exit():
 	if is_build_valid():
 		AudioManager.play_sfx("confirm")
 		PlayerProgress.set_current_mecha(DisplayMecha.get_design_data())
-		Home.go("Rebooting System...")
+		Home.go("home")
 	else:
 		AudioManager.play_sfx("deny")
 		print("Build invalid")
@@ -235,7 +235,7 @@ func _on_Category_pressed(type, group, side = false):
 			else:
 				push_error("Not a valid side: " + str(side))
 			
-		CommandLine.display("/inventory_parser --" + str(type))
+		CommandLine.display("parts --type " + str(type))
 		category_visible = true
 		PartList.visible = true
 		for child in group_node.get_children():
@@ -266,17 +266,17 @@ func _on_Category_pressed(type, group, side = false):
 
 
 func _on_HardwareButton_pressed():
-	CommandLine.display("/inventory_category --hardware")
+	CommandLine.display("parts --group hardware")
 	show_category_button($PartCategories/Hardware, $CategorySelectedUI/Hardware)
 
 
 func _on_WetwareButton_pressed():
-	CommandLine.display("/inventory_category --wetware")
+	CommandLine.display("parts --group wetware")
 	show_category_button($PartCategories/Wetware, $CategorySelectedUI/Wetware)
 
 
 func _on_EquipmentButton_pressed():
-	CommandLine.display("/inventory_category --equipment")
+	CommandLine.display("parts --group equipment")
 	show_category_button($PartCategories/Equipment, $CategorySelectedUI/Equipment)
 
 
@@ -369,10 +369,10 @@ func _LoadScreen_on_load_pressed(design):
 	PlayerProgress.set_current_mecha(DisplayMecha.get_design_data())  # also saves the stash
 	if not not_owned.is_empty():
 		AudioManager.play_sfx("deny_softer")
-		CommandLine.display("/throw-error: Not in stash: " + ", ".join(not_owned))
+		CommandLine.display("! NOT IN STASH: " + ", ".join(not_owned))
 	if stash_full:
 		AudioManager.play_sfx("deny_softer")
-		CommandLine.display("/throw-error: Stash Full")
+		CommandLine.display("! STASH FULL")
 	shoulder_weapon_check()
 	update_weight()
 

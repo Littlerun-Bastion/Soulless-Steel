@@ -43,7 +43,11 @@ func _loaded_scene(scene_path: String, started: bool) -> PackedScene:
 	return ResourceLoader.load_threaded_get(scene_path) as PackedScene
 
 
-func transition_to(scene_path: String, command_line_text: String):
+## Leaves for a scene: black, `command` typed on the MechOS command line while
+## it loads, then the new scene through a flash of static. A scene that opens
+## with a boot (is_booting) is cut to straight away. With "" nothing is typed
+## or heard.
+func transition_to(scene_path: String, command: String):
 	if capture_only:
 		captured.append(scene_path)
 		return
@@ -60,9 +64,9 @@ func transition_to(scene_path: String, command_line_text: String):
 	tween.tween_property(BlockScreen, "color:a", 1.0, .1)
 	
 	await tween.finished
-	play_sound = true
-	VCREffect2.show()
-	CommandLine.display(command_line_text)
+	play_sound = command != ""
+	VCREffect2.visible = command != ""
+	CommandLine.display(command)
 	
 	await CommandLine.finished
 	
@@ -71,12 +75,18 @@ func transition_to(scene_path: String, command_line_text: String):
 		get_tree().change_scene_to_packed(packed)
 	else:
 		get_tree().change_scene_to_file(scene_path)
-	AudioManager.play_sfx("low_tone")
+	if command != "":
+		AudioManager.play_sfx("low_tone")
 	
 	await get_tree().process_frame
 	
 	play_sound = false
 	VCREffect2.hide()
+	if _opens_with_a_boot(get_tree().current_scene):
+		BlockScreen.hide()
+		emit_signal("finished")
+		active = false
+		return
 	BlockScreen.color = Color.WHITE
 	BlurScreen.show()
 	VCREffect.show()
@@ -94,6 +104,10 @@ func transition_to(scene_path: String, command_line_text: String):
 	
 	emit_signal("finished")
 	active = false
+
+
+func _opens_with_a_boot(scene: Node) -> bool:
+	return scene != null and scene.has_method("is_booting") and scene.is_booting()
 
 
 func set_blur_value(value: float):

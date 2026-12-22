@@ -156,7 +156,7 @@ func _register_apps() -> void:
 
 
 func open_profiles() -> void:
-	TransitionManager.transition_to(Profiles.SCENE_PATH, "Loading Pilot Profiles...")
+	TransitionManager.transition_to(Profiles.SCENE_PATH, "profile --list")
 
 
 func register_app(app_id: String, scene: PackedScene, code: String = "",

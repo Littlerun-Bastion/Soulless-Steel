@@ -6,6 +6,8 @@ signal finished
 signal step_started(step: StageStep)
 
 const FREEZE_SWEEP_INTERVAL := 0.2
+const LOG_LAYER := 96
+const LOG_POSITION := Vector2(96, 168)
 
 @export var shows_bars := true
 @export var takes_control := true
@@ -22,6 +24,7 @@ var current_step: StageStep = null
 var _bars: StageBars = null
 var _camera: StageCamera = null
 var _dialogue: StageDialogue = null
+var _log: CLILog = null
 var _actors := {}
 var _frozen: Array = []
 var _taken: Array = []
@@ -174,6 +177,20 @@ func get_dialogue() -> StageDialogue:
 		_dialogue = StageDialogue.new()
 		add_child(_dialogue)
 	return _dialogue
+
+
+## A few lines of the MechOS command line at the top left, for as long as the
+## scene has something in it.
+func get_log() -> CLILog:
+	if _log == null:
+		var layer := CanvasLayer.new()
+		layer.layer = LOG_LAYER
+		add_child(layer)
+		_log = CLILog.new()
+		_log.position = LOG_POSITION
+		_log.on_panel = true
+		layer.add_child(_log)
+	return _log
 
 
 func use_camera(cam: Camera2D) -> void:

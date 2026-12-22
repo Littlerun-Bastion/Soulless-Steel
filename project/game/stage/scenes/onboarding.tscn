@@ -8,11 +8,13 @@
 [ext_resource type="Script" uid="uid://fhsq3fcbum8k" path="res://game/stage/steps/StageSpawn.gd" id="6_spawn"]
 [ext_resource type="Script" uid="uid://dpmxb40q8y1cq" path="res://game/stage/steps/StageWaitForPlayer.gd" id="7_turn"]
 [ext_resource type="Script" uid="uid://b5lvx30c8msgy" path="res://game/stage/steps/StageActorLeave.gd" id="8_leave"]
-[ext_resource type="PackedScene" uid="uid://cufsvjknyifen" path="res://game/items/RepairKit.tscn" id="9_kit"]
-[ext_resource type="Script" uid="uid://c7x1t1cfjkgip" path="res://game/stage/steps/StageOverlay.gd" id="10_overlay"]
-[ext_resource type="PackedScene" uid="uid://3vg2ef234aot" path="res://game/onboarding/SavReboot.tscn" id="11_reboot"]
-[ext_resource type="Script" uid="uid://c0dwo6yqdh47j" path="res://game/stage/steps/StageCameraLookAt.gd" id="12_look"]
-[ext_resource type="Script" uid="uid://cms3td1uj878v" path="res://game/stage/steps/StageShowFlagMarker.gd" id="13_flag"]
+[ext_resource type="Script" uid="uid://c7x1t1cfjkgip" path="res://game/stage/steps/StageOverlay.gd" id="9_overlay"]
+[ext_resource type="Script" uid="uid://c0dwo6yqdh47j" path="res://game/stage/steps/StageCameraLookAt.gd" id="10_look"]
+[ext_resource type="Script" uid="uid://cms3td1uj878v" path="res://game/stage/steps/StageShowFlagMarker.gd" id="11_flag"]
+[ext_resource type="Script" uid="uid://cvcvp7vas1llc" path="res://game/stage/steps/StageLog.gd" id="12_log"]
+[ext_resource type="Script" uid="uid://cqibxxsypivln" path="res://game/stage/steps/StageLightFlicker.gd" id="13_light"]
+[ext_resource type="PackedScene" uid="uid://cufsvjknyifen" path="res://game/items/RepairKit.tscn" id="20_kit"]
+[ext_resource type="PackedScene" uid="uid://3vg2ef234aot" path="res://game/onboarding/SavReboot.tscn" id="21_reboot"]
 
 [node name="Onboarding" type="Node" unique_id=1097458394]
 script = ExtResource("1_director")
@@ -25,7 +27,7 @@ snap = true
 
 [node name="Wake" type="Node2D" parent="." unique_id=1188065335]
 script = ExtResource("3_wait")
-seconds = 1.5
+seconds = 3.0
 
 [node name="ThroughTheDoor" type="Node2D" parent="." unique_id=1007244509]
 position = Vector2(-1125, 2850)
@@ -42,35 +44,73 @@ straight = true
 
 [node name="Halts" type="Node2D" parent="." unique_id=793706320]
 script = ExtResource("3_wait")
-seconds = 0.5
+seconds = 1.0
 
 [node name="FindsThePlayer" type="Node2D" parent="." unique_id=397294289]
 script = ExtResource("5_say")
 speaker = "Trobairitz"
 text = "What the hell are you doing all the way out here...?"
+gap = 0.8
+
+[node name="Beacon" type="Node2D" parent="." unique_id=705425564]
+script = ExtResource("5_say")
+speaker = "Trobairitz"
+text = "Picked up your beacon... thought it was a glitch, but... here you are!"
+gap = 0.8
+
+[node name="Hello" type="Node2D" parent="." unique_id=333946139]
+script = ExtResource("5_say")
+speaker = "Trobairitz"
+text = "Hello?"
+
+[node name="HelloSilence" type="Node2D" parent="." unique_id=857876999]
+script = ExtResource("3_wait")
+seconds = 2.0
+
+[node name="AnyoneAlive" type="Node2D" parent="." unique_id=1407871144]
+script = ExtResource("5_say")
+speaker = "Trobairitz"
+text = "Anyone alive in there?"
+
+[node name="LightsFlicker" type="Node2D" parent="." unique_id=113694312]
+script = ExtResource("13_light")
+actor = "Player"
+
+[node name="AliveSilence" type="Node2D" parent="." unique_id=165555737]
+script = ExtResource("3_wait")
+seconds = 2.0
 
 [node name="Reboot" type="Node2D" parent="." unique_id=261917556]
 script = ExtResource("5_say")
 speaker = "Trobairitz"
-text = "Hold still. I'm running a remote reboot on your SAV."
+text = "...Shit, it's cold as hell in that capsule. Hold still, I'm running a remote reboot on your SAV."
 
 [node name="BeforeReboot" type="Node2D" parent="." unique_id=535471533]
 script = ExtResource("3_wait")
 seconds = 0.8
 
 [node name="RemoteReboot" type="Node2D" parent="." unique_id=182515674]
-script = ExtResource("10_overlay")
-overlay = ExtResource("11_reboot")
+script = ExtResource("9_overlay")
+overlay = ExtResource("21_reboot")
 
 [node name="Rebooted" type="Node2D" parent="." unique_id=1899383677]
 script = ExtResource("5_say")
 speaker = "Trobairitz"
 text = "There. You're up, but most of your systems are fried."
 
+[node name="Vitals" type="Node2D" parent="." unique_id=1773673106]
+script = ExtResource("5_say")
+speaker = "Trobairitz"
+text = "And your vitals are way out of whack. You sure you're okay?"
+
+[node name="VitalsSilence" type="Node2D" parent="." unique_id=1160797845]
+script = ExtResource("3_wait")
+seconds = 2.0
+
 [node name="DropKit" type="Node2D" parent="." unique_id=484144022]
 position = Vector2(-10, 3205)
 script = ExtResource("6_spawn")
-scene = ExtResource("9_kit")
+scene = ExtResource("20_kit")
 alias = "Kit"
 
 [node name="KitDropped" type="Node2D" parent="." unique_id=704257084]
@@ -80,40 +120,187 @@ text = "I'm leaving you a repair kit. Patch yourself up."
 
 [node name="GrabKit" type="Node2D" parent="." unique_id=1156121889]
 script = ExtResource("7_turn")
-player_signal = "systems_repaired"
 speaker = "Trobairitz"
 hint = "Grab the repair kit with {interact}."
+log_prompt = "TROBAIRITZ>"
+player_signal = "systems_repaired"
 
 [node name="Repaired" type="Node2D" parent="." unique_id=1618849023]
 script = ExtResource("5_say")
 speaker = "Trobairitz"
-text = "Better. Now let's see if you can still drive that thing."
+text = "Better. I'm running a full diagnostic before I let you walk off in that thing. Do what I say, when I say it."
+
+[node name="OpenSession" type="Node2D" parent="." unique_id=212142728]
+script = ExtResource("12_log")
+title = "REMOTE SESSION: TROBAIRITZ"
+
+[node name="LegsFirst" type="Node2D" parent="." unique_id=795310972]
+script = ExtResource("5_say")
+speaker = "Trobairitz"
+text = "Legs first. Take it for a walk."
 
 [node name="Drive" type="Node2D" parent="." unique_id=1651921123]
 script = ExtResource("7_turn")
+speaker = "Trobairitz"
+hint = "Drive with {up} {left} {down} {right}."
+log_prompt = "TROBAIRITZ>"
 travel = 600.0
-speaker = "Trobairitz"
-hint = "Drive around with {up} {left} {down} {right}."
+log_command = "legs --test"
+log_results = Array[String](["DRIVE=OK"])
 grants = Array[String](["move"])
+settle = 0.5
 
-[node name="Dash" type="Node2D" parent="." unique_id=114651940]
-script = ExtResource("7_turn")
-action = "thruster_dash"
+[node name="Forward" type="Node2D" parent="." unique_id=1261527726]
+script = ExtResource("5_say")
 speaker = "Trobairitz"
-hint = "Tap {thruster_dash} to dash."
-grants = Array[String](["dash"])
+text = "Forward means wherever the SAV is facing, not you. Turn and look at me."
+
+[node name="TurnToHer" type="Node2D" parent="." unique_id=134551738]
+script = ExtResource("7_turn")
+speaker = "Trobairitz"
+hint = "Move the mouse to turn. Face Trobairitz."
+log_prompt = "TROBAIRITZ>"
+face_actor = "Trobairitz"
+log_results = Array[String](["TURN=OK"])
+settle = 0.5
+
+[node name="EarsNext" type="Node2D" parent="." unique_id=194570285]
+script = ExtResource("5_say")
+speaker = "Trobairitz"
+text = "Ears next. I'm feeding your sensors a fake noise. Show me where it is."
+
+[node name="FindSound" type="Node2D" parent="." unique_id=941247021]
+script = ExtResource("7_turn")
+speaker = "Trobairitz"
+hint = "Turn towards the dotted arc on your radar."
+log_prompt = "TROBAIRITZ>"
+fake_sound = true
+sound_angle = 80.0
+log_command = "sensors --test"
+log_results = Array[String](["TRACK 1=FOUND"])
+settle = 0.4
+
+[node name="EarsAgain" type="Node2D" parent="." unique_id=908017869]
+script = ExtResource("5_say")
+speaker = "Trobairitz"
+text = "Again. The arc's a direction, not a spot. It won't tell you how far."
+
+[node name="FindSoundAgain" type="Node2D" parent="." unique_id=160013383]
+script = ExtResource("7_turn")
+speaker = "Trobairitz"
+hint = "Turn towards the dotted arc on your radar."
+log_prompt = "TROBAIRITZ>"
+fake_sound = true
+sound_angle = -160.0
+log_results = Array[String](["TRACK 2=FOUND"])
+settle = 0.4
+
+[node name="ComesCloser" type="Node2D" parent="." unique_id=526819858]
+script = ExtResource("4_move")
+actor = "Trobairitz"
+destination_actor = "Player"
+arrive_distance = 420.0
+give_up_after = 5.0
+
+[node name="LockMe" type="Node2D" parent="." unique_id=204804716]
+script = ExtResource("5_say")
+speaker = "Trobairitz"
+text = "Now put a lock on me. Relax, I'll live."
+
+[node name="Lock" type="Node2D" parent="." unique_id=1193364967]
+script = ExtResource("7_turn")
+speaker = "Trobairitz"
+hint = "Hold {lock_mode} and keep the reticle on Trobairitz."
+log_prompt = "TROBAIRITZ>"
+lock_on = "Trobairitz"
+log_command = "lock --test"
+log_results = Array[String](["LOCK=OK"])
+settle = 1.2
+
+[node name="LockWarning" type="Node2D" parent="." unique_id=921648019]
+script = ExtResource("5_say")
+speaker = "Trobairitz"
+text = "There it is. My SAV's screaming at me. Lock someone and they know about it."
+gap = 0.8
+
+[node name="ShieldUp" type="Node2D" parent="." unique_id=136938843]
+script = ExtResource("5_say")
+speaker = "Trobairitz"
+text = "Shield up. You can't shoot through it, so don't live in there."
 
 [node name="Shield" type="Node2D" parent="." unique_id=2042783970]
 script = ExtResource("7_turn")
-action = "shield"
 speaker = "Trobairitz"
 hint = "Hold {shield} to raise your shield."
+log_prompt = "TROBAIRITZ>"
+action = "shield"
+hold_time = 0.8
+log_command = "shield --test"
+log_results = Array[String](["SHIELD=OK"])
 grants = Array[String](["shield"])
+settle = 0.4
+
+[node name="Thrusters" type="Node2D" parent="." unique_id=1963574602]
+script = ExtResource("5_say")
+speaker = "Trobairitz"
+text = "Thrusters. Give me a quick burst."
+
+[node name="Dash" type="Node2D" parent="." unique_id=114651940]
+script = ExtResource("7_turn")
+speaker = "Trobairitz"
+hint = "Tap {thruster_dash} while you move to dash."
+log_prompt = "TROBAIRITZ>"
+dashes = true
+log_command = "thruster --test"
+log_results = Array[String](["DASH=OK", "OUTPUT=92 %"])
+grants = Array[String](["dash"])
+settle = 0.8
+
+[node name="OpenItUp" type="Node2D" parent="." unique_id=1099709946]
+script = ExtResource("5_say")
+speaker = "Trobairitz"
+text = "Now hold it down and open it up."
+
+[node name="Sprint" type="Node2D" parent="." unique_id=471060838]
+script = ExtResource("7_turn")
+speaker = "Trobairitz"
+hint = "Hold {thruster_dash} and {up} to sprint."
+log_prompt = "TROBAIRITZ>"
+sprint_time = 0.8
+log_results = Array[String](["SPRINT=OK", "HEAT=RISING"])
+settle = 0.6
+
+[node name="RunsHot" type="Node2D" parent="." unique_id=90521324]
+script = ExtResource("5_say")
+speaker = "Trobairitz"
+text = "Both of those run hot. Cook yourself out here and you're scrap."
+gap = 0.8
+
+[node name="Guns" type="Node2D" parent="." unique_id=1785651415]
+script = ExtResource("5_say")
+speaker = "Trobairitz"
+text = "Last one. Guns. Point them at that wall, not at me."
+
+[node name="Trigger" type="Node2D" parent="." unique_id=1224302567]
+script = ExtResource("7_turn")
+speaker = "Trobairitz"
+hint = "Fire with {arm_weapon_left_shoot} and {arm_weapon_right_shoot}."
+log_prompt = "TROBAIRITZ>"
+pulls_trigger = true
+log_command = "weapons --test"
+settle = 1.0
+
+[node name="NothingFires" type="Node2D" parent="." unique_id=275862673]
+script = ExtResource("5_say")
+speaker = "Trobairitz"
+text = "...Nothing? Weird. They read fine from here. We'll come back to that."
+only_while_flagged = true
+gap = 0.8
 
 [node name="Shadow" type="Node2D" parent="." unique_id=1467972664]
 script = ExtResource("5_say")
 speaker = "Trobairitz"
-text = "I'll shadow you from here."
+text = "You'll live. I'll shadow you from here."
 
 [node name="FollowHer" type="Node2D" parent="." unique_id=91376487]
 script = ExtResource("2_follow")
@@ -124,10 +311,12 @@ position = Vector2(-1125, 2850)
 script = ExtResource("4_move")
 actor = "Trobairitz"
 straight = true
+arrive_distance = 150.0
 
 [node name="HoldAtTheDoor" type="Node2D" parent="." unique_id=1804149309]
 position = Vector2(-1125, 2850)
-script = ExtResource("12_look")
+script = ExtResource("10_look")
+wait_until_reached = true
 
 [node name="OutOfSight" type="Node2D" parent="." unique_id=1326829716]
 position = Vector2(-1125, 500)
@@ -144,13 +333,12 @@ actor = "Trobairitz"
 script = ExtResource("2_follow")
 actor = "Player"
 
-[node name="FindTheExit" type="Node2D" parent="." unique_id=553263744]
-script = ExtResource("5_say")
-speaker = "Trobairitz"
-text = "Find the extraction point and get yourself out of here. Your SAV will mark the way."
+[node name="Alone" type="Node2D" parent="." unique_id=489402028]
+script = ExtResource("3_wait")
+seconds = 2.0
 
 [node name="ShowTheFlag" type="Node2D" parent="." unique_id=1478972853]
-script = ExtResource("13_flag")
+script = ExtResource("11_flag")
 actor = "Player"
 
 [node name="FlagPops" type="Node2D" parent="." unique_id=2052783717]
@@ -160,7 +348,8 @@ seconds = 0.8
 [node name="OneMoreThing" type="Node2D" parent="." unique_id=180054780]
 script = ExtResource("5_say")
 speaker = "Trobairitz"
-text = "Oh, and finally, press {raise_flag} to Flag and un-Flag yourself."
+text = "Oh, about those guns."
+only_while_flagged = true
 
 [node name="WhatTheFlagIs" type="Node2D" parent="." unique_id=79448903]
 script = ExtResource("5_say")
@@ -174,6 +363,54 @@ text = "Sorry I didn't tell you sooner - just a safety precaution. You don't kno
 
 [node name="LowerFlag" type="Node2D" parent="." unique_id=1044069074]
 script = ExtResource("7_turn")
-flag_down = true
 speaker = "Trobairitz"
 hint = "Press {raise_flag} to lower your Flag."
+log_prompt = "TROBAIRITZ>"
+flag_down = true
+log_results = Array[String](["SAFETY FLAG=DOWN"])
+settle = 0.5
+
+[node name="TryThem" type="Node2D" parent="." unique_id=1364258844]
+script = ExtResource("5_say")
+speaker = "Trobairitz"
+text = "Now try them. See that wreck? Make it worse."
+
+[node name="LiveFire" type="Node2D" parent="." unique_id=1357402586]
+script = ExtResource("7_turn")
+speaker = "Trobairitz"
+hint = "Shoot the wreck with {arm_weapon_left_shoot} or {arm_weapon_right_shoot}."
+log_prompt = "TROBAIRITZ>"
+shoots_at = "PracticeWreck"
+shots = 5
+log_command = "weapons --test --live"
+log_results = Array[String](["TRIGGER=OK"])
+settle = 1.0
+
+[node name="RunDry" type="Node2D" parent="." unique_id=1261976312]
+script = ExtResource("5_say")
+speaker = "Trobairitz"
+text = "There you go. Reload when you're dry."
+
+[node name="Reload" type="Node2D" parent="." unique_id=142847736]
+script = ExtResource("7_turn")
+speaker = "Trobairitz"
+hint = "Press {reload_mode}, then click with the gun you want to reload."
+log_prompt = "TROBAIRITZ>"
+player_signal = "reloading"
+log_results = Array[String](["RELOAD=OK"])
+settle = 0.8
+
+[node name="GoesBothWays" type="Node2D" parent="." unique_id=1249319143]
+script = ExtResource("5_say")
+speaker = "Trobairitz"
+text = "And that Flag goes both ways. Somebody waves one at you, you leave them alone."
+
+[node name="CloseSession" type="Node2D" parent="." unique_id=1267440634]
+script = ExtResource("12_log")
+clear_first = true
+title = "SESSION CLOSED"
+
+[node name="FindTheExit" type="Node2D" parent="." unique_id=553263744]
+script = ExtResource("5_say")
+speaker = "Trobairitz"
+text = "Find the extraction point and get yourself out of here. Your SAV will mark the way."

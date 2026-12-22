@@ -84,7 +84,7 @@ func _on_back_pressed() -> void:
 	if not FileManager.profile_loaded:
 		return
 	AudioManager.play_sfx("back")
-	TransitionManager.transition_to(Home.SCENE_PATH, "Returning to main system...")
+	TransitionManager.transition_to(Home.SCENE_PATH, "home")
 
 
 func _on_quit_pressed() -> void:
@@ -93,4 +93,4 @@ func _on_quit_pressed() -> void:
 
 
 func _leave() -> void:
-	TransitionManager.transition_to(INTRO.first_scene(), "Booting System.........")
+	TransitionManager.transition_to(INTRO.first_scene(), INTRO.boot_command())

@@ -107,7 +107,11 @@ class FakeScene extends Node2D:
 
 class FakePlayer extends Node2D:
 	signal systems_repaired
+	signal shoot_signal
 
+	var dash_velocity := Vector2.ZERO
+	var contacts := ContactStore.new()
+	var locked = null
 	var controls_locked := false
 	var flagged := false
 	var cam: Camera2D = null
@@ -126,6 +130,9 @@ class FakePlayer extends Node2D:
 
 	func is_flagged() -> bool:
 		return flagged
+
+	func get_locked_to():
+		return locked
 
 	func lock_controls() -> void:
 		controls_locked = true
@@ -157,6 +164,15 @@ func run_tests() -> void:
 	await case("a player turn ends once the player has moved far enough", _test_player_turn_travel)
 	await case("a player turn ends on a signal from the player", _test_player_turn_signal)
 	await case("a player turn ends once the Flag is down, even if it already is", _test_player_turn_flag_down)
+	await case("a player turn can ask for a key to be held", _test_player_turn_hold)
+	await case("a dash turn wants a dash, not a key", _test_player_turn_dash)
+	await case("a turn can ask the player to face someone", _test_player_turn_face)
+	await case("a turn can put a sound on the radar to turn to, and take it off", _test_player_turn_sound)
+	await case("a turn can ask for a lock", _test_player_turn_lock)
+	await case("a turn counts the rounds fired at its target only", _test_player_turn_shoots)
+	await case("a trigger pull ends its turn, and the log says whether the guns are held", _test_player_turn_trigger)
+	await case("a turn the player's build can't do is passed over", _test_player_turn_impossible)
+	await case("a step for a Flagged player is left out once the Flag is down", _test_only_while_flagged)
 	await case("a player turn keeps its instruction on screen", _test_player_turn_hint)
 	await case("a player turn holds until the HUD has booted", _test_player_turn_waits_for_the_hud)
 	await case("a scene withholds what it hasn't taught; the turn that teaches it grants it", _test_withheld_until_taught)
@@ -170,6 +186,7 @@ func run_tests() -> void:
 	await case("a line holds the scene until it is advanced", _test_say_waits)
 	await case("the first press finishes the reveal, the second advances", _test_say_two_stage)
 	await case("a player action button advances a line", _test_say_input)
+	await case("the trigger, the dash and the shield don't move a line on", _test_say_ignores_fighting_keys)
 	await case("a timed line advances on its own", _test_say_timed)
 	await case("a timed line does not ask for a key", _test_timed_line_has_no_prompt)
 	await case("a line names the key bound to an action", _test_say_names_keys)
@@ -553,6 +570,184 @@ func _test_player_turn_flag_down() -> void:
 	await _end_player_turn_scene(down_already)
 
 
+func _send(action: String, pressed: bool) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = pressed
+	Input.parse_input_event(event)
+
+
+func _still_on(scene: Array, turn: StageWaitForPlayer, seconds := 0.6) -> bool:
+	await wait_seconds(seconds)
+	return scene[0].current_step == turn
+
+
+func _moves_on(scene: Array) -> bool:
+	return await wait_until(func(): return scene[0].current_step == scene[2], 5.0)
+
+
+func _test_player_turn_hold() -> void:
+	var turn := StageWaitForPlayer.new()
+	turn.action = "shield"
+	turn.hold_time = 1.0
+	var scene := await _player_turn_scene(turn)
+	scene[0].play()
+	await wait_frames(2)
+	_send("shield", true)
+	await wait_frames(2)
+	_send("shield", false)
+	check(await _still_on(scene, turn, 1.5), "a tap isn't enough")
+	_send("shield", true)
+	check(await _moves_on(scene), "holding it is")
+	_send("shield", false)
+	await _end_player_turn_scene(scene)
+
+
+func _test_player_turn_dash() -> void:
+	var turn := StageWaitForPlayer.new()
+	turn.dashes = true
+	var scene := await _player_turn_scene(turn)
+	scene[0].play()
+	await wait_frames(2)
+	_send("thruster_dash", true)
+	await wait_frames(2)
+	_send("thruster_dash", false)
+	check(await _still_on(scene, turn), "the key alone doesn't end it")
+	scene[1].dash_velocity = Vector2(500, 0)
+	check(await _moves_on(scene), "a dash does")
+	await _end_player_turn_scene(scene)
+
+
+func _test_player_turn_face() -> void:
+	var other := Node2D.new()
+	other.position = Vector2(1000, 0)
+	add_child(other)
+	var turn := StageWaitForPlayer.new()
+	turn.face_actor = "Other"
+	var scene := await _player_turn_scene(turn)
+	scene[0].set_actor("Other", other)
+	scene[0].play()
+	check(await _still_on(scene, turn), "facing up, with them to the right, isn't it")
+	scene[1].global_rotation = PI / 2.0
+	check(await _moves_on(scene), "turned to them is")
+	await _end_player_turn_scene(scene)
+	other.queue_free()
+
+
+func _test_player_turn_sound() -> void:
+	var turn := StageWaitForPlayer.new()
+	turn.fake_sound = true
+	turn.sound_angle = 90.0
+	var scene := await _player_turn_scene(turn)
+	var contacts: ContactStore = scene[1].contacts
+	scene[0].play()
+	await wait_frames(2)
+	var tracks := contacts.wedges({"source": "sound"})
+	check_eq(tracks.size(), 1, "a sound track is on the radar")
+	var bearing: float = tracks[0].bearing
+	check(absf(rad_to_deg(angle_difference(bearing, 0.0))) <= 23.0, "off to the right (%d)" % roundi(rad_to_deg(bearing)))
+	check(await _still_on(scene, turn), "it waits for the player to turn")
+	scene[1].global_rotation = bearing + PI / 2.0
+	check(await _moves_on(scene), "turning to the arc ends it")
+	check(contacts.wedges({"source": "sound"}).is_empty(), "and the track is gone")
+	await _end_player_turn_scene(scene)
+
+
+func _test_player_turn_lock() -> void:
+	var other := Node2D.new()
+	add_child(other)
+	var turn := StageWaitForPlayer.new()
+	turn.lock_on = "Other"
+	var scene := await _player_turn_scene(turn)
+	scene[0].set_actor("Other", other)
+	scene[0].play()
+	check(await _still_on(scene, turn), "no lock, no end")
+	scene[1].locked = other
+	check(await _moves_on(scene), "a lock on them ends it")
+	await _end_player_turn_scene(scene)
+	other.queue_free()
+
+
+func _test_player_turn_shoots() -> void:
+	var other := Node2D.new()
+	other.position = Vector2(1000, 0)
+	add_child(other)
+	var turn := StageWaitForPlayer.new()
+	turn.shoots_at = "Other"
+	turn.shots = 3
+	var scene := await _player_turn_scene(turn)
+	scene[0].set_actor("Other", other)
+	scene[0].play()
+	await wait_frames(2)
+	for i in 5:
+		scene[1].shoot_signal.emit()
+	check(await _still_on(scene, turn), "rounds fired elsewhere don't count")
+	scene[1].global_rotation = PI / 2.0
+	for i in 3:
+		scene[1].shoot_signal.emit()
+	check(await _moves_on(scene), "three at it do")
+	await _end_player_turn_scene(scene)
+	other.queue_free()
+
+
+func _test_player_turn_trigger() -> void:
+	for flagged in [true, false]:
+		var turn := StageWaitForPlayer.new()
+		turn.pulls_trigger = true
+		var scene := await _player_turn_scene(turn)
+		scene[1].flagged = flagged
+		scene[0].play()
+		await wait_frames(2)
+		_send("arm_weapon_right_shoot", true)
+		check(await _moves_on(scene), "either trigger ends it")
+		_send("arm_weapon_right_shoot", false)
+		check_eq(scene[0].get_log().get_text(), "TRIGGER: HELD" if flagged else "TRIGGER: OK", "Flag up: %s" % flagged)
+		await _end_player_turn_scene(scene)
+
+
+class Unarmed extends FakePlayer:
+	var movement_type := "tank"
+	var build := {"thruster": null, "chipset": null, "arm_weapon_left": null, "arm_weapon_right": null}
+
+
+func _test_player_turn_impossible() -> void:
+	for setting in [["dashes", true], ["sprint_time", 1.0], ["fake_sound", true], ["lock_on", "Other"], ["shoots_at", "Other"], ["player_signal", "reloading"]]:
+		await wait_until(func(): return _players_left().is_empty(), 2.0)
+		var player := Unarmed.new()
+		add_child(player)
+		var director := _make_director()
+		var turn := StageWaitForPlayer.new()
+		turn.set(setting[0], setting[1])
+		turn.grants.assign(["dash"])
+		player.withhold("dash")
+		director.add_child(turn)
+		director.play()
+		var ended := await wait_until(func(): return not director.is_playing, 5.0)
+		check(ended, "%s is passed over" % setting[0])
+		check(not player.withheld.has("dash"), "and still grants what it grants")
+		director.queue_free()
+		player.queue_free()
+
+
+func _test_only_while_flagged() -> void:
+	for flagged in [true, false]:
+		await wait_until(func(): return _players_left().is_empty(), 2.0)
+		var player := FakePlayer.new()
+		player.flagged = flagged
+		add_child(player)
+		var director := _make_director()
+		var order: Array = []
+		var step := RecordingStep.new()
+		step.order_log = order
+		step.label = "flagged only"
+		step.only_while_flagged = true
+		director.add_child(step)
+		await director.play()
+		check_eq(order.size(), 1 if flagged else 0, "Flag up: %s" % flagged)
+		director.queue_free()
+		player.queue_free()
+
+
 func _test_player_turn_hint() -> void:
 	var turn := StageWaitForPlayer.new()
 	turn.player_signal = "systems_repaired"
@@ -850,6 +1045,26 @@ func _test_say_input() -> void:
 
 	var ended := await wait_until(func(): return not director.is_playing, 5.0)
 	check(ended, "an action button advanced the line")
+	director.queue_free()
+
+
+func _test_say_ignores_fighting_keys() -> void:
+	var director := _plain_director()
+	_say_step(director, "x")
+	director.play()
+	await wait_until(func(): return not director.get_dialogue().is_revealing(), 5.0)
+
+	for action in ["arm_weapon_left_shoot", "thruster_dash", "shield", "confirm"]:
+		for pressed in [true, false]:
+			var event := InputEventAction.new()
+			event.action = action
+			event.pressed = pressed
+			Input.parse_input_event(event)
+		await wait_frames(2)
+	check_eq(director.get_dialogue().get_body_label().text, "x", "the line is still up")
+	check_eq(director.get_dialogue().get_hint_label().text, "[%s] NEXT" % MechUI.key_name("interact"), "and names the one key that moves it on")
+	director.abort()
+	await wait_until(func(): return not director.is_playing, 5.0)
 	director.queue_free()
 
 

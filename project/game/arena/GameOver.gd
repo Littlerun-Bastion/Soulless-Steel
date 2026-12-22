@@ -27,4 +27,4 @@ func killed(loss_text := ""):
 
 
 func _on_ReturnButton_pressed():
-	Home.go("Rebooting System...")
+	Home.go("home")

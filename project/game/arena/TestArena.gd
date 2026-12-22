@@ -52,6 +52,10 @@ var _next_name := 0
 var _weapon_picker: CanvasLayer = null
 
 
+## What MechOS types to come here.
+const BOOT_COMMAND := "arena --test"
+
+
 func _ready() -> void:
 	FrameSpikeDetector.mark("scene_load:TestArena")
 	randomize()
@@ -65,11 +69,12 @@ func _ready() -> void:
 	_add_player()
 	_start_combat_log()
 	_setup_heatmap()
-	IntroAnimation.play("Entrance")
+	IntroAnimation.play_boot(CLIBoots.deployment(player, "TEST ARENA", BOOT_COMMAND))
 	await _prewarm_fx()
 	_spawn_lineup()
 	_spawn_entities()
 	set_mechas_block_status(true)
+	IntroAnimation.release()
 	if Debug.get_setting("skip_intro"):
 		await get_tree().create_timer(.01).timeout
 		IntroAnimation.stop_animation()
@@ -238,7 +243,7 @@ func _show_death_screen(game_over_text: String) -> void:
 
 func _on_player_extracted(_mecha) -> void:
 	_remove_extracted_player()
-	Home.go("Rebooting System...")
+	Home.go("home")
 
 
 func _setup_mission() -> void:

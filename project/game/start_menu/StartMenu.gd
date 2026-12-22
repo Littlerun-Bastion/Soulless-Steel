@@ -54,7 +54,7 @@ func start_game(mode):
 		_:
 			push_error("Not a valid mode: " + str(mode))
 		
-	TransitionManager.transition_to("res://game/arena/Arena.tscn", "Initializing Combat Sequence...")
+	TransitionManager.transition_to("res://game/arena/Arena.tscn", "arena --start")
 
 
 func _on_Button_mouse_entered():
@@ -73,7 +73,7 @@ func _on_ExitButton_pressed():
 
 func _on_Hangar_pressed():
 	AudioManager.play_sfx("confirm")
-	TransitionManager.transition_to("res://game/ui/HangarScreen.tscn", "Loading Visualizer...")
+	TransitionManager.transition_to("res://game/ui/HangarScreen.tscn", "hangar --open")
 
 
 # Arena Mode opens the test arena (game/arena/TestArena.tscn). The ladder
@@ -83,7 +83,7 @@ func _on_Arena_pressed():
 		return
 	AudioManager.play_sfx("confirm")
 	AudioManager.stop_bgm()
-	TransitionManager.transition_to("res://game/arena/TestArena.tscn", "Loading Test Arena...")
+	TransitionManager.transition_to("res://game/arena/TestArena.tscn", "arena --test")
 
 
 # Observe opens the observer arena (game/arena/ObserverArena.tscn): NPCs to
@@ -91,13 +91,13 @@ func _on_Arena_pressed():
 func _on_Observe_pressed():
 	AudioManager.play_sfx("confirm")
 	AudioManager.stop_bgm()
-	TransitionManager.transition_to("res://game/arena/ObserverArena.tscn", "Loading Observer Arena...")
+	TransitionManager.transition_to("res://game/arena/ObserverArena.tscn", "arena --observe")
 
 
 func _on_Onboarding_pressed():
 	AudioManager.play_sfx("confirm")
 	AudioManager.stop_bgm()
-	TransitionManager.transition_to(Onboarding.SCENE_PATH, "Rebooting System...")
+	TransitionManager.transition_to(Onboarding.SCENE_PATH, "")
 
 
 func _on_Expedition_pressed():
@@ -107,7 +107,7 @@ func _on_Expedition_pressed():
 	# Old test mode (tutorial) kept here for reference, currently disconnected:
 	#start_game("tutorial")
 	AudioManager.stop_bgm()
-	TransitionManager.transition_to("res://game/expedition/Expedition.tscn", "Launching Expedition...")
+	TransitionManager.transition_to("res://game/expedition/Expedition.tscn", CLIBoots.deploy_command("Helwan"))
 
 
 # The store is amazing.com on the NET, which only runs in the Hangar: go
@@ -115,7 +115,7 @@ func _on_Expedition_pressed():
 func _on_Store_pressed():
 	AudioManager.play_sfx("confirm")
 	HangarScreen.open_net_url = NetSites.STORE_DOMAIN
-	TransitionManager.transition_to("res://game/ui/HangarScreen.tscn", "Dialling in...")
+	TransitionManager.transition_to("res://game/ui/HangarScreen.tscn", "hangar --open")
 
 # An expedition lost without a game-over screen (quit from pause, game closed
 # or crashed mid-run) is reported here, once.

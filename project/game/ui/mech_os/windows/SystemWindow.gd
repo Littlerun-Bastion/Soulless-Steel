@@ -248,4 +248,4 @@ func _on_new_pilot_pressed() -> void:
 	FileManager.save_profile()
 	FileManager.profile_loaded = false
 	AudioManager.play_sfx("confirm")
-	TransitionManager.transition_to(BOOT_SCENE, "Deleting pilot profile...")
+	TransitionManager.transition_to(BOOT_SCENE, "profile --delete")

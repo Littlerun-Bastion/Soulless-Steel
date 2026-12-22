@@ -1,16 +1,26 @@
 class_name StageDialogue
 extends CanvasLayer
 
+## A scene's lines: a MechOS comms window in the bottom bar, the speaker in
+## its title bar beside the key that moves the line on. An instruction for the
+## player (say() with expects_input off) is drawn brighter and has no key.
+
+const THEME := preload("res://game/ui/mech_os/MechTheme.tres")
+## Over the CRT effect, so a line stays readable while a damaged SAV's screen
+## tears.
 const DIALOGUE_LAYER := 101
 const BOTTOM_GAP := 6.0
-const MIN_WIDTH := 520.0
+const MIN_WIDTH := 620.0
 const MAX_WIDTH_RATIO := 0.7
-const SPEAKER_SIZE := 20
-const BODY_SIZE := 24
-const HINT_SIZE := 16
+## An instruction shares the screen with the HUD: it stays right of the
+## status gauges (HudStatus).
+const HUD_CLEAR_OF := 712.0
+const TITLE_HEIGHT := 32.0
+const CHANNEL := "COMMS //"
+const ADVANCE_ACTION := "interact"
 
-@export var reveal_speed := 38.0
-@export var hint_text := "[ press any key ]"
+## Characters a second.
+@export var reveal_speed := 28.0
 
 var _box: PanelContainer
 var _speaker: Label
@@ -31,6 +41,8 @@ func say(speaker_name: String, text: String, expects_input := true) -> void:
 	_expects_input = expects_input
 	_speaker.text = speaker_name
 	_body.text = text
+	_body.theme_type_variation = &"LabelSpeech" if expects_input else &"LabelSpeechBright"
+	_hint.text = "[%s] NEXT" % MechUI.key_name(ADVANCE_ACTION)
 	_body.visible_ratio = 0.0
 	_revealing = text != ""
 	_hint.visible = false
@@ -73,15 +85,9 @@ func get_hint_label() -> Label:
 
 
 func _build() -> void:
-	_box = PanelContainer.new()
+	_box = MechUI.pane(&"CommsWindow")
 	_box.name = "Box"
-	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.0, 0.0, 0.0, 0.85)
-	style.set_content_margin_all(8.0)
-	style.content_margin_left = 24.0
-	style.content_margin_right = 24.0
-	_box.add_theme_stylebox_override("panel", style)
+	_box.theme = THEME
 	_box.anchor_left = 0.5
 	_box.anchor_right = 0.5
 	_box.anchor_top = 1.0
@@ -90,41 +96,45 @@ func _build() -> void:
 	_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	add_child(_box)
 
-	var column := VBoxContainer.new()
-	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_theme_constant_override("separation", 2)
+	var column := MechUI.vbox(&"TightStack")
 	_box.add_child(column)
-
-	var heading := HBoxContainer.new()
-	heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_child(heading)
-	_speaker = _make_label("Speaker", SPEAKER_SIZE, heading)
-	_speaker.modulate = Color(0.55, 0.9, 0.75)
+	var title := MechUI.hbox()
+	title.custom_minimum_size.y = TITLE_HEIGHT
+	column.add_child(MechUI.pane(&"CommsTitle", title))
+	title.add_child(_make_label("Channel", &"LabelMeta", CHANNEL))
+	_speaker = _make_label("Speaker", &"WindowTitle")
+	_speaker.uppercase = true
 	_speaker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_hint = _make_label("Hint", HINT_SIZE, heading)
-	_hint.text = hint_text
-	_hint.modulate = Color(1.0, 1.0, 1.0, 0.45)
+	title.add_child(_speaker)
+	_hint = _make_label("Hint", &"LabelMeta")
+	title.add_child(_hint)
 
-	_body = _make_label("Body", BODY_SIZE, column)
+	var margin := MarginContainer.new()
+	margin.theme_type_variation = &"CommsBody"
+	column.add_child(margin)
+	_body = _make_label("Body", &"LabelSpeech")
 	_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	margin.add_child(_body)
+	_box.add_child(FocusBrackets.new())
+	MechUI.ignore_mouse(_box)
 	_layout()
 
 
-func _make_label(label_name: String, font_size: int, parent: Control) -> Label:
-	var label := Label.new()
+func _make_label(label_name: String, variation: StringName, text := "") -> Label:
+	var label := MechUI.label(variation, text)
 	label.name = label_name
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.add_theme_font_size_override("font_size", font_size)
-	parent.add_child(label)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	return label
 
 
 func _layout() -> void:
 	var screen := get_viewport().get_visible_rect().size
-	var natural := _body.get_theme_font("font").get_string_size(_body.text, HORIZONTAL_ALIGNMENT_LEFT, -1, BODY_SIZE).x
+	var natural := _body.get_theme_font("font").get_string_size(_body.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _body.get_theme_font_size("font_size")).x + 1.0
 	_body.custom_minimum_size.x = clampf(natural, MIN_WIDTH, screen.x * MAX_WIDTH_RATIO)
-	_box.offset_left = 0.0
-	_box.offset_right = 0.0
+	var width := _box.get_combined_minimum_size().x
+	var shift := 0.0 if _expects_input else maxf(HUD_CLEAR_OF - (screen.x - width) / 2.0, 0.0)
+	_box.offset_left = shift
+	_box.offset_right = shift
 	_box.offset_top = -BOTTOM_GAP
 	_box.offset_bottom = -BOTTOM_GAP
 	_box.reset_size()

@@ -223,6 +223,12 @@ func _process(delta: float) -> void:
 		set_process(false)
 
 
+## Cold already: at ambient from the start, for a body that has lain a while.
+func cool_down() -> void:
+	_age = COOL_TIME
+	_set_heat(get_heat())
+
+
 ## The heat shader value now: from the start heat down to ambient (0).
 func get_heat() -> float:
 	return lerpf(_start_heat, 0.0, clampf(_age / COOL_TIME, 0.0, 1.0))

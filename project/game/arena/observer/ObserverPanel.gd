@@ -337,7 +337,7 @@ func _with_dummy(change: Callable) -> void:
 
 
 func _on_menu() -> void:
-	TransitionManager.transition_to(MENU_SCENE, "Rebooting System...")
+	TransitionManager.transition_to(MENU_SCENE, "home")
 
 
 func refresh() -> void:

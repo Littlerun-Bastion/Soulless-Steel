@@ -172,9 +172,11 @@ func _pick() -> Dictionary:
 	if is_instance_valid(player):
 		if player.is_lowering_flag():
 			return {"text": "! LOWERING FLAG", "critical": true}
-		if player.is_flagged() and player.is_exposed:
+		# A scene that keeps the Flag's marker from the player keeps this too.
+		var told: bool = player.get("hides_flag_marker") != true
+		if told and player.is_flagged() and player.is_exposed:
 			return {"text": "! FLAGGED · CAPSULE EXPOSED · WEAPONS LOCKED", "critical": true}
-		if player.is_flagged():
+		if told and player.is_flagged():
 			return {"text": "! FLAG RAISED · WEAPONS LOCKED", "critical": true}
 		if player.is_exposed:
 			return {"text": "! CAPSULE EXPOSED", "critical": true}

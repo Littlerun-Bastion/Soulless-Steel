@@ -460,7 +460,9 @@ func _test_match() -> void:
 	player.global_position = npc.global_position + Vector2(400, 0)
 	check(_scene.give_order("hold"), "a hold order is taken")
 	check_eq(squad.order, "hold", "the squad holds")
-	await wait_frames(2)
+	# Drawn now, not some frames on: the match is live, and any notice that
+	# comes in between (another pilot's sweep) rightly takes the order's place.
+	_scene.PlayerHUD.hud_alerts._process(0.0)
 	check(_scene.PlayerHUD.hud_alerts.get_current().contains("HOLD"), "the HUD confirms it (%s)" % _scene.PlayerHUD.hud_alerts.get_current())
 	for i in ACK_TRIES:
 		if not said.is_empty():

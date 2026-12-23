@@ -208,6 +208,7 @@ func run_tests() -> void:
 	await case("a scene can put a thing on the map, under a name", _test_spawn)
 	await case("an overlay plays over the scene, which waits for it", _test_overlay)
 	await case("a step shows an actor's Flag marker, skipped or not", _test_show_flag_marker)
+	await case("the cinema bars leave an overlay the whole screen, then come back", _test_overlay_bars)
 	await case("skipping takes an overlay off at once", _test_overlay_skipped)
 
 
@@ -1541,6 +1542,33 @@ func _test_overlay() -> void:
 	check(_shown_overlays(director).is_empty(), "and takes it off")
 	director.abort()
 	await wait_until(func(): return not director.is_playing, 5.0)
+	director.queue_free()
+
+
+func _test_overlay_bars() -> void:
+	var parts := _overlay_director()
+	var director: StageDirector = parts[0]
+	director.shows_bars = true
+	var before := StageWait.new()
+	before.seconds = 30.0
+	director.add_child(before)
+	director.move_child(before, 0)
+	director.play()
+	var shown := await wait_until(func(): return director.get_bars().is_shown(), 5.0)
+	check(shown, "(the bars are in)")
+
+	before.stop()
+	await wait_frames(2)
+	check(director.current_step == parts[1], "(the overlay plays)")
+	var gone := await wait_until(func(): return not director.get_bars().is_shown(), 5.0)
+	check(gone, "the bars go while it plays")
+
+	_shown_overlays(director)[0].finished.emit()
+	var back := await wait_until(func(): return director.get_bars().is_shown(), 5.0)
+	check(back, "and come back once it is over")
+	director.abort()
+	await wait_until(func(): return not director.is_playing, 5.0)
+	check(not director.get_bars().is_shown(), "but not past the end of the scene")
 	director.queue_free()
 
 

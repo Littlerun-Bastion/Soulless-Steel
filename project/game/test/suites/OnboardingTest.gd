@@ -29,6 +29,8 @@ var _ring_at_the_lesson := false
 var _camera_on_her_at_the_door := INF
 var _in_frame_when_she_leaves := true
 var _past_frame_when_she_leaves := INF
+var _saw_her_type := false
+var _bars_over_her_typing := false
 var _saved_skip_intro = null
 var _noise_quality_at_start := 0.0
 var _colour_split_at_start := 0.0
@@ -93,6 +95,8 @@ func _open() -> void:
 	_camera_on_her_at_the_door = INF
 	_in_frame_when_she_leaves = true
 	_past_frame_when_she_leaves = INF
+	_saw_her_type = false
+	_bars_over_her_typing = false
 	MechLog.clear()
 	_scene = ONBOARDING.instantiate()
 	add_child(_scene)
@@ -202,6 +206,9 @@ func _play_through(timeout := 90.0, until := "") -> bool:
 		elif step is StageWaitForPlayer and step.is_running() and not step in handled:
 			handled.append(step)
 			_take_turn(step, director)
+		elif step is StageOverlay and is_instance_valid(step._shown) and step._shown._cli.get_typed_text() != "":
+			_saw_her_type = true
+			_bars_over_her_typing = _bars_over_her_typing or director.get_bars().is_shown()
 		await get_tree().process_frame
 		waited += get_process_delta_time()
 	return true
@@ -410,6 +417,7 @@ func _test_plays_through() -> void:
 	check(_seen_when_she_speaks, "where the player sees her")
 	check(_gap_at_the_kit > CLEAR_OF_THE_PLAYER, "and she stopped clear of the player (gap %d)" % roundi(_gap_at_the_kit))
 	check(_camera_off_player < 100.0, "with the camera on the player (%d off)" % roundi(minf(_camera_off_player, 99999.0)))
+	check(_saw_her_type and not _bars_over_her_typing, "the cinema bars were out of the way of her remote session, whose commands are typed at the bottom")
 	check(not player.is_exposed, "the kit repaired the player")
 	check_eq(_hud_when_she_speaks_again, "up", "and the HUD booted in the player's turn, before she spoke again")
 	check_eq(_flag_alerts.get("Trigger"), false, "the HUD doesn't give away why the guns are dead")

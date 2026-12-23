@@ -116,6 +116,18 @@ func take_back() -> void:
 	_set_control_locked(true)
 
 
+## The bars go while a piece needs the whole screen (StageOverlay), and come
+## back after it.
+func clear_bars() -> void:
+	if _bars != null:
+		_bars.hide_bars()
+
+
+func restore_bars() -> void:
+	if is_playing and not _aborted:
+		_show_bars()
+
+
 func grant(ability: String) -> void:
 	var player := get_player()
 	if player != null and player.has_method("grant"):

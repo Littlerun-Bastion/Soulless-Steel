@@ -4,7 +4,9 @@ extends StageStep
 ## The player's turn: control goes back to them, with `hint` on screen, until
 ## they have done what it asks for. Set one of the conditions below; with
 ## several set, the first one met ends the turn. A turn the player's build
-## can't do (no dash on a tank, no gun to fire) is passed over.
+## can't do (no dash on a tank, no gun to fire, nothing to reload) is passed
+## over, and one it can't get done is given up (gives_up_after), so no turn
+## holds the scene up for good.
 
 const FACING_WITHIN := 12.0
 const FACING_TIME := 0.3
@@ -12,12 +14,16 @@ const SOUND_DISTANCE := 1500.0
 const SOUND_REPEAT := 2.5
 const SOUND_SFX := "boop"
 const TARGET_RADIUS := 150.0
+const RELOADING := "reloading"
+## An input this recent (s) counts as the player still trying.
+const TRYING_FOR := 2.0
+const GAVE_UP := "SKIPPED"
 const TRIGGERS := ["arm_weapon_left_shoot", "arm_weapon_right_shoot"]
 
 ## Presses this action, and keeps it down for hold_time s.
 @export var action := ""
 @export var hold_time := 0.0
-## Gets this far (px) from where the turn began.
+## Drives this far (px) in all, there and back included.
 @export var travel := 0.0
 ## Dashes (the key alone, standing still, is no dash).
 @export var dashes := false
@@ -33,7 +39,7 @@ const TRIGGERS := ["arm_weapon_left_shoot", "arm_weapon_right_shoot"]
 @export var lock_on := ""
 ## Pulls the trigger of an arm weapon, whether or not it fires.
 @export var pulls_trigger := false
-## Fires `shots` rounds at this actor.
+## Fires `shots` rounds at this actor, or anywhere once it is gone.
 @export var shoots_at := ""
 @export var shots := 5
 ## The player emits this signal.
@@ -55,9 +61,15 @@ const TRIGGERS := ["arm_weapon_left_shoot", "arm_weapon_right_shoot"]
 @export var grants: Array[String] = []
 ## Seconds the player keeps control once it is done.
 @export var settle := 0.0
+## Moves on by itself after the player has been at it, keys and mouse going,
+## for this long (s) without getting it done. 0 for never.
+@export var gives_up_after := 60.0
 
 var _player = null
-var _from := Vector2.ZERO
+var _last_position := Vector2.ZERO
+var _driven := 0.0
+var _tried := 0.0
+var _since_input := INF
 var _done := false
 var _timer := 0.0
 var _sound_at := Vector2.ZERO
@@ -70,6 +82,9 @@ func _start() -> void:
 	_done = false
 	_timer = 0.0
 	_shots = 0
+	_driven = 0.0
+	_tried = 0.0
+	_since_input = INF
 	_player = director.get_player()
 	if _player == null:
 		_finish()
@@ -79,13 +94,13 @@ func _start() -> void:
 			director.grant(ability)
 		_finish()
 		return
-	_from = _player.global_position
+	_last_position = _player.global_position
 	if player_signal != "" and _player.has_signal(player_signal):
 		_player.connect(player_signal, _on_player_signal)
 	if shoots_at != "" and _player.has_signal("shoot_signal"):
 		_player.shoot_signal.connect(_on_player_shot)
 	if fake_sound:
-		_sound_at = _from + _facing().rotated(deg_to_rad(sound_angle)) * SOUND_DISTANCE
+		_sound_at = _last_position + _facing().rotated(deg_to_rad(sound_angle)) * SOUND_DISTANCE
 		_make_sound()
 	if hint != "":
 		director.get_dialogue().say(speaker, StageKeys.expand(hint), false)
@@ -109,9 +124,18 @@ func _can_be_done() -> bool:
 		return build.chipset and build.chipset.has_radar
 	if lock_on != "":
 		return build.chipset and build.chipset.can_lock
-	if shoots_at != "" or player_signal == "reloading":
-		return [build.arm_weapon_left, build.arm_weapon_right].any(func(gun): return gun and not gun.is_melee)
+	if shoots_at != "" and not [build.arm_weapon_left, build.arm_weapon_right].any(func(gun): return gun and not gun.is_melee):
+		return false
+	if player_signal == RELOADING:
+		return _guns().any(func(gun): return gun.reloading or gun.can_reload() == "yes")
 	return true
+
+
+# The arm weapons on the player that take a reload.
+func _guns() -> Array:
+	return ["arm_weapon_left", "arm_weapon_right"] \
+			.filter(func(slot): return _player.build.get(slot) and not _player.build[slot].is_melee) \
+			.map(func(slot): return _player.get_weapon_part(slot))
 
 
 func _process(dt: float) -> void:
@@ -128,14 +152,25 @@ func _process(dt: float) -> void:
 		_sound_timer -= dt
 		if _sound_timer <= 0.0:
 			_make_sound()
+	_driven += _last_position.distance_to(_player.global_position)
+	_last_position = _player.global_position
 	if _is_met(dt):
 		_complete()
+		return
+	_since_input += dt
+	if _since_input <= TRYING_FOR:
+		_tried += dt
+	if gives_up_after > 0.0 and _tried >= gives_up_after:
+		_complete(true)
 
 
 func _is_met(dt: float) -> bool:
-	if travel > 0.0 and _player.global_position.distance_to(_from) >= travel:
+	if travel > 0.0 and _driven >= travel:
 		return true
 	if flag_down and not _player.is_flagged():
+		return true
+	# A gun reloaded before being asked to is reloading all the same.
+	if player_signal == RELOADING and _player.get("build") is Dictionary and _guns().any(func(gun): return gun.reloading):
 		return true
 	if dashes and _player.dash_velocity.length() > 0.0:
 		return true
@@ -177,6 +212,8 @@ func _make_sound() -> void:
 func _input(event: InputEvent) -> void:
 	if not is_running() or _done:
 		return
+	if event is InputEventMouseMotion or event.is_pressed():
+		_since_input = 0.0
 	if action != "" and hold_time <= 0.0 and event.is_action_pressed(action):
 		_complete()
 	elif pulls_trigger and TRIGGERS.any(func(trigger): return event.is_action_pressed(trigger)):
@@ -189,26 +226,29 @@ func _on_player_signal(_a = null, _b = null, _c = null) -> void:
 
 func _on_player_shot() -> void:
 	var target := director.find_actor(shoots_at)
-	if _done or not target is Node2D:
+	if _done:
 		return
-	var to: Vector2 = target.global_position - _player.global_position
-	if _off_from(to.angle()) <= atan2(TARGET_RADIUS, to.length()):
+	var on_target := true
+	if target is Node2D:
+		var to: Vector2 = target.global_position - _player.global_position
+		on_target = _off_from(to.angle()) <= atan2(TARGET_RADIUS, to.length())
+	if on_target:
 		_shots += 1
 		if _shots >= shots:
 			_complete()
 
 
-## Done, but the screen stays the player's for `settle` s, and until the HUD
+## Done (or given up), but the screen stays the player's for `settle` s, and until the HUD
 ## has booted.
-func _complete() -> void:
+func _complete(gave_up := false) -> void:
 	if not is_running() or _done:
 		return
 	_done = true
 	_timer = settle
 	_drop_sound()
 	for result in log_results:
-		director.get_log().add_result(result.get_slice("=", 0), result.get_slice("=", 1))
-	if pulls_trigger:
+		director.get_log().add_result(result.get_slice("=", 0), GAVE_UP if gave_up else result.get_slice("=", 1))
+	if pulls_trigger and not gave_up:
 		director.get_log().add_result("TRIGGER", "HELD" if _player.is_flagged() else "OK")
 	if hint != "":
 		director.get_dialogue().clear()

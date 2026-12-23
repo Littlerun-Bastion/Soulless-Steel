@@ -4,7 +4,11 @@ const ONBOARDING := preload("res://game/onboarding/Onboarding.tscn")
 const SALVAGE := preload("res://database/items/salvage/actuator_bundle.tres")
 const ORDER: Array[String] = ["RemoteReboot", "DropKit", "GrabKit", "Drive", "TurnToHer", "FindSound", "FindSoundAgain", "Lock", "Shield",
 		"Dash", "Sprint", "Trigger", "NothingFires", "LeaveMap", "OneMoreThing", "LowerFlag", "LiveFire", "Reload", "FindTheExit"]
-const IN_THE_DOORWAY := Vector2(-1000, 2470)
+## Keys nobody asks for: none of them may stop a turn from being done. (The
+## Flag and the guns are the player's business, and Esc the pause menu's.)
+const UNPROMPTED := ["throttle_down", "reload_mode", "lock_mode", "strafe", "free_cursor", "sweep",
+		"use_internal", "toggle_illuminator", "quick_chat", "quick_chat", "toggle_inventory", "toggle_inventory"]
+const WHEEL_NOTCHES := 12
 const CLEAR_OF_THE_PLAYER := 190.0
 const CALM_NOISE_QUALITY := 2000.0
 const OPENING_FRAMES := 10
@@ -82,6 +86,7 @@ func _open() -> void:
 	_seen_when_she_speaks = false
 	_camera_off_player = INF
 	_gap_at_the_kit = 0.0
+	_mashes = false
 	_hud_when_she_speaks_again = ""
 	_ring_before_the_lesson = true
 	_ring_at_the_lesson = false
@@ -178,6 +183,10 @@ func _trobairitz():
 	return null
 
 
+var _mashes := false
+var _strayed := 0.0
+
+
 func _play_through(timeout := 90.0, until := "") -> bool:
 	var director := _stage()
 	var handled: Array = []
@@ -200,13 +209,15 @@ func _play_through(timeout := 90.0, until := "") -> bool:
 
 func _take_turn(turn: StageWaitForPlayer, director: StageDirector) -> void:
 	var player = _scene.player
+	if _mashes:
+		await wait_until(func(): return not player.controls_locked, 2.0)
+		await _mash()
 	if turn.player_signal == "systems_repaired":
 		var kit = director.find_actor("Kit")
 		if kit != null:
 			kit.interact(player)
 	elif turn.travel > 0.0:
-		player.global_position = IN_THE_DOORWAY
-		player.global_rotation = PI / 2.0
+		await _drive_up_and_down(turn)
 	elif turn.dashes:
 		player.dash(Vector2.UP)
 	elif turn.sprint_time > 0.0:
@@ -230,6 +241,31 @@ func _take_turn(turn: StageWaitForPlayer, director: StageDirector) -> void:
 		_send("arm_weapon_left_shoot", false)
 	elif turn.player_signal == "reloading":
 		player.get_node("ArmWeaponLeft").reload()
+
+
+# Taps every key nobody asked for, the wheel all the way down.
+func _mash() -> void:
+	for action in UNPROMPTED:
+		for i in WHEEL_NOTCHES if action == "throttle_down" else 1:
+			_send(action, true)
+			await wait_frames(1)
+			_send(action, false)
+			await wait_frames(1)
+
+
+# Drives against the wall in front, back, and again: a player who never finds
+# the way out of the room.
+func _drive_up_and_down(turn: StageWaitForPlayer) -> void:
+	var from: Vector2 = _scene.player.global_position
+	var key := "up"
+	for i in 20:
+		if not is_instance_valid(turn) or not turn.is_running() or turn._done:
+			break
+		_send(key, true)
+		await wait_seconds(0.6)
+		_send(key, false)
+		key = "down" if key == "up" else "up"
+	_strayed = _scene.player.global_position.distance_to(from)
 
 
 func _hold(actions: Array, turn: StageWaitForPlayer) -> void:
@@ -329,6 +365,12 @@ func _test_lessons_first() -> void:
 	shield.pressed = false
 	Input.parse_input_event(shield)
 
+	for i in WHEEL_NOTCHES:
+		_send("throttle_down", true)
+		_send("throttle_down", false)
+	await wait_frames(2)
+	check_eq(player.throttle, 1.0, "the wheel doesn't take the throttle away before it can drive")
+
 	check(player.global_position.distance_to(start) < 5.0, "neither driving nor dashing moved it (%d px)" % roundi(player.global_position.distance_to(start)))
 	check(not player.shield_wanted, "and the shield stayed down")
 
@@ -356,8 +398,10 @@ func _test_flag_down_early() -> void:
 
 
 func _test_plays_through() -> void:
+	_mashes = true
 	var finished := await _play_through(150.0)
-	check(finished, "the scene ran to its end")
+	check(finished, "the scene ran to its end, whatever else was pressed")
+	check(_strayed < 600.0, "without the player leaving the room to learn to drive (%d px from where it woke)" % roundi(_strayed))
 
 	var player = _scene.player
 	var order := _seen.filter(func(step_name): return step_name in ORDER)

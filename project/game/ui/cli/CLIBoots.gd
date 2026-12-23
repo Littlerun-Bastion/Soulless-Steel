@@ -61,8 +61,8 @@ static func recovery(mecha, bearing: int, player_types := true) -> Dictionary:
 		"start": _frame_of(mecha, MechCLI.Part.DOWN).merged({"lit": false, "volt": 0.0, "wild_link": true}),
 		"steps": [
 			MechCLI.wait(2.2),
-			MechCLI.cmd("kkkkkkkkkkkkk", 9.0, 1.1, 1.0),
-			MechCLI.work(["reading input", "looking up command"], 0.25),
+			MechCLI.cmd(MechCLI.MUTATING.repeat(13), 9.0, 1.1, 1.0),
+			MechCLI.work(["reading input", "matching character set", "looking up command"], 0.25),
 			MechCLI.err("UNKNOWN COMMAND", 1.1),
 			MechCLI.cmd("start", 3.5, 0.9, 0.85),
 			MechCLI.work(["finding bus a", "closing relay a1", "reading cells #/12"], 0.2),

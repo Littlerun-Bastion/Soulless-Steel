@@ -162,6 +162,9 @@ func run_tests() -> void:
 	await case("a player turn hands control over and takes it back", _test_player_turn_hands_over)
 	await case("a player turn ends when the player presses its action", _test_player_turn_action)
 	await case("a player turn ends once the player has moved far enough", _test_player_turn_travel)
+	await case("driving there and back counts as driving", _test_player_turn_travel_back)
+	await case("a turn the player can't get done is given up, but only while it tries", _test_player_turn_gives_up)
+	await case("with its target gone, any round counts", _test_player_turn_target_gone)
 	await case("a player turn ends on a signal from the player", _test_player_turn_signal)
 	await case("a player turn ends once the Flag is down, even if it already is", _test_player_turn_flag_down)
 	await case("a player turn can ask for a key to be held", _test_player_turn_hold)
@@ -527,6 +530,55 @@ func _test_player_turn_travel() -> void:
 	player.position += Vector2(0, 400)
 	var moved := await wait_until(func(): return scene[0].current_step == scene[2], 2.0)
 	check(moved, "moving far enough ends the turn")
+	await _end_player_turn_scene(scene)
+
+
+func _test_player_turn_travel_back() -> void:
+	var turn := StageWaitForPlayer.new()
+	turn.travel = 500.0
+	var scene := await _player_turn_scene(turn)
+	var player: FakePlayer = scene[1]
+	scene[0].play()
+	await wait_frames(2)
+	var over := false
+	for i in 20:
+		player.global_position.x = 100.0 if player.global_position.x < 50.0 else 0.0
+		await wait_frames(1)
+		over = over or scene[0].current_step != turn
+	check(over, "never more than 100 px away, it has still driven 500")
+	await _end_player_turn_scene(scene)
+
+
+func _test_player_turn_gives_up() -> void:
+	var turn := StageWaitForPlayer.new()
+	turn.travel = 500.0
+	turn.gives_up_after = 0.6
+	turn.log_results.assign(["DRIVE=OK"])
+	var scene := await _player_turn_scene(turn)
+	var director: StageDirector = scene[0]
+	director.play()
+	check(await _still_on(scene, turn, 1.0), "a player who left the keyboard is waited for")
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_K
+	key.pressed = true
+	Input.parse_input_event(key)
+	var moved_on := await wait_until(func(): return director.current_step != turn, 3.0)
+	check(moved_on, "one who keeps trying isn't kept there")
+	check("DRIVE: SKIPPED" in director.get_log().get_text(), "and the log doesn't call it done")
+	await _end_player_turn_scene(scene)
+
+
+func _test_player_turn_target_gone() -> void:
+	var turn := StageWaitForPlayer.new()
+	turn.shoots_at = "Nobody"
+	turn.shots = 2
+	var scene := await _player_turn_scene(turn)
+	scene[0].play()
+	await wait_frames(2)
+	for i in 2:
+		scene[1].shoot_signal.emit()
+	var over := await wait_until(func(): return scene[0].current_step != turn, 1.0)
+	check(over, "two rounds end it")
 	await _end_player_turn_scene(scene)
 
 

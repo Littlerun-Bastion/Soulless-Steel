@@ -36,6 +36,8 @@ func run_tests() -> void:
 	await case("the opening finds no pilot, and says nothing to one", _test_no_pilot)
 	await case("the pulse settles on one number for good", _test_pulse)
 	await case("the opening's commands glitch, less and less, and come out right", _test_glitch)
+	await case("the first thing typed never finds its letters", _test_never_settles)
+	await case("the runes keep changing, and the line holds still under them", _test_runes)
 	await case("nobody else's commands glitch", _test_no_glitch_elsewhere)
 	await case("the player's keys type the opening's commands", _test_player_types)
 	await case("left alone, the commands type themselves", _test_types_itself)
@@ -171,16 +173,51 @@ func _test_glitch() -> void:
 
 	_cli.set_process(false)
 	var wrong := false
-	for event in commands:
+	for event in commands.slice(1):
 		_cli.time = event.typed_by - 0.02
-		wrong = wrong or not event.text.begins_with(_cli.get_typed_text())
+		wrong = wrong or MechCLI.MUTATING in _cli.get_typed_text()
 		_cli.time = event.shown_at - 0.05
 		check_eq(_cli.get_typed_text(), event.text, "right by the time it runs")
-	check(wrong, "wrong characters come first")
+	check(wrong, "the letters are looked for first")
 	_cli.time = commands[0].typed_by
 	check(_cli.get_glitch() > 0.3, "and the screen tears with it")
 	_cli.time = commands[0].shown_at + 1.0
 	check_eq(_cli.get_glitch(), 0.0, "but not under MechOS's own output")
+
+
+func _test_never_settles() -> void:
+	_cli.play(_boots().opening)
+	_cli.set_process(false)
+	var first: Dictionary = _cli._events.filter(func(event): return event.kind == "cmd")[0]
+	_cli.time = first.shown_at - 0.05
+	check_eq(_cli.get_typed_text(), MechCLI.MUTATING.repeat(first.text.length()), "not one letter on the line")
+	_cli.time = first.shown_at + 0.1
+	check("> " + MechCLI.MUTATING in _cli.get_log_text(), "nor in the log")
+	var letters := RegEx.create_from_string("[a-z]")
+	check(letters.search(first.text) == null, "and no k")
+
+
+func _rune(at_clock: float, width := 12.0) -> PackedVector2Array:
+	_cli._clock = at_clock
+	var strokes := PackedVector2Array()
+	_cli._add_rune(strokes, Vector2(100, 100), width, 3)
+	return strokes
+
+
+func _test_runes() -> void:
+	var shapes := {}
+	var empty := 0
+	for i in 60:
+		var rune := _rune(i / 60.0)
+		shapes[rune] = true
+		empty += int(rune.is_empty())
+		for point in rune:
+			if point.x < 100 or point.x > 112 or point.y < 80 or point.y > 100:
+				check(false, "a stroke left its place: %s" % point)
+	check(shapes.size() > 25, "a second shows many shapes (%d)" % shapes.size())
+	check(empty <= 3, "and hardly ever none (%d frames)" % empty)
+
+	check_eq(_cli._width_to("start --bus", 11), _cli._width("start --bus"), "and stands where its letter will")
 
 
 func _test_no_glitch_elsewhere() -> void:

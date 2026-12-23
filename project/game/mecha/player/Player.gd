@@ -297,7 +297,7 @@ func _input(event):
 	elif event.is_action_pressed("reload_mode") and not _designating.is_empty():
 		cancel_designating()
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("reload_mode"):
+	elif event.is_action_pressed("reload_mode") and not is_withheld(ABILITY_RELOAD):
 		# Tap R to toggle reload mode — press once to enter, press again to exit.
 		# While in mode, click any arm weapon to reload it. Lock mode also exits
 		# reload as a courtesy if the player switches intent.
@@ -331,9 +331,9 @@ func _input(event):
 		shield_down()
 	# The throttle is on the mouse wheel: only while the mouse is the mech's
 	# (aiming). With the pointer free the wheel scrolls Mech OS windows.
-	elif event.is_action_pressed("throttle_up") and MouseManager.is_aiming():
+	elif event.is_action_pressed("throttle_up") and MouseManager.is_aiming() and not is_withheld(ABILITY_THROTTLE):
 		increase_throttle(false, THROTTLE_STEP)
-	elif event.is_action_pressed("throttle_down") and MouseManager.is_aiming():
+	elif event.is_action_pressed("throttle_down") and MouseManager.is_aiming() and not is_withheld(ABILITY_THROTTLE):
 		decrease_throttle(false, THROTTLE_STEP)
 	elif event.is_action_pressed("debug_6"):
 		MechOS.toggle_app("equipment")
@@ -1244,6 +1244,8 @@ const ABILITY_MOVE := "move"
 const ABILITY_DASH := "dash"
 const ABILITY_SHIELD := "shield"
 const ABILITY_FIRE := "fire"
+const ABILITY_RELOAD := "reload"
+const ABILITY_THROTTLE := "throttle"
 
 var _withheld := {}
 

@@ -18,7 +18,7 @@
 
 [node name="Onboarding" type="Node" unique_id=1097458394]
 script = ExtResource("1_director")
-withholds = Array[String](["move", "dash", "shield"])
+withholds = Array[String](["move", "dash", "shield", "reload", "throttle"])
 
 [node name="WatchPlayer" type="Node2D" parent="." unique_id=340698250]
 script = ExtResource("2_follow")
@@ -124,6 +124,7 @@ speaker = "Trobairitz"
 hint = "Grab the repair kit with {interact}."
 log_prompt = "TROBAIRITZ>"
 player_signal = "systems_repaired"
+gives_up_after = 0.0
 
 [node name="Repaired" type="Node2D" parent="." unique_id=1618849023]
 script = ExtResource("5_say")
@@ -144,7 +145,7 @@ script = ExtResource("7_turn")
 speaker = "Trobairitz"
 hint = "Drive with {up} {left} {down} {right}."
 log_prompt = "TROBAIRITZ>"
-travel = 600.0
+travel = 1500.0
 log_command = "legs --test"
 log_work = Array[String](["unlocking leg motors", "reading motors #/8"])
 log_results = Array[String](["DRIVE=OK"])
@@ -391,6 +392,7 @@ speaker = "Trobairitz"
 hint = "Shoot the wreck with {arm_weapon_left_shoot} or {arm_weapon_right_shoot}."
 log_prompt = "TROBAIRITZ>"
 shoots_at = "PracticeWreck"
+grants = Array[String](["reload"])
 shots = 5
 log_command = "weapons --test --live"
 log_work = Array[String](["testing trigger lines", "counting rounds"])

@@ -22,8 +22,11 @@ extends Control
 ##
 ## Steps, made by the static functions below:
 ##   cmd     typed at `speed` characters a second, kept `hold` s, then run.
-##           `glitch` (0..1) is how badly it is typed: wrong characters that
-##           flicker before they settle, and a tearing line (CLIGlitch).
+##           `glitch` (0..1) is how badly it is typed. It is typed in the
+##           Entity's own script (_draw_rune): each character keeps changing
+##           shape until it finds the right letter, longer the worse the
+##           typing, and the line tears (CLIGlitch). MUTATING in the text is
+##           a character that never finds one.
 ##   work    what the command is doing, a dim line each, `each` s apart. "#/12"
 ##           in a line counts up to 12, over COUNT_LINES times as long.
 ##   row     a label, dots for `run` s, then its value; `gap` s before the
@@ -79,7 +82,27 @@ const WORK_LIGHT := 0.62
 const FULL_VOLTAGE := 28.0
 const RUN_VOLTAGE := 8.0
 const TRACE_SPEED := 150.0
-const WRONG_KEYS := "abcdefghijklmnopqrstuvwxyz0123456789#%&/=+?█▓░"
+const MUTATING := "\u25A1"
+## How long (s) a character of a glitching command looks for its letter: at
+## least SEARCH_LEAST, and up to SEARCH_MOST more at glitch 1. For the last
+## SEARCH_FLICKER of it the letter shows through now and then.
+const SEARCH_LEAST := 0.14
+const SEARCH_MOST := 0.85
+const SEARCH_FLICKER := 0.12
+## A rune: strokes between points of a small lattice, RUNE_SIZE px, each
+## stroke coming and going on its own clock (changes a second).
+const RUNE_SIZE := Vector2(12, 20)
+const RUNE_STEP := 3.0
+## The room between runes that have no letter to stand in for.
+const RUNE_GAP := 7.0
+const RUNE_POINTS := Vector2i(3, 4)
+const RUNE_CHANGES := Vector2(9.0, 22.0)
+const RUNE_STROKES := 0.34
+const RUNE_SLANTS := 0.08
+const RUNE_WIDTH := 2.0
+## How hard the line tears (CLIGlitch) at glitch 1: under this the runes can
+## still be made out.
+const TEAR := 0.6
 
 const PARTS := ["core", "head", "left_shoulder", "right_shoulder", "chassis", "arm_weapon_left",
 		"arm_weapon_right", "shoulder_weapon_left", "shoulder_weapon_right"]
@@ -116,6 +139,9 @@ var _hold_at := 0.0
 var _playing := false
 var _opened := false
 var _released := false
+# Runs on while a command waits for the player's next key, so the characters
+# still looking for their letter keep changing.
+var _clock := 0.0
 var _waiting := 0.0
 var _keys := 0
 var _idle := 0.0
@@ -248,7 +274,8 @@ func get_log_text() -> String:
 	return "\n".join(lines)
 
 
-## What is on the bottom line now, wrong characters and all.
+## What is on the bottom line now, a MUTATING for each character that hasn't
+## found its letter.
 func get_typed_text() -> String:
 	var event := _typing()
 	return _typed_text(event) if not event.is_empty() else ""
@@ -305,6 +332,7 @@ func _compile() -> void:
 func _process(dt: float) -> void:
 	var before := time
 	# A frame that stalls (shaders compiling under the boot) doesn't jump it.
+	_clock += dt
 	time += _allowed_step(minf(dt, MAX_STEP))
 	_play_sounds(before, time)
 	_update_glitch()
@@ -427,7 +455,7 @@ func get_glitch() -> float:
 			continue
 		var fade := 1.0 - clampf((time - event.shown_at) / 0.4, 0.0, 1.0)
 		worst = maxf(worst, event.glitch * fade)
-	return worst * (0.45 + 0.55 * _noise(floorf(time * 11.0)))
+	return worst * (0.45 + 0.55 * _noise(floorf(_clock * 11.0)))
 
 
 func _update_glitch() -> void:
@@ -438,27 +466,31 @@ func _update_glitch() -> void:
 	var lit: bool = get_state().lit
 	var line := _command_line_y(lit)
 	var shader := _glitch.material as ShaderMaterial
-	shader.set_shader_parameter("amount", amount)
+	shader.set_shader_parameter("amount", amount * TEAR)
 	shader.set_shader_parameter("strip_top", (line - 30.0) / SCREEN.y)
 	shader.set_shader_parameter("strip_bottom", (line + 12.0) / SCREEN.y)
 	shader.set_shader_parameter("panel_left", PANEL_LEFT / SCREEN.x if lit else 2.0)
 
 
-# What of a command is typed so far. Each character of a badly typed one
-# runs through wrong ones first, longer the worse the typing; all of them are
-# right a moment before the command runs.
+# What of a command is typed so far. Each character of a glitching one is a
+# MUTATING until it finds its letter; all of them have a moment before the
+# command runs.
 func _typed_text(event: Dictionary) -> String:
 	var typed := mini(floori((time - event.at) * event.speed + 0.001), event.text.length())
 	if event.glitch <= 0.0:
 		return event.text.left(typed)
 	var result := ""
 	for i in typed:
-		var right_by: float = event.at + (i + 1) / float(event.speed) + event.glitch * (0.1 + 0.7 * _noise(i * 3.7 + event.at))
-		if time >= minf(right_by, event.shown_at - 0.1):
-			result += event.text[i]
-		else:
-			result += WRONG_KEYS[floori(_noise(i * 31.0 + floorf(time * 16.0)) * WRONG_KEYS.length())]
+		var left := _search_left(event, i)
+		var shows: bool = left <= 0.0 or (left < SEARCH_FLICKER and _noise(i + floorf(_clock * 30.0)) > 0.5)
+		result += event.text[i] if shows else MUTATING
 	return result
+
+
+# How long (s) character `i` still has to look for its letter.
+func _search_left(event: Dictionary, i: int) -> float:
+	var search: float = SEARCH_LEAST + SEARCH_MOST * event.glitch * _noise(i * 3.7 + event.at)
+	return minf(event.at + (i + 1) / float(event.speed) + search, event.shown_at - 0.1) - time
 
 
 # ---- Drawing ----
@@ -535,7 +567,8 @@ func _draw_log(lit: bool, light: float) -> void:
 			_text("%06.2f" % event.shown_at, Vector2(TIME_X, y - 3), 3, SMALL)
 		match event.kind:
 			"cmd":
-				_text("%s %s" % [_boot.prompt, event.text], Vector2(LOG_X, y), 6, TEXT, false, light)
+				_text(_boot.prompt, Vector2(LOG_X, y), 6, TEXT, false, light)
+				_draw_typed(event.text, event, Vector2(LOG_X + _width(_boot.prompt + " "), y), light)
 			"err":
 				if event.inverted:
 					draw_rect(Rect2(LOG_X - 8, y - 24, _width("! " + event.text) + 16, 30), _grey(6))
@@ -575,10 +608,58 @@ func _draw_command_line(lit: bool, light: float) -> void:
 	var typed := _typed_text(event) if not event.is_empty() else ""
 	_text(_boot.prompt, Vector2(LOG_X, y), 6 if lit else 5, TEXT, false, light)
 	var x := LOG_X + _width(_boot.prompt + " ")
-	_text(typed, Vector2(x, y), 6, TEXT, false, light)
+	x = _draw_typed(typed, event, Vector2(x, y), light)
 	var busy: bool = not event.is_empty() and time < event.typed_by
 	if busy or fposmod(time * 2.2, 2.0) < 1.0:
-		draw_rect(Rect2(x + _width(typed) + 3, y - 21, 13, 24), Color(_grey(6), light))
+		draw_rect(Rect2(x + 3, y - 21, 13, 24), Color(_grey(6), light))
+
+
+# A command, a rune for each MUTATING in it, as wide as the letter it is
+# looking for, so the line holds still. Returns where it ends.
+func _draw_typed(typed: String, event: Dictionary, at: Vector2, light: float) -> float:
+	if not MUTATING in typed:
+		_text(typed, at, 6, TEXT, false, light)
+		return at.x + _width(typed)
+	var strokes := PackedVector2Array()
+	for i in typed.length():
+		var letter: String = event.text[i]
+		var x := at.x + _width_to(event.text, i)
+		var width := at.x + _width_to(event.text, i + 1) - x
+		if typed[i] == MUTATING:
+			_add_rune(strokes, Vector2(x + 1.0, at.y), minf(width - RUNE_STEP, RUNE_SIZE.x), i)
+		else:
+			_text(letter, Vector2(x, at.y), 6, TEXT, false, light)
+	if not strokes.is_empty():
+		draw_multiline(strokes, Color(_grey(6), light), RUNE_WIDTH)
+	return at.x + _width_to(event.text, typed.length())
+
+
+# How far along `text` its character `i` stands. All of a text is MUTATING or
+# none of it.
+func _width_to(text: String, i: int) -> float:
+	return i * (RUNE_SIZE.x + RUNE_GAP) if MUTATING in text else _width(text.left(i))
+
+
+# The rune at place `i`, standing on `at`. Each of its strokes is there or not
+# by a clock of its own, so it changes a piece at a time and never holds a
+# shape. A narrow letter's rune has one column fewer.
+func _add_rune(strokes: PackedVector2Array, at: Vector2, width: float, i: int) -> void:
+	var columns := RUNE_POINTS.x if width >= RUNE_SIZE.x * 0.6 else RUNE_POINTS.x - 1
+	var step := Vector2(maxf(width, 4.0) / (columns - 1), RUNE_SIZE.y / (RUNE_POINTS.y - 1))
+	var corner := at - Vector2(0, RUNE_SIZE.y)
+	var stroke := i * 64
+	for row in RUNE_POINTS.y:
+		for column in columns:
+			var from := Vector2(column, row)
+			for way: Vector2 in [Vector2(1, 0), Vector2(0, 1), Vector2(1, 1), Vector2(-1, 1)]:
+				stroke += 1
+				var to := from + way
+				if to.x < 0 or to.x >= columns or to.y >= RUNE_POINTS.y:
+					continue
+				var rate := lerpf(RUNE_CHANGES.x, RUNE_CHANGES.y, _noise(stroke * 1.7))
+				var share := RUNE_STROKES if way.x == 0 or way.y == 0 else RUNE_SLANTS
+				if _noise(stroke * 7.3 + floorf(_clock * rate)) < share:
+					strokes.append_array([(corner + from * step).round(), (corner + to * step).round()])
 
 
 func _draw_mech(now: Dictionary) -> void:

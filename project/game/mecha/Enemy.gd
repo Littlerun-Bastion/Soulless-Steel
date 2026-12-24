@@ -1461,6 +1461,11 @@ const TARGET_REEVAL_INTERVAL_MS := 300   # rescan rate while already engaged
 ## Seconds an NPC keeps a target it can neither see nor hear before it gives
 ## up on it.
 const TARGET_MEMORY_TIME := 12.0
+## A target is kept until it is this many times further away than the
+## shooting range. The slack is for the NPC's own sprints: it fights near the
+## edge of its range and overshoots, and mustn't forget its target for that,
+## in sight (it comes back) or out of it (it searches). Placeholder.
+const TARGET_KEEP_RANGE := 1.25
 var _last_target_eval_ms := -100000
 var _last_target_switch_ms := -100000
 
@@ -1483,12 +1488,12 @@ func _threat_score(target, distance, eng_distance) -> float:
 # track) isn't one. The current target is kept
 # while it is remembered, even out of sight (and tracked exactly while its
 # heat is sensed), until it hasn't been seen, heard or sensed for
-# TARGET_MEMORY_TIME s, dies, or is further than max_shooting_distance from
-# where it was last known to be.
+# TARGET_MEMORY_TIME s, dies, or is further than max_shooting_distance times
+# TARGET_KEEP_RANGE from where it was last known to be.
 func check_for_targets(eng_distance, max_shooting_distance):
 	if valid_target and is_instance_valid(valid_target) and not valid_target.is_dead:
 		if time_unseen(valid_target) > TARGET_MEMORY_TIME \
-				or position.distance_to(get_target_position(valid_target)) > max_shooting_distance:
+				or position.distance_to(get_target_position(valid_target)) > max_shooting_distance * TARGET_KEEP_RANGE:
 			valid_target = false
 	else:
 		valid_target = false

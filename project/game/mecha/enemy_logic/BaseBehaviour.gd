@@ -2342,11 +2342,12 @@ func _threat_position(enemy) -> Vector2:
 
 
 # Searching for a lost target from where it was last seen or heard: the
-# picker keeps the NPC moving round that spot with a view of it, a sweep
-# (Professionals, Hunters) and a drone (Hunters; a Professional too when its
-# sweep reported strangers) once, blind and indirect fire at the spot while
-# the memory is fresh. A sweep that reported strangers puts a lock search on
-# a mech in its cone, the nearest to the spot (lock_candidate).
+# picker keeps the NPC moving round that spot with a view of it, blind and
+# indirect fire go at the spot while the memory is fresh, and from
+# SKILL_TOOLS it uses once each whatever finds things that it carries: a
+# sweep, a drone toward the spot, a flare on it once it is in throwing range.
+# A sweep that reported strangers puts a lock search on a mech in its cone,
+# the nearest to the spot (lock_candidate).
 func do_search(dt, enemy):
 	if not is_instance_valid(enemy):
 		return
@@ -2358,7 +2359,8 @@ func do_search(dt, enemy):
 	enemy.ai_aim_point = last
 	var type = enemy.personality.type
 	var dir: Vector2 = enemy.global_position.direction_to(last)
-	if not _search_swept and (type == Personality.Type.PROFESSIONAL or type == Personality.Type.HUNTER):
+	var uses_tools: bool = enemy.skill() >= SKILL_TOOLS
+	if not _search_swept and uses_tools:
 		_search_swept = true
 		if enemy.fire.sweep(dir if dir != Vector2.ZERO else enemy.get_facing()):
 			var reading: Dictionary = enemy.fire.last_sweep
@@ -2366,10 +2368,12 @@ func do_search(dt, enemy):
 			AICombatLog.record_info("sweep_" + str(reading.verdict))
 			if reading.verdict != "none":
 				_search_reading = reading
-	if not _search_drone and (type == Personality.Type.HUNTER
-			or (type == Personality.Type.PROFESSIONAL and not _search_reading.is_empty())):
+	if not _search_drone and uses_tools:
 		_search_drone = true
 		enemy.fire.launch_drone(last)
+	if not _flare_used and uses_tools and enemy.fire.has_internal("flare") \
+			and enemy.global_position.distance_to(last) <= enemy.build.internal.throw_range:
+		_flare_used = enemy.fire.fire_flare(last)
 	if not _search_reading.is_empty() and not enemy.get_locked_to() and not is_instance_valid(enemy.lock_search_target):
 		var found = lock_candidate(enemy, {"sweep": _search_reading, "point": last})
 		if found != null:
@@ -2524,7 +2528,8 @@ func _effective_engage_distance(enemy) -> float:
 
 # Runs Enemy.check_for_targets with this behaviour's ranges: a target can be
 # picked up as far as the NPC can see (engage_distance, or its kite range if
-# that is longer, cut by sensor damage) and is kept up to its shooting range.
+# that is longer, cut by sensor damage) and is kept until a little past its
+# shooting range (Enemy.TARGET_KEEP_RANGE).
 func _check_targets(enemy) -> void:
 	var profile_start := FrameProfiler.start()
 	var eff = _get_effective_distances(enemy)

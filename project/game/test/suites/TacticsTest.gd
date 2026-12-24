@@ -9,7 +9,11 @@ extends TestSuite
 # NPC with a mortar fires at a last-known position behind a building, never
 # at one inside a building, and not once the memory is old. A lost target
 # turns the fight into a search: a Hunter sweeps, sends its drone and runs
-# dark. A fight begun with the target out of sight goes for its last-known
+# dark, and every type with the skill for it uses the drone or flare it
+# carries. A target is kept until a little past the shooting range, in sight
+# or not, so an NPC that sprints out of its own range goes on with the fight
+# or searches (tried at the game's own speed: sped up, the steps are too
+# coarse to show it). A fight begun with the target out of sight goes for its last-known
 # spot, not on to where the NPC was roaming. Overheating turns it into a disengage: smoke round itself, a decoy,
 # a mine on the way the foe will come, guns silent, over once cool. A
 # Professional holds fire on a poor shot where a Scavenger fires; hot guns
@@ -35,6 +39,9 @@ func run_tests() -> void:
 	await case("behind a building: a mortar fires at the last-known spot, never into a building", _test_indirect)
 	await case("a lost target: search, with a sweep, a drone and the lights off", _test_search)
 	await case("a fight begun out of sight goes for the last-known spot, not the roam point", _test_engage_unseen)
+	await case("a target is kept a little past the shooting range, in sight or not", _test_keep_range)
+	await case("at the game's own speed it never forgets a target it sees", _test_keeps_fighting)
+	await case("searching, it uses the drone or flare it carries", _test_search_tools)
 	await case("overheating: disengage with smoke, a decoy and a mine, over once cool", _test_disengage)
 	await case("too hot to fire: it vents steam and says so, until it has cooled", _test_venting)
 	await case("a Professional holds a poor shot; hot guns fire in bursts", _test_discipline)
@@ -271,6 +278,77 @@ func _test_search() -> void:
 	check(not enemy.illuminator_on, "running dark")
 	check(enemy.get_target_position(foe).distance_to(Vector2(900, 0)) < 300.0, "while it works from where it last saw the target")
 	check(enemy.global_position.distance_to(foe.global_position) > 4000.0, "and never heads for the true position")
+
+
+func _test_keep_range() -> void:
+	await _setup()
+	var enemy := _enemy(Vector2.ZERO)
+	var foe := _foe(Vector2(1000, 0), enemy)
+	var behaviour = enemy.logic.behaviour
+	var shoot: float = maxf(behaviour.max_shooting_distance, behaviour._get_effective_distances(enemy).max_shoot)
+	for in_sight in [true, false]:
+		for far in [false, true]:
+			var pos := Vector2(shoot * enemy.TARGET_KEEP_RANGE + (100.0 if far else -100.0), 0)
+			foe.global_position = pos
+			enemy.knowledge.see(foe, pos)
+			if not in_sight:
+				enemy.contacts.advance(0.1)
+				enemy.contacts.expire_unrefreshed("sight")
+			check_eq(enemy.is_seeing(foe), in_sight, "in sight: %s" % in_sight)
+			enemy.valid_target = foe
+			behaviour._check_targets(enemy)
+			check_eq(enemy.valid_target is Object, not far, "%.0f px away with a range of %.0f, %s: %s" % [
+					pos.x, shoot, "in sight" if in_sight else "out of sight", "dropped" if far else "kept"])
+
+
+# A foe that wanders as a player might, hot enough to be seen from afar.
+func _test_keeps_fighting() -> void:
+	await _setup()
+	Engine.time_scale = 1.0
+	var enemy := _enemy(Vector2.ZERO, Personality.Type.PROFESSIONAL, PlayerProgress.DEFAULT_MECHA, true)
+	var foe := _foe(Vector2(1000, 0), enemy)
+	foe.flag_grace = 1.0e9
+	foe.external_temp = 250.0
+	enemy.knowledge.see(foe, foe.global_position)
+	var engaged := await wait_until(func(): return str(enemy.logic.get_current_state()) == "engage", 4.0)
+	check(engaged, "it engages")
+	var forgot := 0
+	var furthest := 0.0
+	var time := 0.0
+	while time < 12.0:
+		await get_tree().physics_frame
+		var dt := get_physics_process_delta_time()
+		time += dt
+		foe.global_position += Vector2.from_angle(floorf(time / 2.0) * 2.4) * 350.0 * dt
+		var distance: float = enemy.global_position.distance_to(foe.global_position)
+		furthest = maxf(furthest, distance)
+		if enemy.is_seeing(foe) and distance < 2000.0 * enemy.TARGET_KEEP_RANGE and not (enemy.valid_target is Object):
+			forgot += 1
+	Engine.time_scale = time_scale
+	check_eq(forgot, 0, "frames without the target it sees (furthest %.0f px)" % furthest)
+
+
+func _test_search_tools() -> void:
+	# [type, internal, the device it should use ("" for none), skill]
+	for entry in [[Personality.Type.GUARDIAN, "DR-4", "drone", 0.5], [Personality.Type.PROFESSIONAL, "DR-4", "drone", 0.5],
+			[Personality.Type.RAT, "DR-4", "drone", 0.5], [Personality.Type.SCAVENGER, "FL-2", "flare", 0.5],
+			[Personality.Type.SCAVENGER, "DR-4", "", 0.1]]:
+		await before_each()
+		await _setup()
+		var enemy := _enemy(Vector2.ZERO, entry[0], _design("", "", entry[1]))
+		enemy.personality.skill = entry[3]
+		var foe := _foe(Vector2(1500, 0), enemy)
+		enemy.knowledge.see(foe, foe.global_position)
+		enemy.valid_target = foe
+		foe.global_position = Vector2(0, 7000)
+		enemy.contacts.advance(0.1)
+		enemy.contacts.expire_unrefreshed("sight")
+		enemy.logic.force_intent(enemy, "search")
+		enemy.logic.behaviour.do_search(0.1, enemy)
+		var used: Array = Device.owned_by(enemy).map(func(d): return str(d.kind))
+		var who := "%s of skill %.1f with %s" % [str(Personality.Type.keys()[entry[0]]).to_lower(), entry[3], entry[1]]
+		check_eq(used, [entry[2]] if entry[2] != "" else [], who)
+		check_eq(enemy.sweep_cooldown > 0.0, entry[2] != "", who + ": the sweep")
 
 
 # A fight that starts with the target out of sight (a Hunter's light between

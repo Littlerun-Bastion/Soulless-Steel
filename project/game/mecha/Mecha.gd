@@ -2355,6 +2355,9 @@ var _step_scale := 1.0
 ## Enemy._track_progress expects progress at this speed, the mecha's real
 ## pace however heavy it is, not its top speed.
 var free_speed := 0.0
+## The share of its speed an NPC tank drives at. Its throttle doesn't slow
+## it, only a stroll does (Enemy.stroll_throttle).
+var npc_tank_pace := 1.0
 
 
 func move(vec):
@@ -2522,7 +2525,7 @@ func apply_movement(dt, direction):
 				tank_move_target = tank_move_target.rotated(deg_to_rad(turn))
 				global_rotation_degrees += turn
 			target_speed = rotated_tank_move_target * min(max_speed, (max_speed * mult/1.5 * pow(rotated_tank_move_target.dot(direction),3.0)))
-			target_speed *= WHEELS_SPEED_FACTOR * get_entity_slow()
+			target_speed *= WHEELS_SPEED_FACTOR * npc_tank_pace * get_entity_slow()
 			velocity = lerp(velocity, target_speed, target_move_acc)
 			increase_heat(get_chassis_move_heat() * throttle * dt)
 			move(apply_movement_modifiers(velocity))

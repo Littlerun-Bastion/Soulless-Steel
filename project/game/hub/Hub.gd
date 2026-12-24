@@ -4,8 +4,8 @@ extends "res://game/expedition/Expedition.gd"
 ## The hub: the pilot's home in the Continental African Republic, and the
 ## game's main menu. The game boots into it (Intro), and every other mode
 ## returns to it (Home.go). The pilot walks its map in the mecha it would
-## deploy in; nothing is at stake here, the weapons are safe, and nobody
-## else is on the map yet. People live here: the buildings are whole and
+## deploy in; nothing is at stake here and the weapons are safe. A few other
+## pilots stroll about (HubPilots). People live here: the buildings are whole and
 ## closed (BuildingField.solid on the map), and the pilot stays outside.
 ##
 ## What the main menu did is done from Mech OS, whose home tiles are on the
@@ -47,6 +47,9 @@ const DEPLOYING := "DEPLOYING"
 const DEPLOYMENT_CANCELLED := "DEPLOYMENT CANCELLED"
 const NO_DEPLOYMENT := "NO DEPLOYMENT SELECTED"
 
+## The other pilots on the map.
+var pilots: HubPilots = null
+
 var _notice_layer: CanvasLayer = null
 # The refit: its stage (REFIT_*), where the mecha is walking to and for how
 # long, and the throttle it had before.
@@ -74,6 +77,7 @@ func _ready() -> void:
 	_setup_entities()
 	_remove_salvage()
 	_add_player()
+	_add_pilots()
 	_preload_map()
 	_setup_heatmap()
 	_make_home()
@@ -90,6 +94,14 @@ func _remove_salvage() -> void:
 	if field != null:
 		field.get_parent().remove_child(field)
 		field.queue_free()
+
+
+# Now, under the cover: setting up a mecha can take long enough to see.
+func _add_pilots() -> void:
+	pilots = HubPilots.new()
+	pilots.name = "HubPilots"
+	add_child(pilots)
+	pilots.start(self)
 
 
 # The pilot arrives at the start position Home.go named (by the Hangar, on
@@ -456,9 +468,12 @@ func stand_down() -> void:
 	_set_hud_extracting(false)
 
 
-# The exit takes the pilot only once cleared; until then it opens DEP.
+# The exit takes the pilot only once cleared; until then it opens DEP. It
+# takes nobody else: another pilot who walks through it stays.
 func _on_exit_mecha_extracting(extracting_mech) -> void:
-	if extracting_mech == player and MechOS.cleared_site.is_empty():
+	if extracting_mech != player:
+		return
+	if MechOS.cleared_site.is_empty():
 		PlayerHUD.show_notice(NO_DEPLOYMENT)
 		MechOS.open_app("deployments")
 		return

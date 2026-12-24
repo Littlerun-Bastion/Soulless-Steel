@@ -75,6 +75,9 @@ var hides_debug_state := false
 var scripted_destination = null
 var scripted_aim = null
 var scripted_straight := false
+## Above 0, a scripted walk is a stroll (HubPilots): at this share of the
+## throttle, shoving nobody, and going round cars as if they were trucks.
+var stroll_throttle := 0.0
 var ai_projectile_speed := 0.0    # avg direct-fire muzzle speed (0 = don't lead)
 var ai_lead_accuracy := 0.55      # 0 = aim at current pos, 1 = perfect intercept
 var relationships = {}  # { mecha_ref: { "hostility": float, "is_traitor": bool } }
@@ -1782,13 +1785,16 @@ func stop_walking() -> void:
 
 func _drive_scripted(dt) -> void:
 	ai_aim_point = scripted_aim
+	npc_tank_pace = stroll_throttle if stroll_throttle > 0.0 else 1.0
+	if stroll_throttle > 0.0:
+		throttle = stroll_throttle
 	if scripted_destination == null:
 		going_to_position = false
 		apply_movement(dt, Vector2.ZERO)
 		if scripted_aim != null:
 			apply_rotation_by_point(dt, scripted_aim, false)
 		return
-	if throttle < 1.0:
+	if stroll_throttle <= 0.0 and throttle < 1.0:
 		increase_throttle(false, dt / SCRIPTED_THROTTLE_TIME)
 	var heading: Vector2 = global_position.direction_to(scripted_destination)
 	if scripted_straight:
@@ -1799,7 +1805,8 @@ func _drive_scripted(dt) -> void:
 		NavAgent.target_position = scripted_destination
 		going_to_position = true
 		navigate_to_target(dt)
-	_shove_blockers(dt, heading)
+	if stroll_throttle <= 0.0:
+		_shove_blockers(dt, heading)
 
 
 ## A mecha the scene isn't moving that stands in the way is shoved off the
@@ -2880,7 +2887,9 @@ func _add_vehicles() -> void:
 		var cost: float = costs.get(mass, -2.0)
 		if cost == -2.0:
 			var kept := VehicleField.push_speed_fraction(pusher, mass)
-			if tank and mass <= max_mass:
+			if scripted and stroll_throttle > 0.0:
+				cost = -1.0
+			elif tank and mass <= max_mass:
 				cost = (1.0 - kept) * aversion * TRAMPLE_COST_MULT
 			elif kept < HARD_PUSH_FRACTION:
 				cost = -1.0

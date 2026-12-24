@@ -100,6 +100,59 @@ position = Vector2(-1008, -14542)
 [node name="Road" parent="StartPositions" unique_id=1073758545 instance=ExtResource("start")]
 position = Vector2(-280, -14560)
 
+[node name="StrollSpots" type="Node2D" parent="." unique_id=734120011]
+editor_description = "Where the other pilots stop on their walks about the hub (HubPilots). Move, add or
+delete Marker2D children freely, on open ground: at least 25 m from a facility,
+and out of the exit and the lane into the Hangar's bay."
+
+[node name="Spot1" type="Marker2D" parent="StrollSpots" unique_id=734120012]
+position = Vector2(1000, -15200)
+
+[node name="Spot2" type="Marker2D" parent="StrollSpots" unique_id=734120013]
+position = Vector2(1000, -13200)
+
+[node name="Spot3" type="Marker2D" parent="StrollSpots" unique_id=734120014]
+position = Vector2(1100, -11600)
+
+[node name="Spot4" type="Marker2D" parent="StrollSpots" unique_id=734120015]
+position = Vector2(1000, -10700)
+
+[node name="Spot5" type="Marker2D" parent="StrollSpots" unique_id=734120016]
+position = Vector2(1300, -9400)
+
+[node name="Spot6" type="Marker2D" parent="StrollSpots" unique_id=734120017]
+position = Vector2(-600, -9700)
+
+[node name="Spot7" type="Marker2D" parent="StrollSpots" unique_id=734120018]
+position = Vector2(400, -7400)
+
+[node name="Spot8" type="Marker2D" parent="StrollSpots" unique_id=734120019]
+position = Vector2(-1200, -6700)
+
+[node name="Spot9" type="Marker2D" parent="StrollSpots" unique_id=734120020]
+position = Vector2(1600, -5600)
+
+[node name="Spot10" type="Marker2D" parent="StrollSpots" unique_id=734120021]
+position = Vector2(-1300, -3700)
+
+[node name="Spot11" type="Marker2D" parent="StrollSpots" unique_id=734120022]
+position = Vector2(2000, -2200)
+
+[node name="Spot12" type="Marker2D" parent="StrollSpots" unique_id=734120023]
+position = Vector2(4000, -2100)
+
+[node name="Spot13" type="Marker2D" parent="StrollSpots" unique_id=734120024]
+position = Vector2(1000, -500)
+
+[node name="Spot14" type="Marker2D" parent="StrollSpots" unique_id=734120025]
+position = Vector2(3200, -4300)
+
+[node name="Spot15" type="Marker2D" parent="StrollSpots" unique_id=734120026]
+position = Vector2(300, -15100)
+
+[node name="Spot16" type="Marker2D" parent="StrollSpots" unique_id=734120027]
+position = Vector2(500, -14300)
+
 [node name="SpawnZones" type="Node2D" parent="." unique_id=214355153]
 editor_description = "Nothing spawns in the hub; Map.gd reads these containers when they exist."
 

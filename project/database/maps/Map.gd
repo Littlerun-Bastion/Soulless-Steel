@@ -52,6 +52,13 @@ func get_spawn_zones():
 		return $SpawnZones.get_children()
 	return []
 
+# Optional: Marker2Ds the hub's other pilots walk between (HubPilots); [] for
+# maps without them.
+func get_stroll_spots():
+	if has_node("StrollSpots"):
+		return $StrollSpots.get_children()
+	return []
+
 # Optional: Marker2Ds where Expedition grows Entity nests (Cysts); [] for maps
 # without them.
 func get_cyst_sites():

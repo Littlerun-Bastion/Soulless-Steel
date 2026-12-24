@@ -13,8 +13,9 @@ extends TestSuite
 # NPCs circle their foe; on long clear trips they sprint; dashes respect
 # their cooldown and heat; shots and blasts destroy cars after vehicle_hp;
 # a dash destroys a car; a sprinting mecha passes over cars but not trucks,
-# and never ends up inside one; and an NPC facing a wall of cars sprints
-# over it.
+# and never ends up inside one; an NPC facing a wall of cars sprints over
+# it; and one out for a stroll keeps to its slow pace, a tank included, and
+# goes round the cars it would push or drive over.
 
 const ENEMY := preload("res://game/mecha/Enemy.tscn")
 const MECHA := preload("res://game/mecha/Mecha.tscn")
@@ -66,6 +67,7 @@ func run_tests() -> void:
 	await case("a dash destroys a car", _test_dash_destroys)
 	await case("a sprinting mecha passes over cars but not trucks", _test_sprint_over)
 	await case("an NPC facing a wall of cars sprints over it", _test_car_wall)
+	await case("a stroll is slow and leaves cars alone", _test_stroll)
 	await case("routes go round solid walls", _test_route_walls)
 	await case("a blocked NPC routes even a short trip", _test_forced_route)
 
@@ -434,6 +436,53 @@ func _test_trample_car() -> void:
 	await _drive(tank, Vector2(WALK, 0), 0.5)
 	check(tank.global_position.x - x > WALK * 0.5 * 0.8, "and the tank carries on at speed")
 	check(not (0 in _field.vehicles_near(Vector2(400, 0), 2000.0)), "steering no longer sees it")
+
+
+# How far (px) a scripted walker gets toward +x in three seconds.
+func _walked(design: Dictionary, stroll: float) -> float:
+	await _clear()
+	await _setup([])
+	var enemy := _enemy(Vector2.ZERO, design)
+	enemy.stroll_throttle = stroll
+	enemy.walk_to(Vector2(6000, 0))
+	await wait_seconds(3.0)
+	return enemy.global_position.x
+
+
+func _test_stroll() -> void:
+	for design in [PlayerProgress.DEFAULT_MECHA, _crawler_design()]:
+		var full := await _walked(design, 0.0)
+		var stroll := await _walked(design, 0.4)
+		check(stroll > 0.0 and stroll < full * 0.6, "a stroll covers less ground (%.0f of %.0f px)" % [stroll, full])
+
+	# A scouting NPC lowers its throttle too, which doesn't slow a tank.
+	await _clear()
+	await _setup([])
+	var scout := _tank(Vector2.ZERO)
+	check_eq(scout.npc_tank_pace, 1.0, "a tank that isn't strolling drives at its full pace")
+	var driven: Array[float] = []
+	for level in [1.0, 0.2]:
+		scout.global_position = Vector2.ZERO
+		scout.velocity = Vector2.ZERO
+		scout._tank_drive_velocity = Vector2.ZERO
+		scout.tank_move_target = Vector2.RIGHT.rotated(PI / 2.0)
+		scout.throttle = level
+		scout.set_physics_process(false)
+		for _i in 60:
+			scout.apply_movement(1.0 / 60.0, Vector2.RIGHT)
+			await get_tree().physics_frame
+		driven.append(scout.global_position.x)
+	check(driven[0] > 50.0 and absf(driven[1] - driven[0]) < driven[0] * 0.05, "whatever its throttle (%.0f and %.0f px)" % driven)
+
+	await _clear()
+	await _setup([["vehicle", Vector2(700, 0), PI / 2.0]])
+	var tank := _enemy(Vector2.ZERO, _crawler_design())
+	tank.stroll_throttle = 0.4
+	var start := _field.vehicle_transform(0).origin
+	tank.walk_to(Vector2(1600, 0))
+	var past := await wait_until(func(): return tank.global_position.x > 1100.0, 40.0)
+	check(past, "a strolling tank gets past a car (at %s)" % str(tank.global_position.round()))
+	check(not _field.is_trampled(0) and _field.vehicle_transform(0).origin.distance_to(start) < 1.0, "without driving over it or moving it")
 
 
 func _test_no_trample_truck() -> void:

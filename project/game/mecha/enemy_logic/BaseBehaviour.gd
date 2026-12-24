@@ -2345,7 +2345,8 @@ func _threat_position(enemy) -> Vector2:
 # picker keeps the NPC moving round that spot with a view of it, blind and
 # indirect fire go at the spot while the memory is fresh, and from
 # SKILL_TOOLS it uses once each whatever finds things that it carries: a
-# sweep, a drone toward the spot, a flare on it once it is in throwing range.
+# sweep (not a Rat: it is loud, and a Rat would rather stay hidden), a drone
+# toward the spot, a flare on it once it is in throwing range.
 # A sweep that reported strangers puts a lock search on a mech in its cone,
 # the nearest to the spot (lock_candidate).
 func do_search(dt, enemy):
@@ -2360,7 +2361,7 @@ func do_search(dt, enemy):
 	var type = enemy.personality.type
 	var dir: Vector2 = enemy.global_position.direction_to(last)
 	var uses_tools: bool = enemy.skill() >= SKILL_TOOLS
-	if not _search_swept and uses_tools:
+	if not _search_swept and uses_tools and type != Personality.Type.RAT:
 		_search_swept = true
 		if enemy.fire.sweep(dir if dir != Vector2.ZERO else enemy.get_facing()):
 			var reading: Dictionary = enemy.fire.last_sweep

@@ -10,7 +10,7 @@ extends TestSuite
 # at one inside a building, and not once the memory is old. A lost target
 # turns the fight into a search: a Hunter sweeps, sends its drone and runs
 # dark, and every type with the skill for it uses the drone or flare it
-# carries. A target is kept until a little past the shooting range, in sight
+# carries, and sweeps, but for a Rat, which keeps quiet. A target is kept until a little past the shooting range, in sight
 # or not, so an NPC that sprints out of its own range goes on with the fight
 # or searches (tried at the game's own speed: sped up, the steps are too
 # coarse to show it). A fight begun with the target out of sight goes for its last-known
@@ -329,7 +329,8 @@ func _test_keeps_fighting() -> void:
 
 
 func _test_search_tools() -> void:
-	# [type, internal, the device it should use ("" for none), skill]
+	# [type, internal, the device it should use ("" for none), skill]; the
+	# skilled ones sweep too, all but the Rat.
 	for entry in [[Personality.Type.GUARDIAN, "DR-4", "drone", 0.5], [Personality.Type.PROFESSIONAL, "DR-4", "drone", 0.5],
 			[Personality.Type.RAT, "DR-4", "drone", 0.5], [Personality.Type.SCAVENGER, "FL-2", "flare", 0.5],
 			[Personality.Type.SCAVENGER, "DR-4", "", 0.1]]:
@@ -348,7 +349,7 @@ func _test_search_tools() -> void:
 		var used: Array = Device.owned_by(enemy).map(func(d): return str(d.kind))
 		var who := "%s of skill %.1f with %s" % [str(Personality.Type.keys()[entry[0]]).to_lower(), entry[3], entry[1]]
 		check_eq(used, [entry[2]] if entry[2] != "" else [], who)
-		check_eq(enemy.sweep_cooldown > 0.0, entry[2] != "", who + ": the sweep")
+		check_eq(enemy.sweep_cooldown > 0.0, entry[2] != "" and entry[0] != Personality.Type.RAT, who + ": the sweep")
 
 
 # A fight that starts with the target out of sight (a Hunter's light between

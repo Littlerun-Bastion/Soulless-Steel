@@ -8,7 +8,8 @@ extends TestSuite
 # can't refill them); an NPC far from the player thinks every
 # FAR_THINK_INTERVAL frames; and preloading round a start position (the
 # loading screen's) loads the chunks the first view there wants, so the
-# camera arriving there waits for none.
+# camera arriving there waits for none. Chunk meshes never load two at a time
+# (Godot can crash then: see MapStreamer).
 
 const STREAMED_PATH := "user://map_streaming_test_scene.tscn"
 const CRATE_SCENE_PATH := "user://map_streaming_test_crates.tscn"
@@ -23,6 +24,27 @@ class FakeMecha extends Node2D:
 		add_to_group("mecha")
 
 
+# Counts the background loads, and how many ran beside another.
+class CountingChunk extends ChunkMesh:
+	static var made: Array = []
+	static var started := 0
+	static var together := 0
+
+	func stream_in() -> void:
+		var was_loading := is_loading()
+		var others := made.filter(func(c): return is_instance_valid(c) and c != self and c.is_loading())
+		super.stream_in()
+		if is_loading() and not was_loading:
+			started += 1
+			if not others.is_empty():
+				together += 1
+
+	func load_now() -> void:
+		if not is_loaded() and made.any(func(c): return is_instance_valid(c) and c != self and c.is_loading()):
+			together += 1
+		super.load_now()
+
+
 var _root: Node2D = null
 
 
@@ -33,6 +55,7 @@ func run_tests() -> void:
 	await case("a streamed scene's crates keep their loot when it reloads", _test_crates_remembered)
 	await case("NPCs far from the player think less often", _test_think_interval)
 	await case("preloading round the start loads what the first view wants", _test_preload)
+	await case("chunk meshes load one at a time", _test_one_at_a_time)
 
 
 func before_each() -> void:
@@ -263,3 +286,63 @@ func _test_preload() -> void:
 	await wait_frames(30)
 	check_eq(streamer.waited_loads, 0, "the camera arriving at the start waits for no chunk")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(CHUNK_MESH_PATH))
+
+
+# As in the game, with the background loads a headless run otherwise skips.
+func _test_one_at_a_time() -> void:
+	var paths: Array[String] = []
+	var chunks := Node2D.new()
+	_root.add_child(chunks)
+	CountingChunk.made = []
+	CountingChunk.started = 0
+	CountingChunk.together = 0
+	# Eight in the first view, eight a little outside it, eight far away.
+	for i in 24:
+		var path := "user://map_streaming_test_chunk_%d.res" % i
+		var quad := _quad(Vector2.ZERO, 1000)
+		ResourceSaver.save(quad.mesh, path)
+		quad.free()
+		paths.append(path)
+		var chunk := CountingChunk.new()
+		chunk.mesh_path = path
+		@warning_ignore("integer_division")
+		chunk.position = Vector2([0, 5000, 60000][i / 8], (i % 8) * 10)
+		chunk.bounds = Rect2(-500, -500, 1000, 1000)
+		chunks.add_child(chunk)
+		CountingChunk.made.append(chunk)
+	var made := CountingChunk.made
+	var cam := Camera2D.new()
+	_root.add_child(cam)
+	cam.make_current()
+	var streamer := MapStreamer.new()
+	streamer._headless = false
+	streamer.mesh_load_margin = 1000.0
+	streamer.chunks_root = NodePath("../" + String(chunks.name))
+	_root.add_child(streamer)
+	check_eq(streamer.preload_around(Vector2.ZERO, Vector2(1000, 1000)), 8, "the preload loads the eight round the start")
+	check_eq(CountingChunk.started, 0, "without a background load")
+	# The eight outside the view come in from the background.
+	streamer.mesh_load_margin = 6000.0
+	var loaded := await wait_until(func(): return made.slice(8, 16).all(func(c): return c.is_loaded()), 3.0)
+	check(loaded, "in play, the eight outside the view load")
+	check_eq(CountingChunk.started, 8, "each in the background")
+	check_eq(CountingChunk.together, 0, "and never beside another")
+	check_eq(streamer.waited_loads, 0, "waiting for none")
+	# A jump to chunks that aren't loaded, with a background load just begun.
+	made[8].stream_out()
+	streamer._queue = [made[8]]
+	streamer._stream_next()
+	cam.position = Vector2(60000, 0)
+	streamer.mark_dirty()
+	loaded = await wait_until(func(): return made.slice(16).all(func(c): return c.is_loaded()), 3.0)
+	check(loaded, "after a jump, the chunks in view load at once")
+	check_eq(CountingChunk.together, 0, "still one at a time")
+	# A chunk that goes while it loads leaves no load behind.
+	made[0].stream_out()
+	made[0].stream_in()
+	chunks.remove_child(made[0])
+	check(not made[0].is_loading(), "a chunk leaving the map ends its load")
+	made[0].free()
+	CountingChunk.made = []
+	for path in paths:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))

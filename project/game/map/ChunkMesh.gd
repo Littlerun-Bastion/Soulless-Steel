@@ -31,8 +31,19 @@ func _validate_property(property: Dictionary) -> void:
 		property.usage &= ~PROPERTY_USAGE_STORAGE
 
 
+# A load still running when the map goes would run beside the next map's.
+func _exit_tree() -> void:
+	if _loading:
+		stream_out()
+
+
 func is_loaded() -> bool:
 	return mesh != null
+
+
+## Whether its mesh is loading in the background.
+func is_loading() -> bool:
+	return _loading
 
 
 func global_bounds() -> Rect2:

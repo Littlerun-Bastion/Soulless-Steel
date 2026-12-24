@@ -15,9 +15,15 @@ extends Node
 # its mesh is missing (after a jump) is loaded at once, waiting for it;
 # waited_loads counts those waits. During the loading screen the expedition
 # calls preload_around() at the player's start, which loads every chunk the
-# first view wants, all together, so play never starts with such a wait.
-# Godot's headless renderer can't make meshes on two threads at once, so a
-# headless run (the tests) loads every chunk mesh on the main thread.
+# first view wants, so play never starts with such a wait.
+#
+# Chunk meshes load ONE AT A TIME, always: Godot 4.8 now and then crashes or
+# hangs when several threads make mesh buffers at once (its graphics memory
+# allocator gets corrupted; about 1 hub load in 20 under stress). So the
+# preload runs on the main thread, one chunk after another, and in play the
+# chunks wait in a queue, nearest first, for one background load at a time.
+# The headless renderer can't even make meshes on a thread beside the main
+# one, so a headless run (the tests) loads every chunk on the main thread.
 #
 # Hand-made scenes, round every mecha and round the camera: each
 # StreamedScene in the tree is loaded (on a background thread) while any
@@ -57,6 +63,9 @@ var _chunk_meshes: Array = []  # [ChunkMesh, Rect2 in global space]
 var _timer := 0.0
 var _dirty := true
 var _headless := DisplayServer.get_name() == "headless"
+# The chunk loading in the background, and those waiting for their turn.
+var _streaming: ChunkMesh = null
+var _queue: Array = []
 
 
 func _ready() -> void:
@@ -74,9 +83,9 @@ static func find(node: Node) -> MapStreamer:
 
 
 ## Loads now every chunk mesh a camera at `global_pos` showing `view_size`
-## (world px) would want: those within mesh_load_margin of that view. They
-## load together on background threads, and this waits for all of them (the
-## loading screen covers it). Returns how many it loaded.
+## (world px) would want: those within mesh_load_margin of that view, one
+## after another (see the top; the loading screen covers it). Returns how many
+## it loaded.
 func preload_around(global_pos: Vector2, view_size: Vector2) -> int:
 	_collect()
 	var area := Rect2(global_pos - view_size * 0.5, view_size).grow(mesh_load_margin)
@@ -85,17 +94,15 @@ func preload_around(global_pos: Vector2, view_size: Vector2) -> int:
 		var chunk := it[0] as ChunkMesh
 		if is_instance_valid(chunk) and not chunk.is_loaded() and area.intersects(it[1]):
 			wanted.append(chunk)
-	if not _headless:
-		for chunk in wanted:
-			chunk.stream_in()
 	for chunk in wanted:
-		chunk.load_now()
+		_load_now(chunk)
 	return wanted.size()
 
 
 func _process(delta: float) -> void:
 	_timer -= delta
 	if _timer > 0.0 and not _dirty:
+		_stream_next()
 		return
 	var profile_start := FrameProfiler.start()
 	_timer = INTERVAL
@@ -187,26 +194,54 @@ func _update_meshes() -> void:
 	var near := view.grow(MESH_WAIT_MARGIN)
 	var keep := view.grow(mesh_load_margin)
 	var drop := view.grow(mesh_load_margin + mesh_unload_slack)
+	var centre := view.get_center()
+	var waiting := []  # [distance from the view's centre, chunk]
+	if is_instance_valid(_streaming):
+		_streaming.poll()
 	for it in _chunk_meshes:
 		var chunk := it[0] as ChunkMesh
 		if not is_instance_valid(chunk):
 			continue
 		var rect: Rect2 = it[1]
 		if near.intersects(rect):
-			chunk.poll()
 			if not chunk.is_loaded():
 				var started := Time.get_ticks_usec()
-				chunk.load_now()
+				_load_now(chunk)
 				waited_loads += 1
 				waited_ms += (Time.get_ticks_usec() - started) / 1000.0
 		elif keep.intersects(rect):
 			if _headless:
 				chunk.load_now()
-			else:
-				chunk.stream_in()
+			elif not chunk.is_loaded() and not chunk.is_loading():
+				waiting.append([rect.get_center().distance_squared_to(centre), chunk])
 		elif not drop.intersects(rect):
 			chunk.stream_out()
-		chunk.poll()
+	waiting.sort_custom(func(a, b): return a[0] < b[0])
+	_queue = waiting.map(func(entry): return entry[1])
+	_stream_next()
+
+
+# Starts the next queued chunk's background load once the last one is done.
+func _stream_next() -> void:
+	if is_instance_valid(_streaming):
+		_streaming.poll()
+		if _streaming.is_loading():
+			return
+	_streaming = null
+	while _streaming == null and not _queue.is_empty():
+		var chunk = _queue.pop_front()
+		if is_instance_valid(chunk) and not chunk.is_loaded():
+			chunk.stream_in()
+			if chunk.is_loading():
+				_streaming = chunk
+
+
+# Loads a chunk on the main thread, the background load finished first.
+func _load_now(chunk: ChunkMesh) -> void:
+	if is_instance_valid(_streaming):
+		_streaming.load_now()
+	_streaming = null
+	chunk.load_now()
 
 
 func _camera_rect() -> Rect2:

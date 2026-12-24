@@ -15,7 +15,8 @@ extends TestSuite
 # a dash destroys a car; a sprinting mecha passes over cars but not trucks,
 # and never ends up inside one; an NPC facing a wall of cars sprints over
 # it; and one out for a stroll keeps to its slow pace, a tank included, and
-# goes round the cars it would push or drive over.
+# goes round the cars it would push or drive over. A mecha that touches one
+# moving past isn't carried along with it.
 
 const ENEMY := preload("res://game/mecha/Enemy.tscn")
 const MECHA := preload("res://game/mecha/Mecha.tscn")
@@ -49,6 +50,7 @@ func run_tests() -> void:
 	await case("a mecha slides to a stop where it says it will", _test_stopping_distance)
 	await case("a scripted NPC shoves a mecha in its way aside", _test_shoves_aside)
 	await case("a scripted NPC shoves a mecha out of a doorway it needs", _test_shoves_out_of_doorway)
+	await case("a mecha isn't carried along by one it touches", _test_not_carried)
 	await case("a light NPC walks round a parked car without touching it", _test_walk_round_car)
 	await case("NPCs go round buildings unless their destination is inside", _test_buildings)
 	await case("a car that jammed becomes a hard obstacle", _test_jammed)
@@ -246,6 +248,31 @@ func _test_shoves_aside() -> void:
 
 	check(through, "the NPC got where it was going (at %s)" % enemy.global_position.round())
 	check(absf(blocker.global_position.y) > 100.0, "shoving the mecha in its way aside (to %s)" % blocker.global_position.round())
+	check(blocker.global_position.x < 900.0, "and not along in front of it (to %s)" % blocker.global_position.round())
+
+
+# A mecha pressed against the top side of another (the side Godot takes for a
+# floor) while that one moves away sideways: it used to go along almost all
+# the way. Four times over, as how the two bodies meet varies.
+func _test_not_carried() -> void:
+	var carried := 0.0
+	var moved := 0.0
+	for _n in 4:
+		await _clear()
+		await _setup([])
+		var mover := _blocker(Vector2.ZERO)
+		var still := _blocker(Vector2(0, -400))
+		for _i in 2:
+			await get_tree().physics_frame
+		check(still.move_and_collide(Vector2(0, 400)) != null, "the two touch")
+		var from := still.global_position.x
+		for _i in 20:
+			mover.move_and_collide(Vector2(6, 0))
+			still.move(Vector2(0, 60))
+			await get_tree().physics_frame
+		carried += absf(still.global_position.x - from)
+		moved += mover.global_position.x
+	check(carried < 60.0, "touching one that moved %.0f px in all, it was carried %.0f px" % [moved, carried])
 
 
 func _test_shoves_out_of_doorway() -> void:

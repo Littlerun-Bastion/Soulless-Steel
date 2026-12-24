@@ -532,6 +532,10 @@ var internal_wound := 0.0
 var _wound_dirty := true
 
 func _ready():
+	# Seen from above there is no floor: without this, a mecha touching one
+	# that moves is carried along with it, as on a platform.
+	platform_floor_layers = 0
+
 	# duplicate(false) keeps the underlying Shader resource shared across
 	# instances (shaders are stateless — per-instance state lives in
 	# shader_parameter values, which duplicate(false) still copies). The

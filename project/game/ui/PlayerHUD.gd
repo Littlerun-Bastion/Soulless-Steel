@@ -283,6 +283,7 @@ func setup(player_ref, mechas_ref):
 	hud_sweep.setup(player)
 	player.swept.connect(_on_player_swept)
 	player.device_destroyed.connect(_on_player_device_destroyed)
+	player.salvaged.connect(hud_alerts.show_salvage)
 	top_strip.setup(player)
 	if player.build.chipset.has_radar:
 		PlayerRadar.setup(player)

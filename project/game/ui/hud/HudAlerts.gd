@@ -19,6 +19,11 @@ extends PanelContainer
 ##                        "EXTRACTION CANCELLED"; extracting, with the time
 ##                        left. While extracting a bar fills under whatever
 ##                        alert is on show.
+##   salvage (outlined)   what the player just picked up, or that the cargo is
+##                        full (show_salvage), in the notice style but below
+##                        every notice, so it never takes the place of a
+##                        warning: its NOTICE_TIME s count only while it is on
+##                        show, and it is dropped after PLACE_WAIT s of waiting
 ##   place (outlined)     the name of a place the player has just entered
 ##                        (show_place), in the notice style but below every
 ##                        notice and the extraction: its NOTICE_TIME s count
@@ -51,6 +56,9 @@ var extracting := false:
 var _prompt := ""
 var _notice := ""
 var _notice_time := 0.0
+var _salvage := ""
+var _salvage_time := 0.0
+var _salvage_wait := 0.0
 var _place := ""
 var _place_time := 0.0
 var _place_wait := 0.0
@@ -116,6 +124,13 @@ func clear_prompt() -> void:
 	_prompt = ""
 
 
+## What the player just picked up (see salvage above); a newer one replaces it.
+func show_salvage(text: String) -> void:
+	_salvage = text
+	_salvage_time = NOTICE_TIME
+	_salvage_wait = PLACE_WAIT
+
+
 ## The name of a place the player has entered (see place above); a newer
 ## one replaces it.
 func show_place(text: String, seconds := NOTICE_TIME) -> void:
@@ -140,6 +155,13 @@ func show_swept() -> void:
 func _process(delta: float) -> void:
 	_notice_time = maxf(_notice_time - delta, 0.0)
 	var alert := _pick()
+	if _salvage_time > 0.0:
+		if alert.get("salvage", false):
+			_salvage_time = maxf(_salvage_time - delta, 0.0)
+		else:
+			_salvage_wait -= delta
+			if _salvage_wait <= 0.0:
+				_salvage_time = 0.0
 	if _place_time > 0.0:
 		if alert.get("place", false):
 			_place_shown = true
@@ -197,6 +219,8 @@ func _pick() -> Dictionary:
 		return {"text": _prompt, "critical": false}
 	if _notice_time > 0.0:
 		return {"text": _notice, "critical": false}
+	if _salvage_time > 0.0:
+		return {"text": _salvage, "critical": false, "salvage": true}
 	if extracting:
 		var left: float = player.get_extract_time_left() if is_instance_valid(player) else 0.0
 		return {"text": "%s  %.1fs" % [extract_word, left], "critical": false}

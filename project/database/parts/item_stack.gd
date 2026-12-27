@@ -86,6 +86,18 @@ func get_resource() -> Object:
 	return source
 
 
+# What this stack is called on screen ("Scrap Metal"); "?" if unknown.
+func get_display_name() -> String:
+	var source = get_resource()
+	if source == null:
+		return "?"
+	for key in ["item_name", "part_name", "display_name", "name"]:
+		var value = source.get(key)
+		if value != null and str(value) != "":
+			return str(value)
+	return "?"
+
+
 # Weight of one item in this stack, in tonnes, so a weapon in cargo weighs
 # what the weapon does.
 func get_unit_weight() -> float:

@@ -8,6 +8,10 @@ signal finished_reloading
 # A sweep went out (result from Mecha.sweep), or couldn't ("cooldown").
 signal sweep_done(result: Dictionary)
 signal sweep_refused(reason: String)
+# Salvage was picked up with no window, or there was no room for it
+# (SalvagePickup.take emits it): the line to show.
+@warning_ignore("unused_signal")
+signal salvaged(text: String)
 
 const INSIDE_BUILDING_ZOOM_MUL = 1.4
 const DEFAULT_CAM_ZOOM = Vector2(.5,.5)

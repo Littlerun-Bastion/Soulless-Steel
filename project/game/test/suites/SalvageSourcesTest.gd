@@ -6,10 +6,12 @@ extends TestSuite
 # prompt goes to the nearest source in range; an emptied source loses its
 # bracket and its prompt; a roof source shows over walls and goes with a
 # gutted roof; a destroyed car leaves pieces that are picked up straight into
-# the cargo; a vehicle source follows its vehicle; loot follows the kind's
-# table, solar panels by their modules.
+# the cargo; the mech reports what was picked up (HUD line, log), and a full
+# cargo, never over a warning; a vehicle source follows its vehicle; loot
+# follows the kind's table, solar panels by their modules.
 
 const PLAYER := preload("res://game/mecha/player/Player.tscn")
+const PLAYER_HUD := preload("res://game/ui/PlayerHUD.tscn")
 const HATCHBACK := preload("res://assets/images/map/props/vehicle_hatchback.png")
 
 # A wall between the player at the origin and anything south of y 250.
@@ -34,6 +36,9 @@ func run_tests() -> void:
 	await case("a vehicle source follows its vehicle", _test_vehicle_source)
 	await case("loot follows the kind's table, solar by modules", _test_loot)
 	await case("a dead Entity's carcass is picked up, not searched", _test_carcass_pickup)
+	await case("a pick-up says what was taken, on the HUD and in the log", _test_pickup_report)
+	await case("a full cargo says so", _test_pickup_full)
+	await case("a pick-up never takes the place of a warning", _test_pickup_under_warnings)
 	await case("every source kind has a loot table that gives something", _test_tables)
 
 
@@ -342,6 +347,101 @@ func _test_carcass_pickup() -> void:
 	check_eq(carcass.state, Wreck.State.EMPTY, "the carcass is empty")
 	await _update()
 	check(_salvage.visible_sources(_player).is_empty(), "and loses its bracket")
+
+
+# A pickup holding these [item id, how many] stacks.
+func _pickup(entries: Array) -> SalvagePickup:
+	var pickup := SalvagePickup.new()
+	pickup.display_name = "WRECKED CAR"
+	pickup.inventory = Inventory.new()
+	pickup.inventory.initialize_grid(6, 6)
+	for entry in entries:
+		pickup.inventory.add_stack_anywhere(item_stack.from_generic(_item(entry[0]), entry[1]))
+	_arena.add_child(pickup)
+	return pickup
+
+
+func _last_log() -> Dictionary:
+	return MechLog.lines[-1] if not MechLog.lines.is_empty() else {}
+
+
+func _test_pickup_report() -> void:
+	await _setup()
+	var hud = PLAYER_HUD.instantiate()
+	add_child(hud)
+	hud.setup(_player, _arena.mechas)
+	_pickup([["scrap_metal", 4], ["car_battery", 1], ["scrap_metal", 2]]).interact(_player)
+	hud.hud_alerts._process(0.0)
+	check_eq(hud.hud_alerts.get_current(), "SALVAGED · SCRAP METAL ×6 · CAR BATTERY", "the HUD says what, stacks of one thing added up")
+	var line := _last_log()
+	check_eq(line.get("text"), "Wrecked car: Scrap Metal ×6, Car Battery", "so does the log")
+	check(line.get("source") == "LOT" and line.get("kind") == MechLog.Kind.LOOT and not line.get("critical"), "as a loot line")
+	hud.hud_alerts._process(HudAlerts.NOTICE_TIME + 0.1)
+	hud.hud_alerts._process(0.0)
+	check_eq(hud.hud_alerts.get_current(), "", "the HUD line goes after its time")
+	_pickup([["scrap_metal", 2], ["car_battery", 1], ["alloy_wheel", 4], ["catalytic_converter", 1]]).interact(_player)
+	hud.hud_alerts._process(0.0)
+	check_eq(hud.hud_alerts.get_current(), "SALVAGED · SCRAP METAL ×2 · CAR BATTERY · +2 MORE", "the HUD names two things and counts the rest")
+	check_eq(_last_log().get("text"), "Wrecked car: Scrap Metal ×2, Car Battery, Alloy Wheel ×4, Catalytic Converter", "the log names them all")
+	var carcass: Carcass = load("res://game/entities/Carcass.tscn").instantiate()
+	carcass.setup("Coyote", [item_stack.from_generic(_item("entity_residue", [1, 1], 20), 5)])
+	carcass.display_name = "CARCASS - COYOTE"
+	carcass.opens_window = false
+	_arena.add_child(carcass)
+	carcass.interact(_player)
+	hud.hud_alerts._process(0.0)
+	check_eq(hud.hud_alerts.get_current(), "SALVAGED · ENTITY RESIDUE ×5", "a carcass is reported the same way")
+	check_eq(_last_log().get("text"), "Carcass - coyote: Entity Residue ×5", "in the log too")
+	var lines := MechLog.lines.size()
+	carcass.interact(_player)
+	check_eq(MechLog.lines.size(), lines, "an empty one says nothing")
+	hud.queue_free()
+
+
+func _test_pickup_full() -> void:
+	await _setup()
+	var said: Array = []
+	_player.salvaged.connect(func(text): said.append(text))
+	_player.mech_inventory.initialize_grid(1, 1)
+	var pickup := _pickup([["scrap_metal", 2], ["car_battery", 1]])
+	pickup.interact(_player)
+	check_eq(said, ["SALVAGED · SCRAP METAL ×2 · CARGO FULL"], "with room for part of it, what was taken and that the cargo is full")
+	check_eq(_last_log().get("text"), "Wrecked car: Scrap Metal ×2 (cargo full, the rest left behind)", "in the log too")
+	said.clear()
+	pickup.interact(_player)
+	check_eq(said, ["! CARGO FULL"], "with no room, only that")
+	check_eq(_last_log().get("text"), "Cargo full: wrecked car left behind", "in the log too")
+	check(_last_log().get("critical") == true, "marked with a !")
+	check_eq(pickup.inventory.get_stacks().size(), 1, "what didn't fit is still there")
+
+
+func _test_pickup_under_warnings() -> void:
+	await _setup()
+	var alerts := HudAlerts.new()
+	var canvas := Control.new()
+	_arena.add_child(canvas)
+	canvas.add_child(alerts)
+	alerts.setup(_player)
+	alerts.set_process(false)
+	alerts.show_swept()
+	alerts.show_salvage("SALVAGED · SCRAP METAL")
+	alerts._process(0.1)
+	check_eq(alerts.get_current(), "YOU WERE SWEPT", "a sweep warning stays on show")
+	for _i in 30:
+		alerts._process(HudAlerts.NOTICE_TIME / 30.0)
+	check_eq(alerts.get_current(), "SALVAGED · SCRAP METAL", "the pick-up shows after it")
+	alerts.show_swept()
+	alerts._process(0.1)
+	check_eq(alerts.get_current(), "YOU WERE SWEPT", "and gives way to a new one")
+	_player.raise_flag()
+	alerts.show_salvage("SALVAGED · CAR BATTERY")
+	alerts._process(0.1)
+	check(alerts.get_current().begins_with("! FLAG"), "a critical alert stays on top too (%s)" % alerts.get_current())
+	for _i in 100:
+		alerts._process(HudAlerts.PLACE_WAIT / 90.0)
+	_player.hides_flag_marker = true
+	alerts._process(0.1)
+	check_eq(alerts.get_current(), "", "a pick-up that waited too long is dropped")
 
 
 func _test_tables() -> void:

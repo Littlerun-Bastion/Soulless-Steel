@@ -9,7 +9,8 @@ class_name Carcass
 #
 # The player picks a carcass's salvage up rather than searching it: Interact
 # moves everything that fits straight into the mecha's cargo, with no loot
-# window (opens_window is off). What doesn't fit stays, and Interact again
+# window (opens_window is off), and the mech reports what was taken
+# (SalvagePickup.take). What doesn't fit stays, and Interact again
 # takes more once there is room. Something with no cargo (a stand-in in a
 # test) opens it as a container instead.
 #
@@ -51,7 +52,7 @@ func interact(by: Node) -> void:
 		return
 	if state == State.UNSEARCHED:
 		state = State.SEARCHED
-	inventory.transfer_all_to(cargo)
+	SalvagePickup.take(inventory, by, display_name)
 	if inventory.is_empty():
 		state = State.EMPTY
 	_update_visuals()

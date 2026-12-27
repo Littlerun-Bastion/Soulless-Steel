@@ -110,14 +110,7 @@ func _get_stack_texture() -> Texture2D:
 
 
 func _get_stack_name() -> String:
-	var res: Object = _get_stack_resource()
-	if res == null:
-		return "?"
-	for key in ["item_name", "part_name", "display_name", "name"]:
-		var value = res.get(key)
-		if value != null and str(value) != "":
-			return str(value)
-	return "?"
+	return stack.get_display_name() if stack != null else "?"
 
 
 func _update_icon_layout() -> void:

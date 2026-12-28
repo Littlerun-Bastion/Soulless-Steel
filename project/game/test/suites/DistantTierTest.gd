@@ -3,7 +3,8 @@ extends TestSuite
 # DistantTierTest: the distant simulation tier (Enemy, Distant tier). An NPC
 # alone and far from the player goes distant, and keeps following its route
 # round a wall with no physics movement and no steering, moving only on its
-# steps; it comes back to full simulation, where it stands, well before a
+# steps, and going on at once when its goal moves a little as it reaches its
+# route's end; it comes back to full simulation, where it stands, well before a
 # mecha coming at it could see it, and senses on its first full think; two
 # hostile NPCs far from everyone stay distant together and fight by the
 # rough rules (rounds spent and armour hit, no projectile made); and the
@@ -33,6 +34,7 @@ func run_tests() -> void:
 	_saved_line = Debug.debug_settings.get("distant_tier_m")
 	Debug.debug_settings["distant_tier_m"] = ENEMY_SCRIPT.DISTANT_DEFAULT_M
 	await case("an NPC alone and far goes distant and keeps to its route", _test_goes_distant)
+	await case("at its route's end it goes on to a goal that moved a little", _test_route_end)
 	await case("it comes back to full simulation before a mecha could see it", _test_comes_back)
 	await case("two distant NPCs fight by the rough rules", _test_rough_fight)
 	await case("the tier stays off at 0 and for an NPC on screen", _test_off)
@@ -144,13 +146,42 @@ func _test_goes_distant() -> void:
 			"it goes round the end of the wall, along its route (crossed at %s)" % str(crossed_at.round()))
 
 
+# A spot in a fight moves by less than ROUTE_REPLAN_MOVE: it used to run on the
+# spot at the old one's end until ROUTE_REPLAN_TIME was up.
+func _test_route_end() -> void:
+	_arena.goal = Vector2(20000, 6000)
+	var enemy := _enemy(Vector2(20000, 0))
+	if not check(await wait_until(func(): return enemy.is_distant(), 3.0), "it goes distant"):
+		return
+	enemy.set_physics_process(false)  # driven here, a step at a time
+	# [goal, steps it may take]: the second in less than ROUTE_REPLAN_TIME.
+	for leg in [[Vector2(20000, -1500), 120], [Vector2(20600, -1500), 50]]:
+		var goal: Vector2 = leg[0]
+		var steps := 0
+		while enemy.global_position.distance_to(goal) > ENEMY_SCRIPT.ROUTE_REACH and steps < leg[1]:
+			enemy.going_to_position = true
+			enemy.NavAgent.target_position = goal
+			enemy.navigate_to_target(0.25)
+			steps += 1
+			await get_tree().physics_frame
+		check(steps < leg[1], "it gets to %s (%.0f px off after %d steps)" % [goal, enemy.global_position.distance_to(goal), steps])
+		# On to the route's very end.
+		for _i in 20:
+			if enemy._route.is_empty() or enemy.global_position.distance_to(enemy._route[-1]) <= 1.0:
+				break
+			enemy.global_position = enemy._along_route(100.0)
+		enemy._route_age = 0.0
+
+
 func _test_comes_back() -> void:
 	_arena.goal = Vector2(20000, -6000)
 	var enemy := _enemy(Vector2(20000, 0))
 	if not check(await wait_until(func(): return enemy.is_distant(), 3.0), "it goes distant"):
 		return
 	# Another NPC (held still, so in full simulation) comes at it at 150 m/s,
-	# twice a sprint.
+	# twice a sprint. At the game's own speed: sped up, one ordinary step of
+	# a distant NPC (at most 250 px or so here) can pass for a jump.
+	Engine.time_scale = 1.0
 	var other := _enemy(Vector2(20000, 16000))
 	other.paused = true
 	var sight: float = other.sight_radius()
@@ -171,6 +202,7 @@ func _test_comes_back() -> void:
 			jump = before.distance_to(enemy.global_position)
 		if d < sight * 0.5:
 			break
+	Engine.time_scale = time_scale
 	check(back_at < INF, "it came back to full simulation")
 	check(back_at > sight * 2.0, "with the other mecha still %.0f px off (its sight reaches %.0f px)" % [back_at, sight])
 	check(not seen_distant, "it was never distant within the other's sight")

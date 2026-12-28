@@ -11,7 +11,8 @@ extends TestSuite
 # combat log (CombatRecorder) keeps one entry for a hit that both damages a
 # component and is reported. A round's pips count toward pressured_by() once.
 # A cockpit kill is still credited to the shooter. First in a real Test Arena
-# (the player and its NPCs), then each kind of round on plain mechas. Then
+# (the player and its NPCs), where acid whose Spitter is dead by the time it
+# lands gives the NPC no attacker, then each kind of round on plain mechas. Then
 # the other hits: a creature's (EntityAttack: bite, whip, strike, drain; no
 # Local note, it isn't a pilot), melee (once, as before), and a distant NPC's
 # burst (Enemy._rough_hits: once if a round landed on the hull, else only
@@ -45,6 +46,7 @@ func _init() -> void:
 func run_tests() -> void:
 	await case("a player's round on an NPC is reported: took_damage and Local's first strike", _test_player_round)
 	await case("an NPC shot from out of sight turns to its shooter from the hit alone", _test_turns)
+	await case("acid from a Spitter that is dead when it lands is no attacker", _test_orphan_acid)
 	await case("an NPC's round on the player: one report, one combat log entry naming the part", _test_player_hit)
 	if is_instance_valid(_scene):
 		_scene.queue_free()
@@ -172,6 +174,27 @@ func _test_turns() -> void:
 	check(not npc._hit_facing.is_empty(), "(the round hit it)")
 	check(is_same(npc.most_recent_attacker, player), "the NPC takes the shooter as its attacker")
 	check(npc.under_fire_timer > 0.0, "and knows it is under fire")
+
+
+# The acid then hits in its own name (AcidGlob._splash), and it is no mecha
+# or creature: an NPC choosing a target must not take it for one.
+func _test_orphan_acid() -> void:
+	if not await _open_scene():
+		return
+	var npc = await _stage()
+	npc.under_fire_timer = 0.0
+	var glob := AcidGlob.new()
+	_scene.add_child(glob)
+	var hits := []
+	glob.splashed.connect(func(_glob, mechas): hits.append_array(mechas))
+	glob.launch(null, _scene, npc.global_position + Vector2(0, -800), npc.global_position, 0.3)
+	var landed := await wait_until(func(): return not hits.is_empty(), 5.0)
+	check(landed and hits.has(npc), "(the acid landed on it)")
+	check(npc.under_fire_timer > 0.0, "the NPC knows it is under fire")
+	check(npc.last_attack_position is Vector2, "and where")
+	check(npc.most_recent_attacker == null, "but takes nobody as its attacker")
+	check(not npc.knowledge.knows(glob), "nor the acid for a contact")
+	check(not npc._candidate_targets().has(glob), "nor for a target")
 
 
 func _test_player_hit() -> void:

@@ -1668,14 +1668,18 @@ func _on_round_hit(shooter, fired_from: Vector2) -> void:
 
 # An Entity's bite or acid (EntityAttack): react as to being shot, knowing
 # where it is (it is on top of the NPC). Rounds report themselves through
-# _on_nearby_projectile_area_entered and hits (_took_round) instead.
+# _on_nearby_projectile_area_entered and hits (_took_round) instead. Acid
+# whose creature died before it landed hits in its own name (AcidGlob): the
+# NPC is under fire from there, but nobody is its attacker.
 func on_attacked_by(attacker) -> void:
 	if not is_instance_valid(attacker):
 		return
+	var is_body: bool = attacker is Mecha or attacker is Entity
 	under_fire_timer = 0.5
-	most_recent_attacker = attacker
+	most_recent_attacker = attacker if is_body else null
 	last_attack_position = attacker.global_position
-	_remember(attacker, attacker.global_position)
+	if is_body:
+		_remember(attacker, attacker.global_position)
 	knowledge.took_fire_from(attacker.global_position)
 	_illuminator_hold = 0.0
 	positioning.request()
@@ -3366,9 +3370,11 @@ func _open_side() -> float:
 # goal, or keeps to its old route while a new one is solved. It heads for
 # one route point at a time and moves on to the next when within ROUTE_REACH
 # of it or past it. It plans again when its goal moves more than
-# ROUTE_REPLAN_MOVE, every ROUTE_REPLAN_TIME seconds, and after a bad stuck,
-# one route asked for at a time. Shorter trips, and maps without the grid, go
-# straight (local steering still goes round what's in the way), except for
+# ROUTE_REPLAN_MOVE, every ROUTE_REPLAN_TIME seconds, after a bad stuck, and
+# (distant) at its route's end when its goal has moved at all since: it would
+# run on the spot there. One route is asked for at a time. Shorter trips, and
+# maps without the grid, go straight (local steering still goes round what's
+# in the way), except for
 # ROUTE_FORCE_TIME s after the NPC is judged blocked, and always in the
 # distant tier (it has no local steering): then it routes even a short trip,
 # which takes it round walls and barriers that local steering can't see past.
@@ -3407,7 +3413,8 @@ func _route_next(goal: Vector2, dt: float) -> Vector2:
 	_route_age += dt
 	_collect_route(field)
 	if _route_ticket == 0 and (_route.is_empty() or _route_replan or _route_age > ROUTE_REPLAN_TIME \
-			or _route_goal.distance_to(goal) > ROUTE_REPLAN_MOVE):
+			or _route_goal.distance_to(goal) > ROUTE_REPLAN_MOVE \
+			or (_distant and _route_goal.distance_to(goal) > 1.0 and pos.distance_to(_route[-1]) <= 1.0)):
 		_route_ticket = field.request_route(pos, goal)
 		_route_ticket_goal = goal
 		_route_ticket_field = field

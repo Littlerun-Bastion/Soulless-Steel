@@ -424,7 +424,10 @@ func _play_sounds(from: float, to: float) -> void:
 			"cmd":
 				if from < event.typed_by and floori((to - event.at) * event.speed) > floori((from - event.at) * event.speed):
 					var wrong: bool = randf() < event.glitch
-					AudioManager.play_sfx("keystroke" if wrong else "keystroke_light", false, randf_range(0.45, 0.7) if wrong else false)
+					if wrong:
+						AudioManager.play_sfx("keystroke", false, randf_range(0.45, 0.7))
+					else:
+						AudioManager.play_sfx("keystroke_light")
 				if event.shown_at > from and event.shown_at <= to:
 					AudioManager.play_sfx("keystrike")
 			"row":
@@ -648,9 +651,9 @@ func _add_rune(strokes: PackedVector2Array, at: Vector2, width: float, i: int) -
 	var step := Vector2(maxf(width, 4.0) / (columns - 1), RUNE_SIZE.y / (RUNE_POINTS.y - 1))
 	var corner := at - Vector2(0, RUNE_SIZE.y)
 	var stroke := i * 64
-	for row in RUNE_POINTS.y:
+	for level in RUNE_POINTS.y:
 		for column in columns:
-			var from := Vector2(column, row)
+			var from := Vector2(column, level)
 			for way: Vector2 in [Vector2(1, 0), Vector2(0, 1), Vector2(1, 1), Vector2(-1, 1)]:
 				stroke += 1
 				var to := from + way

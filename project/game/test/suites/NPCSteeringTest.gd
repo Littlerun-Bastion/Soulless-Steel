@@ -16,7 +16,9 @@ extends TestSuite
 # and never ends up inside one; an NPC facing a wall of cars sprints over
 # it; and one out for a stroll keeps to its slow pace, a tank included, and
 # goes round the cars it would push or drive over. A mecha that touches one
-# moving past isn't carried along with it.
+# moving past isn't carried along with it. One running away hot cools down
+# before it sprints again, and a slow tank isn't taken for a stuck one, while
+# one that really is stuck is still moved.
 
 const ENEMY := preload("res://game/mecha/Enemy.tscn")
 const MECHA := preload("res://game/mecha/Mecha.tscn")
@@ -64,6 +66,8 @@ func run_tests() -> void:
 	await case("spawn points move clear of parked vehicles", _test_clear_spot)
 	await case("in a fight an NPC circles its foe instead of moving on a line", _test_orbit)
 	await case("an NPC sprints on a long clear trip", _test_cruise_sprint)
+	await case("running away hot, it cools before it sprints again", _test_hot_flight)
+	await case("a slow tank isn't taken for a stuck one; a stuck one is moved", _test_slow_tank_watchdog)
 	await case("dashes wait for their cooldown and stop when hot", _test_dash_rules)
 	await case("shots and blasts destroy cars, not trucks", _test_car_damage)
 	await case("a dash destroys a car", _test_dash_destroys)
@@ -626,6 +630,88 @@ func _test_cruise_sprint() -> void:
 		await get_tree().physics_frame
 		enemy.navigate_to_target(1.0 / 60.0, 0.0, 0.0)
 	check(not enemy.is_sprinting, "and stops when hot")
+
+
+# A way off the map, for the NPCs that run away.
+func _exit(pos: Vector2) -> void:
+	var exit := Node2D.new()
+	exit.position = pos
+	exit.add_to_group("exit_point")
+	_arena.add_child(exit)
+
+
+# Stopping a sprint holds a mecha still and heats it, so an NPC that sprinted
+# whenever it was just under the heat limit stopped and started on the spot.
+func _test_hot_flight() -> void:
+	await _setup([])
+	_exit(Vector2(7500, 0))
+	var tank := _enemy(Vector2(-6000, 0), _crawler_design())
+	tank.set_scripted(false)
+	tank.wait_for_map_sync = 0.0
+	tank.internal_temp = tank.overheat_temp * 0.64
+	var behaviour = tank.logic.behaviour
+	tank.logic.force_intent(tank, "raise_flag")
+	var stops := 0
+	var sprinting := false
+	var travelled := 0.0
+	var last := tank.global_position
+	for i in 600:
+		await get_tree().physics_frame
+		behaviour._flight_over = false
+		if sprinting and not tank.is_sprinting:
+			stops += 1
+		sprinting = tank.is_sprinting
+		if i >= 300:
+			travelled += last.distance_to(tank.global_position)
+		last = tank.global_position
+	check_eq(str(tank.logic.get_current_state()), "raise_flag", "(it is running away the whole time)")
+	check(stops <= 2, "it doesn't start and stop sprinting over and over (%d stops in 10 s)" % stops)
+	check(travelled > 500.0, "and gets away: %.0f px in the last 5 s" % travelled)
+
+
+func _test_slow_tank_watchdog() -> void:
+	await _setup([])
+	_exit(Vector2(7500, 4000))
+	var tank := _enemy(Vector2(-6000, 4000), _crawler_design())
+	var chassis = tank.build.chassis
+	tank.disabled_systems.mobility = 0.5
+	tank.update_speed(chassis.max_speed * 0.5, chassis.move_acc, tank.get_chassis_friction(), tank.get_chassis_rotation_acc())
+	for i in 2:
+		tank.add_entity_slow(60.0)
+	tank.internal_temp = tank.overheat_temp * 0.7
+	tank.set_scripted(false)
+	tank.wait_for_map_sync = 0.0
+	tank.logic.force_intent(tank, "raise_flag")
+	var from := tank.global_position
+	var fastest := 0.0
+	var longest := 0.0
+	for i in 1200:
+		await get_tree().physics_frame
+		tank.logic.behaviour._flight_over = false
+		tank.internal_temp = tank.overheat_temp * 0.7
+		fastest = maxf(fastest, tank.velocity.length())
+		longest = maxf(longest, tank.stuck_timer)
+	check(fastest < tank.STUCK_VELOCITY_THRESHOLD,
+			"(with broken tracks and dragged at, it is slow: %.0f px/s at best)" % fastest)
+	check(longest < tank.STUCK_RESET_TIME, "slowly on its way for 20 s, it isn't taken for stuck (%.1f s at most)" % longest)
+	check(tank.global_position.x > from.x + 500.0, "and gets on (%.0f px)" % (tank.global_position.x - from.x))
+	check(not tank._turning_tank(), "it faces its way")
+	# Held in place: really stuck, so the watchdog moves it.
+	var spot := tank.global_position
+	var moved := false
+	for i in 600:
+		await get_tree().physics_frame
+		tank.logic.behaviour._flight_over = false
+		if i == 60:
+			check(tank.stuck_timer > 0.0, "(held in place, the count has begun)")
+			tank.stuck_timer = tank.STUCK_RELOCATE_TIME - 3.0
+		if tank.global_position.distance_to(_arena.safe_position) < 500.0:
+			moved = true
+			break
+		tank.global_position = spot
+		tank.velocity = Vector2.ZERO
+		tank._tank_drive_velocity = Vector2.ZERO
+	check(moved, "one that can't move at all is still taken to a safe spot")
 
 
 func _test_dash_rules() -> void:

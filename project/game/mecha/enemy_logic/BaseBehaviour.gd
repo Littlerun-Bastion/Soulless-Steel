@@ -2451,7 +2451,7 @@ func do_disengage(dt, enemy):
 		enemy.fire.lay_mine(enemy.global_position + enemy.global_position.direction_to(foe_pos) * MINE_LAY_DISTANCE)
 	var eff = _get_effective_distances(enemy)
 	var state = _get_self_state(enemy)
-	var sprint: bool = not state.is_hot
+	var sprint: bool = enemy.cool_to_sprint(weapon_heat_threshold)
 	if not _tactical_move(dt, enemy, foe_pos, eff.max_kite * 1.5, DISENGAGE_WEIGHTS, sprint):
 		# Nowhere better in reach: back away from the foe.
 		enemy.going_to_position = true
@@ -2746,7 +2746,7 @@ func _do_attack(dt, enemy, eff: Dictionary, state: Dictionary) -> void:
 		_search(enemy, target_pos)
 
 	# Don't sprint when hot — sprinting generates heat
-	var allow_sprint = not state.is_hot
+	var allow_sprint: bool = enemy.cool_to_sprint(weapon_heat_threshold)
 
 	# A better spot (range, cover, a line of fire; the flank, for a squad's
 	# flanker): go there; otherwise the kite bands round the foe.
@@ -3062,8 +3062,7 @@ func do_flee(dt, enemy):
 	point_of_interest = _flee_point
 	enemy.going_to_position = true
 	enemy.NavAgent.target_position = _flee_point
-	var sprint: bool = enemy.heat_ratio() < enemy.SPRINT_HEAT_STOP
-	enemy.navigate_to_target(dt, 0.0, 0.3, sprint)
+	enemy.navigate_to_target(dt, 0.0, 0.3, enemy.cool_to_sprint())
 
 	# Never a fight.
 	enemy.valid_target = false
@@ -3288,13 +3287,16 @@ func health_diff(enemy):
 	else:
 		return 0
 
+# Its own heat against how hot the target looked when last seen
+# (NPCKnowledge.heat_of): held back when it is hot itself, unless the target
+# is nearly done for, and bolder against a target much hotter than it is.
 func heat_diff(enemy):
 	if is_instance_valid(enemy) and enemy.current_target:
 		if is_instance_valid(enemy.current_target):
-			if enemy.overheat_temp <= 0 or enemy.current_target.overheat_temp <= 0:
+			if enemy.overheat_temp <= 0:
 				return 0
 			var heat_pc = enemy.internal_temp/enemy.overheat_temp
-			var heat_target_pc = enemy.current_target.internal_temp/enemy.current_target.overheat_temp
+			var heat_target_pc: float = enemy.knowledge.heat_of(enemy.current_target)
 			if heat_pc > weapon_heat_threshold:
 				if heat_pc > general_heat_threshold:
 					if health_diff(enemy) == 2:
@@ -3303,13 +3305,9 @@ func heat_diff(enemy):
 						return -2
 				else:
 					return -1
-			if heat_pc >= heat_target_pc:
-				if heat_pc - 0.33 >= heat_target_pc:
-					return 1
-				else:
-					return 0
-			else:
-				return 0
+			if heat_target_pc - 0.33 >= enemy.heat_ratio():
+				return 1
+			return 0
 		else:
 			return 0
 	else:

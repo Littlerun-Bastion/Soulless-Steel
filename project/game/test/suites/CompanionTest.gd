@@ -4,7 +4,8 @@ extends TestSuite
 # companion squad is one the player leads: members follow the player into
 # their slots, fight what they see with no order, keep to a follow or hold
 # order over a fight while firing on the move, take the player's target on
-# an attack order once its callout has landed, and their own callouts land
+# an attack order once its callout has landed (a creature too, over the one
+# they were fighting), and their own callouts land
 # in the player's contact store as pings. Standing decides whether an NPC
 # offers to buddy up (its hostility toward the player, the player's
 # reputation, being spared); an NPC whose help call the player answered
@@ -21,6 +22,7 @@ extends TestSuite
 const ENEMY := preload("res://game/mecha/Enemy.tscn")
 const MECHA := preload("res://game/mecha/Mecha.tscn")
 const TEST_ARENA := preload("res://game/arena/TestArena.tscn")
+const COYOTE := preload("res://game/entities/coyote/Coyote.tscn")
 # Orders given until a companion's bark comes up (each has a chance).
 const ACK_TRIES := 5
 
@@ -79,6 +81,7 @@ func run_tests() -> void:
 	await case("a companion follows the player into its slot and fights what it sees", _test_follow)
 	await case("follow and hold orders keep it from fighting; it fires on the move", _test_orders_hold)
 	await case("an attack order: the player's target, once the callout lands; regroup ends on arrival", _test_attack)
+	await case("an attack order on a creature: the companion leaves the one it was fighting", _test_attack_creature)
 	await case("a companion's callout pings the player's HUD store", _test_sharing)
 	await case("standing: hostility, reputation and being spared; the offer by rate and after a help call", _test_standing)
 	await case("the orders menu opens on its key and sends an order on a number", _test_menu)
@@ -259,6 +262,30 @@ func _test_attack() -> void:
 	b.global_position = squad.travel_goal(b)
 	squad.deliver()
 	check_eq(squad.order, "free", "and ends once everyone is back in its slot")
+
+
+func _test_attack_creature() -> void:
+	var player := _mecha(Vector2.ZERO, true)
+	var buddy := _enemy(Vector2(0, 600))
+	var squad := _companions(player, [buddy])
+	var coyotes := []
+	for at in [Vector2(900, 600), Vector2(1200, 0)]:
+		var coyote = COYOTE.instantiate()
+		coyote.position = at
+		_arena.add_child(coyote)
+		coyote.set_pause(true)
+		coyotes.append(coyote)
+	squad.give_order("attack", player.global_position, coyotes[1])
+	var landed := await wait_until(func():
+		squad.deliver()
+		return buddy.knowledge.knows(coyotes[1]), 5.0)
+	check(landed, "the callout of the creature lands")
+	# In a fight with the other one, not due to look for a better target.
+	buddy.knowledge.see(coyotes[0], coyotes[0].global_position)
+	buddy.valid_target = coyotes[0]
+	buddy._last_target_eval_ms = Time.get_ticks_msec()
+	buddy.logic.behaviour._check_targets(buddy)
+	check(is_same(buddy.valid_target, coyotes[1]), "and the companion turns to the creature it was told to attack")
 
 
 func _test_sharing() -> void:

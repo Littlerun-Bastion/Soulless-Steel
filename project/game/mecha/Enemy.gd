@@ -25,7 +25,15 @@ const PERIPHERAL_SIGHT = 400.0
 #     Catches NPCs that ended up outside the navmesh. An NPC the player can
 #     see is never teleported: its count starts over, so it gets another
 #     soft reset and keeps trying to unstick.
+# A slow NPC (a tank with broken tracks, or one crossing a building) can stay
+# under STUCK_VELOCITY_THRESHOLD and still be on its way: getting
+# STUCK_RADIUS from where the count began starts it over, unless it is
+# blocked. The count waits while a tank turns on the spot (_turning_tank).
 const STUCK_VELOCITY_THRESHOLD := 50.0
+## An NPC that got this far (px) since the count began isn't stuck.
+const STUCK_RADIUS := 250.0
+## A tank facing further than this (rad) off its way is still turning.
+const STUCK_TANK_TURN := PI / 4.0
 const STUCK_RESET_TIME := 8.0
 const STUCK_RELOCATE_TIME := 15.0
 ## An NPC within this distance (px) of the camera's view counts as on screen.
@@ -33,6 +41,8 @@ const ON_SCREEN_MARGIN := 400.0
 const SHOVE_SPEED := 450.0
 const SCRIPTED_THROTTLE_TIME := 0.6
 var stuck_timer: float = 0.0
+# Where it was when stuck_timer began to count.
+var _stuck_from := Vector2.ZERO
 
 var wait_for_map_sync = .1
 
@@ -263,8 +273,13 @@ func _physics_frame(dt):
 	# distant NPC has nothing to get stuck on.
 	if not scripted and not _distant and going_to_position and not _combat_target() \
 			and (velocity.length() < STUCK_VELOCITY_THRESHOLD or _steer_blocked):
+		if stuck_timer <= 0.0 or (not _steer_blocked \
+				and global_position.distance_to(_stuck_from) > STUCK_RADIUS):
+			stuck_timer = 0.0
+			_stuck_from = global_position
 		var was_stuck := stuck_timer
-		stuck_timer += dt
+		if _steer_blocked or not _turning_tank():
+			stuck_timer += dt
 		# Tier 1: soft reset, once. If the behaviour's fresh target still
 		# doesn't move it, the timer keeps climbing toward Tier 2.
 		if was_stuck < STUCK_RESET_TIME and stuck_timer >= STUCK_RESET_TIME:
@@ -736,6 +751,10 @@ func should_attack(target) -> bool:
 
 	# Always attack traitors — they flagged then shot us
 	if rel.is_traitor:
+		return true
+
+	# Entities are monsters: always fair game, no Flag and no odds to weigh.
+	if target.is_in_group("entity"):
 		return true
 
 	# Target's Flag is up — personality decides
@@ -3206,6 +3225,13 @@ func _reset_unstick() -> void:
 	_progress_has_pos = false
 
 
+# Whether it is a tank turning on the spot: it hardly drives until its
+# chassis faces its way (Mecha.apply_movement).
+func _turning_tank() -> bool:
+	return movement_type == "tank" and chosen_dir != Vector2.ZERO \
+			and absf(tank_move_target.rotated(deg_to_rad(270.0)).angle_to(chosen_dir)) > STUCK_TANK_TURN
+
+
 func _track_progress(dt: float, in_combat := false) -> void:
 	_unstick_since += dt
 	if in_combat:
@@ -3528,6 +3554,8 @@ const DODGE_CHANCE_MAX := 0.5
 const GAP_CLOSE_RATE := 0.35
 
 var _cruising := false
+# Too hot to sprint until it has cooled (cool_to_sprint).
+var _sprint_hot := false
 var _last_dash_ms := -100000
 
 
@@ -3585,6 +3613,20 @@ func _make_vents() -> void:
 			var vent: GPUParticles2D = HEAT_VENT.instantiate()
 			node.add_child(vent)
 			_vents.append(vent)
+
+
+## Whether it is cool enough to sprint: until `limit` of its overheat
+## temperature, then not again until it is back under SPRINT_HEAT_START.
+## Stopping a sprint holds the mecha still for a moment and adds heat
+## (Mecha.stop_sprinting), so one that sprinted again as soon as it was under
+## the limit would stop and start on the spot, never cooling.
+func cool_to_sprint(limit := SPRINT_HEAT_STOP) -> bool:
+	var heat := heat_ratio()
+	if heat >= limit:
+		_sprint_hot = true
+	elif heat < SPRINT_HEAT_START:
+		_sprint_hot = false
+	return not _sprint_hot
 
 
 func _cruise_sprint(goal: Vector2, foe) -> bool:

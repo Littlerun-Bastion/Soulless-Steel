@@ -44,6 +44,7 @@ func run_tests() -> void:
 	await case("searching, it uses the drone or flare it carries", _test_search_tools)
 	await case("overheating: disengage with smoke, a decoy and a mine, over once cool", _test_disengage)
 	await case("too hot to fire: it vents steam and says so, until it has cooled", _test_venting)
+	await case("its own heat never makes it bolder; a target it has seen glowing does", _test_heat_nerve)
 	await case("a Professional holds a poor shot; hot guns fire in bursts", _test_discipline)
 	await case("an NPC with nothing to fight shoots an enemy ward it sees", _test_devices)
 
@@ -374,6 +375,29 @@ func _test_engage_unseen() -> void:
 	check_eq(behaviour.stance, "attack", "in range, a Hunter goes straight to the attack")
 	check(behaviour.point_of_interest is Vector2 and behaviour.point_of_interest.distance_to(Vector2(900, 0)) <= behaviour.SEARCH_RADIUS,
 			"it heads for where it last saw the target (%s), not on to its roam point" % str(behaviour.point_of_interest))
+
+
+func _test_heat_nerve() -> void:
+	await _setup()
+	var enemy := _enemy(Vector2.ZERO, Personality.Type.PROFESSIONAL)
+	var foe := _foe(Vector2(1200, 0), enemy)
+	var behaviour = enemy.logic.behaviour
+	enemy.current_target = foe
+	foe.external_temp = foe.overheat_temp * 0.9
+	check_eq(behaviour.heat_diff(enemy), 0, "it can't tell how hot a target it has never seen is")
+	enemy.knowledge.see(foe, foe.global_position)
+	check_eq(behaviour.heat_diff(enemy), 1, "cool, against a target it sees glowing: bolder")
+	foe.external_temp = 0.0
+	check_eq(behaviour.heat_diff(enemy), 1, "it goes by how the target looked when last seen")
+	foe.internal_temp = foe.overheat_temp * 0.9
+	enemy.knowledge.see(foe, foe.global_position)
+	check_eq(behaviour.heat_diff(enemy), 0, "heat inside the target doesn't show")
+	foe.internal_temp = 0.0
+	enemy.internal_temp = enemy.overheat_temp * 0.6
+	enemy.external_temp = enemy.overheat_temp * 0.6
+	check_eq(behaviour.heat_diff(enemy), 0, "much hotter than its target: no bolder for it")
+	enemy.internal_temp = enemy.overheat_temp * 0.95
+	check(behaviour.heat_diff(enemy) < 0, "and too hot, it holds back")
 
 
 func _test_disengage() -> void:

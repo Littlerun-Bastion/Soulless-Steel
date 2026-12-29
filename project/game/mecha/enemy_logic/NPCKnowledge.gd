@@ -242,6 +242,7 @@ func see(body, position: Vector2, velocity := Vector2.ZERO) -> Dictionary:
 	var contact := contacts.report(body, ContactStore.kind_of(body), position, "sight", npc.SIGHT_CONTACT_TTL)
 	contact.velocity = velocity
 	if body is Mecha:
+		contact.heat = body.external_temp / body.overheat_temp if body.overheat_temp > 0.0 else -1.0
 		if contacts.now - float(contact.get("health_time", -INF)) >= HEALTH_REFRESH:
 			contact.health_time = contacts.now
 			contact.health = _structural_health(body)
@@ -364,6 +365,13 @@ func health_of(body) -> float:
 	if contact.is_empty():
 		return 1.0
 	return float(contact.health)
+
+
+## How hot `body` looked when last seen: its outside temperature as a share of
+## its overheat temperature, or -1 if this NPC hasn't seen it.
+func heat_of(body) -> float:
+	var contact := best(body)
+	return float(contact.heat) if contact.has("heat") else -1.0
 
 
 ## The living bodies in sight right now.

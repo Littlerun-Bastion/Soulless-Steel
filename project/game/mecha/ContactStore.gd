@@ -103,11 +103,13 @@ const WEDGE_BAND_JITTER := 0.25
 ## Placeholder.
 const UNKNOWN_RANGE_ESTIMATE := 3000.0
 ## Details a report may carry on the contact, with their defaults when a
-## report leaves them out: the body's velocity as seen, and how whole it
-## looked (its structural health, for NPC aggression).
+## report leaves them out: the body's velocity as seen, how whole it looked
+## (its structural health) and how hot (its outside temperature, as a share
+## of its overheat temperature; -1 not seen), both for NPC aggression.
 const DETAIL_DEFAULTS := {
 	"velocity": Vector2.ZERO,
 	"health": 1.0,
+	"heat": -1.0,
 }
 
 ## Seconds a ghost stays in this store. An NPC's store keeps its memories

@@ -22,7 +22,12 @@ const WEAPON_RECOIL_MOD = .9
 const CHASSIS_SPEED = 20
 const SPRINTING_COOLDOWN_SPEED = 2
 const SPRINTING_ACC_MOD = 0.2
-const ENTERING_BUILDING_SPEED_MOD = .96
+## At a building's edge or inside it, a mecha loses ENTERING_BUILDING_SLOW_RATE
+## of its pace every tick (1/60 s) until it is down to
+## ENTERING_BUILDING_SPEED_MOD of its speed, and gets it back at the same rate
+## once it is out (building_slow).
+const ENTERING_BUILDING_SPEED_MOD := 0.5
+const ENTERING_BUILDING_SLOW_RATE := 0.04
 const FREEZING_SPEED_MOD = .95
 ## Over weight_capacity (both in tonnes), speed is divided by
 ## (total weight / capacity) times this.
@@ -291,6 +296,8 @@ var cur_mode = MODES.NEUTRAL
 var arena = false
 var is_inside_building = false
 var is_entering_building = false
+# The share of its speed a building leaves it (_update_building_slow).
+var building_slow := 1.0
 var is_exposed = false
 var _last_component_explosion_ms := {}  # part_name -> Time.get_ticks_msec() of last spawn; throttles VFX spam
 var _last_shield_particle_amount: int = -1  # Caches the previous shield particle amount so we only reassign on change — writing GPUParticles2D.amount reallocates GPU buffers and causes a micro-stutter.
@@ -1024,9 +1031,18 @@ func apply_movement_modifiers(speed):
 			speed /= (total_weight / weight_capacity) * OVERWEIGHT_SPEED_MOD
 	if has_status("freezing"):
 		speed *= FREEZING_SPEED_MOD
-	if is_entering_building:
-		speed *= ENTERING_BUILDING_SPEED_MOD
 	return speed
+
+
+# Eases building_slow down at a building and back up away from one. It scales
+# the target speed in apply_movement(), once, whatever the movement type, so
+# every mecha ends up equally slowed.
+func _update_building_slow(dt: float) -> void:
+	var step := pow(1.0 - ENTERING_BUILDING_SLOW_RATE, dt * 60.0)
+	if is_entering_building:
+		building_slow = maxf(building_slow * step, ENTERING_BUILDING_SPEED_MOD)
+	else:
+		building_slow = minf(building_slow / step, 1.0)
 
 func die(source_info, weapon_name):
 	if is_dead:
@@ -2456,6 +2472,7 @@ func apply_movement(dt, direction):
 				direction.x = 0
 			direction.y = min(direction.y, 0.0)
 	driving = direction != Vector2.ZERO
+	_update_building_slow(dt)
 	var target_move_acc = clamp(move_acc*dt, 0, 1)
 	var target_speed = direction.normalized() * (max_speed * throttle) * get_entity_slow()
 	var mult = 1.0
@@ -2476,6 +2493,7 @@ func apply_movement(dt, direction):
 				node.emitting = false
 			ChassisSprintGlow.visible = false
 			Particle.grind[1].emitting = false
+	target_speed *= building_slow
 	if movement_type == "free":
 		if direction.length() > 0:
 			moving = true
@@ -2529,7 +2547,7 @@ func apply_movement(dt, direction):
 				tank_move_target = tank_move_target.rotated(deg_to_rad(turn))
 				global_rotation_degrees += turn
 			target_speed = rotated_tank_move_target * min(max_speed, (max_speed * mult/1.5 * pow(rotated_tank_move_target.dot(direction),3.0)))
-			target_speed *= WHEELS_SPEED_FACTOR * npc_tank_pace * get_entity_slow()
+			target_speed *= WHEELS_SPEED_FACTOR * npc_tank_pace * get_entity_slow() * building_slow
 			velocity = lerp(velocity, target_speed, target_move_acc)
 			increase_heat(get_chassis_move_heat() * throttle * dt)
 			move(apply_movement_modifiers(velocity))
@@ -2550,7 +2568,7 @@ func apply_movement(dt, direction):
 				var _thrust_max_speed = get_stat("thrust_max_speed")
 				if target_speed.length() > (target_speed.normalized() * _thrust_max_speed).length():
 					target_speed = target_speed.normalized() * _thrust_max_speed * WHEELS_SPEED_FACTOR
-			target_speed *= get_entity_slow()
+			target_speed *= get_entity_slow() * building_slow
 			var target_rotation_acc = apply_movement_modifiers(get_chassis_rotation_acc() * 50)
 			if direction.y == 0:
 				target_rotation_acc *= 2

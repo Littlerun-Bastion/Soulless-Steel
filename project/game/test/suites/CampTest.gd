@@ -6,7 +6,8 @@ extends TestSuite
 # wake reach, and not before; with everyone gone it goes back to sleep,
 # keeping its survivors' hp and losses, while a hunting member keeps it
 # awake; a cleared camp never comes back. The awake budget holds members
-# back until the camp next sleeps. A sweep counts dormant camps, and they
+# back until the camp next sleeps; part of it is kept for the player's
+# camps, and idle ones far off make way for those. A sweep counts dormant camps, and they
 # wake up listening for it. A distant NPC fights a dormant pack on paper:
 # hits on the NPC, members killed, and their carcasses there when it wakes.
 # Loose Entities nobody is near become a camp. Encounters: gunfire at the
@@ -95,6 +96,8 @@ func run_tests() -> void:
 	await case("with everyone gone it sleeps with its losses; a cleared camp never comes back", _test_sleep_keeps_losses)
 	await case("a hunting member keeps its camp awake", _test_hunting_stays)
 	await case("the awake budget holds members back until the camp sleeps", _test_budget)
+	await case("a camp only an NPC is near wakes whole or waits, short of the reserve", _test_reserve)
+	await case("an idle camp far off makes way for the player's; a hunting one doesn't", _test_make_room)
 	await case("a sweep counts dormant camps, and they wake up listening for it", _test_sweep)
 	await case("a distant NPC fights a dormant pack on paper; the dead lie there when it wakes", _test_paper_fight)
 	await case("loose Entities nobody is near become a camp", _test_adopt)
@@ -307,6 +310,65 @@ func _test_budget() -> void:
 	_field.awake_budget = 0
 	_field.update()
 	check(pinned.state == Camp.State.AWAKE and pinned.roster.is_empty(), "a pinned camp wakes whole, whatever the budget")
+
+
+# An NPC in full simulation, held still, `at` a camp.
+func _passerby(at: Vector2) -> Mecha:
+	var npc := _make_enemy(_design(), "Passerby", at)
+	npc.set_pause(true)
+	npc._set_distant(false)
+	return npc
+
+
+func _test_reserve() -> void:
+	_field.awake_budget = 6
+	_field.awake_reserve = 3
+	var far := Vector2(0.0, _reach() + 20000.0)
+	_passerby(far)
+	var pack := _field.add_camp(Camp.PACK, far, 4, 1)
+	var fisher := _field.add_camp(Camp.FISHER, far)
+	_field.update()
+	check_eq(pack.state, Camp.State.DORMANT, "a pack of four only an NPC is near waits: three may be out there")
+	check_eq(pack.roster.size(), 4, "none of it is on the map")
+	check_eq(fisher.state, Camp.State.AWAKE, "a lone Fisher fits, and wakes")
+	var near := _field.add_camp(Camp.PACK, Vector2(_reach() - 500.0, 0.0), 5, 1)
+	_field.update()
+	check(near.state == Camp.State.AWAKE and near.roster.is_empty(), "the player's pack of five gets the reserve, and wakes whole")
+
+
+func _test_make_room() -> void:
+	_field.awake_budget = 5
+	_field.awake_reserve = 0
+	var far := Vector2(0.0, _reach() + 20000.0)
+	_passerby(far)
+	var idle := _field.add_camp(Camp.PACK, far, 4, 1)
+	_field.update()
+	check_eq(idle.living().size(), 4, "(an NPC woke a pack far off)")
+	for e in idle.living():
+		e.set_pause(true)
+		e.target = null
+	var near := _field.add_camp(Camp.PACK, Vector2(_reach() - 500.0, 0.0), 4, 1)
+	_field.update()
+	check(near.state == Camp.State.AWAKE and near.roster.is_empty(), "the player's pack wakes whole")
+	check(idle.state == Camp.State.DORMANT and idle.roster.size() == 4, "the one far off went to sleep for it, with all its members")
+	check(_living().size() <= _field.awake_budget, "within the budget")
+	for k in 4:
+		_field.update()
+	check_eq(idle.state, Camp.State.DORMANT, "and it stays asleep while there is no room")
+
+	for e in near.living():
+		e.die()
+	_field.update()
+	_field.update()
+	check_eq(idle.living().size(), 4, "(with room again it wakes)")
+	for e in idle.living():
+		e.set_pause(true)
+		e.target = null
+	idle.living()[0].target = _mecha(far + Vector2(500.0, 0.0))
+	var next := _field.add_camp(Camp.PACK, Vector2(_reach() - 500.0, 0.0), 4, 1)
+	_field.update()
+	check_eq(idle.living().size(), 4, "a pack after prey stays on the map")
+	check_eq(next.living().size(), 1, "and the player's gets what room is left")
 
 
 func _test_sweep() -> void:

@@ -110,20 +110,30 @@ extends Node
 # fight under way at one of encounter_sites spots laid out over the map at
 # the start, encounter_min_distance..encounter_max_distance px from the
 # player but always within earshot of its gunfire (encounter_reach), at a
-# new spot in that ring when no laid-out one is (CampField.add_site); at
-# most max_armed_encounters fights going at once (one that is over doesn't
-# count, CampField.fighting_encounters). Once a check interval, an
+# new spot in that ring when no laid-out one is (CampField.add_site), never
+# where someone would wake it at once nor near where one was in the last
+# encounter_site_rest s (CampField.encounter_spot_test); at most
+# max_armed_encounters fights going at once (one that is over, or that the
+# player found, doesn't count; one someone else woke does until it would
+# have been over: _running_fights), and none begins while
+# max_npcs_for_encounter NPCs or more are on the map. Once a check interval, an
 # encounter is armed with a chance of the pressure (TensionMeter.pressure)
 # times encounter_chance, if the pressure is at least min_encounter_pressure.
 # A site's district decides the kind: duel_chance of a duel (two NPCs),
-# else a hunt (an NPC and a Coyote pack). awake_entity_budget is the most
-# Entities on the map before a waking camp holds members back. Placeholders.
+# else a hunt (an NPC and a Coyote pack), or a duel when the pack wouldn't
+# fit on the map (CampField.fits_hunt). awake_entity_budget is the most
+# Entities on the map before a waking camp holds members back;
+# awake_entity_reserve of it is for camps near the player and encounters
+# only. Placeholders.
 @export_group("Camps")
 @export var awake_entity_budget: int = 24
+@export var awake_entity_reserve: int = 8
 @export var encounter_sites: int = 30
 @export var encounter_min_distance: float = 6000.0
 @export var encounter_max_distance: float = 24000.0
+@export var encounter_site_rest: float = 300.0
 @export var max_armed_encounters: int = 2
+@export var max_npcs_for_encounter: int = 20
 @export var encounter_check_interval: float = 10.0
 @export var min_encounter_pressure: float = 0.2
 @export var encounter_chance: float = 0.5
@@ -199,10 +209,13 @@ var _roamer_index: int = 0
 ## Seconds since the player last landed a hit on an NPC or an Entity
 ## (notify_player_landed_hit).
 var time_since_player_landed_hit: float = 999.0
-# Encounters someone else woke before the player got there: {"position",
-# "until" (elapsed)}. The player coming upon one in time counts as finding
-# it (_check_unfound).
+# Encounters someone else woke before the player got there: {"camp",
+# "position", "until" (elapsed)}. The player coming upon one in time counts
+# as finding it (_check_unfound).
 var _unfound: Array[Dictionary] = []
+# The encounters that count as going on: {"camp", "until" (CampField's
+# clock)}. See _running_fights.
+var _fights: Array[Dictionary] = []
 
 
 func start(arena_ref) -> void:
@@ -213,6 +226,8 @@ func start(arena_ref) -> void:
 		camps.name = "Camps"
 		add_child(camps)
 		camps.setup(arena, awake_entity_budget)
+		camps.awake_reserve = awake_entity_reserve
+		camps.site_rest = encounter_site_rest
 		camps.camp_woken.connect(_on_camp_woken)
 	# Hits on the player's components end a lull (the redirect timer, the
 	# tension).
@@ -328,7 +343,8 @@ func _pick_initial_spot(min_distance: float):
 # A random spot min_distance..max_distance px from the player (INF: anywhere
 # on the map), outside its sight, on open ground and away from the exits;
 # null after SPOT_TRIES tries, or on a map that can't tell open ground.
-func _pick_open_spot(min_distance: float, max_distance: float):
+# `accept` (point -> bool), when given, has to say yes to it too.
+func _pick_open_spot(min_distance: float, max_distance: float, accept := Callable()):
 	if not is_instance_valid(arena) or not arena.has_method("is_spawn_spot_open") \
 			or not is_instance_valid(arena.player):
 		return null
@@ -342,7 +358,8 @@ func _pick_open_spot(min_distance: float, max_distance: float):
 		else:
 			var r := sqrt(randf_range(min_distance * min_distance, max_distance * max_distance))
 			p = from + Vector2.from_angle(randf() * TAU) * r
-		if not _in_player_sight(p) and arena.is_spawn_spot_open(p) and not arena.is_near_exit(p):
+		if not _in_player_sight(p) and arena.is_spawn_spot_open(p) and not arena.is_near_exit(p) \
+				and (not accept.is_valid() or accept.call(p)):
 			return p
 	return null
 
@@ -847,7 +864,7 @@ func encounter_reach() -> float:
 func _try_arm_encounter() -> void:
 	if not is_instance_valid(arena) or not is_instance_valid(arena.player):
 		return
-	if camps.fighting_encounters().size() >= max_armed_encounters:
+	if _running_fights() >= max_armed_encounters or _alive_npc_count() >= scaled_npcs(max_npcs_for_encounter):
 		return
 	var pressure := tension.pressure(_player_wholeness())
 	if pressure < min_encounter_pressure or randf() >= pressure * encounter_chance:
@@ -855,23 +872,39 @@ func _try_arm_encounter() -> void:
 	var site = _encounter_site()
 	if site == null:
 		return
-	var kind := Camp.DUEL if randf() < float(duel_chance.get(site.district, 0.3)) else Camp.HUNT
-	camps.arm_encounter(kind, site, pressure)
+	var kind := Camp.DUEL if randf() < float(duel_chance.get(site.district, 0.3)) \
+			or not camps.fits_hunt(pressure) else Camp.HUNT
+	var camp := camps.arm_encounter(kind, site, pressure)
+	_fights.append({"camp": camp, "until": camp.armed_at + camp.duration})
 	encounters_armed += 1
 	if Debug.get_setting("verbose_logging"):
 		print("[ExpeditionDirector] a ", kind, " began at ", site.position, " (", site.district, ", pressure ",
 				"%.2f" % pressure, ")")
 
 
+# How many encounters count as going on: those whose fight's time isn't up
+# yet, whoever woke them, but the ones the player found.
+func _running_fights() -> int:
+	_fights = _fights.filter(func(f): return float(f.until) > camps.clock)
+	return _fights.size()
+
+
+func _end_fight(camp: Camp) -> void:
+	_fights = _fights.filter(func(f): return f.camp != camp)
+
+
 # A free site in the ring out to encounter_reach, out of the player's
-# sight: a laid-out one, else a new one on open ground there
-# (CampField.add_site). Null when neither is found.
+# sight, where nothing would wake it at once (CampField.encounter_spot_test):
+# a laid-out one, else a new one on open ground there (CampField.add_site).
+# Null when neither is found.
 func _encounter_site():
 	var from: Vector2 = arena.player.global_position
-	var site = camps.pick_site(from, encounter_min_distance, encounter_reach())
-	if site != null and not _in_player_sight(site.position):
+	var free := camps.encounter_spot_test()
+	var site = camps.pick_site(from, encounter_min_distance, encounter_reach(),
+			func(p): return not _in_player_sight(p) and free.call(p))
+	if site != null:
 		return site
-	var spot = _pick_open_spot(encounter_min_distance, encounter_reach())
+	var spot = _pick_open_spot(encounter_min_distance, encounter_reach(), free)
 	if spot == null:
 		return null
 	return camps.add_site(spot)
@@ -884,9 +917,10 @@ func _on_camp_woken(camp: Camp, was_encounter: bool, by_player: bool) -> void:
 	if not was_encounter:
 		return
 	if by_player:
+		_end_fight(camp)
 		tension.found_encounter()
 	else:
-		_unfound.append({"position": camp.site, "until": elapsed + CampField.ABANDON_TIME})
+		_unfound.append({"camp": camp, "position": camp.site, "until": elapsed + CampField.ABANDON_TIME})
 
 
 func _check_unfound() -> void:
@@ -898,6 +932,7 @@ func _check_unfound() -> void:
 			_unfound.remove_at(k)
 		elif camps.noticed_by_player(entry.position):
 			_unfound.remove_at(k)
+			_end_fight(entry.camp)
 			tension.found_encounter()
 
 

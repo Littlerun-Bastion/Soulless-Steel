@@ -4,7 +4,10 @@ extends "res://game/test/suites/CampTest.gd"
 # quiet, on CampTest's stand-in arena with a real CampField. Every encounter
 # the tension arms is within earshot of the player, and its gunfire reaches
 # it: at a laid-out site when one is in range, else at a new spot in the
-# ring. A fight that is over frees its slot for a new one. Only the player
+# ring, never where someone would wake it at once or where one just was. A
+# fight that is over frees its slot for a new one; one an NPC woke keeps it
+# until then. None begins on a map full of NPCs, and a hunt only when its
+# pack fits. Only the player
 # finding an encounter eases the tension (an NPC waking it doesn't, until
 # the player comes upon it). The redirect waits for a lull by the tension's
 # clock (time out of a fight), and landing a hit counts as a fight. A roamer
@@ -20,6 +23,10 @@ func run_tests() -> void:
 	await case("every encounter is within earshot, and the player hears its gunfire", _test_earshot)
 	await case("a laid-out site in range is used before a new one is made", _test_laid_out_site)
 	await case("a fight that is over frees its slot for a new one", _test_slot_freed)
+	await case("none begins where an NPC would wake it at once", _test_undisturbed)
+	await case("one an NPC woke keeps its slot for its fight's time, and its site rests", _test_slot_kept)
+	await case("none begins while the map is full of NPCs", _test_npc_limit)
+	await case("with no room for a pack it is a duel", _test_no_empty_hunt)
 	await case("only the player finding an encounter eases the tension", _test_found_by_player)
 	await case("the redirect waits for a lull out of a fight; landing a hit is a fight", _test_quiet_clock)
 	await case("a roamer sent toward the player hears no gunfire on the way", _test_sent_roamer)
@@ -92,6 +99,82 @@ func _test_slot_freed() -> void:
 	_director._try_arm_encounter()
 	check_eq(_field.armed_encounters().size(), 2, "once it is over a new one starts, while the old one waits to be given up")
 	check_eq(_field.fighting_encounters().size(), 1, "and that one is fighting")
+
+
+func _test_undisturbed() -> void:
+	var at := Vector2(_director.encounter_min_distance + 1000.0, 0.0)
+	_field.lay_out_sites([at])
+	_passerby(at + Vector2(1000.0, 0.0))
+	_director.max_armed_encounters = 100
+	for k in 8:
+		_director._try_arm_encounter()
+	var armed: Array = _field.armed_encounters()
+	check_eq(armed.size(), 8, "one starts at every try, elsewhere")
+	check(not _field.sites[0].used, "never at the site the NPC is at")
+	_field.update()
+	check_eq(_field.armed_encounters().size(), armed.size(), "and nobody wakes any of them at once")
+	for k in 12:
+		_passerby(Vector2.from_angle(TAU * k / 12.0) * 7500.0)
+	var before: int = _director.encounters_armed
+	for k in 5:
+		_director._try_arm_encounter()
+	check_eq(_director.encounters_armed, before, "with NPCs all round, none begins")
+
+
+func _test_slot_kept() -> void:
+	_director.max_armed_encounters = 1
+	var at := Vector2(_director.encounter_min_distance + 1000.0, 0.0)
+	_field.lay_out_sites([at])
+	_director._try_arm_encounter()
+	_passerby(at + Vector2(500.0, 0.0))
+	_field.update()
+	check(_field.armed_encounters().is_empty(), "(an NPC woke it)")
+	# Everyone there leaves, so only the site's rest keeps it from use.
+	for npc in _arena.mechas.duplicate():
+		if npc != _player:
+			_arena.mechas.erase(npc)
+			npc.queue_free()
+	_director._try_arm_encounter()
+	check_eq(_director.encounters_armed, 1, "no other begins while its fight would still go on")
+	_field.clock += CampField.ENCOUNTER_DURATION
+	for k in 5:
+		_director._try_arm_encounter()
+		_field.clock += CampField.ENCOUNTER_DURATION / 5.0
+	check_eq(_director.encounters_armed, 2, "after that, one does")
+	check(not _field.sites[0].used and _distance_to(_field.armed_encounters()[0], at) >= CampField.SITE_REST_RADIUS,
+			"not where the last one was")
+	check(not _field.encounter_spot_test().call(at), "which rests")
+	_field.clock += _field.site_rest
+	check(_field.encounter_spot_test().call(at), "and can be used again later")
+
+
+func _distance_to(camp: Camp, point: Vector2) -> float:
+	return camp.site.distance_to(point)
+
+
+func _test_npc_limit() -> void:
+	_director.max_npcs_for_encounter = 2
+	for k in 2:
+		_passerby(Vector2(-30000.0, 3000.0 * k))
+	_director._try_arm_encounter()
+	check_eq(_director.encounters_armed, 0, "at the limit none begins")
+	_director.max_npcs_for_encounter = 3
+	_director._try_arm_encounter()
+	check_eq(_director.encounters_armed, 1, "below it one does")
+
+
+func _test_no_empty_hunt() -> void:
+	for district in _director.duel_chance:
+		_director.duel_chance[district] = 0.0
+	_director.max_armed_encounters = 100
+	_field.awake_budget = CampField.hunt_size(1.0) * 2 - 1
+	_director._try_arm_encounter()
+	check_eq(_field.armed_encounters()[0].kind, Camp.HUNT, "with room for its pack it is a hunt")
+	_director._try_arm_encounter()
+	check_eq(_field.armed_encounters()[1].kind, Camp.DUEL, "with that pack's room taken, the next is a duel")
+	_player.global_position = _field.armed_encounters()[0].site
+	_field.update()
+	check(_living().size() > 0, "the hunt's pack is there when the player comes")
 
 
 func _test_found_by_player() -> void:

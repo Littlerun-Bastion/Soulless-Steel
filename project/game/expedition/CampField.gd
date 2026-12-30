@@ -19,7 +19,11 @@ extends Node
 # its members wake up listening for it (Entity.hears_sweeps).
 # A camp wakes with at most awake_budget Entities on the map in all (the
 # rest of its roster waits, and joins it when it next sleeps); a pinned
-# camp always wakes whole.
+# camp always wakes whole. awake_reserve of the budget is kept for the camps
+# the player would notice (noticed_by_player) and for encounters: one only
+# others notice stays dormant until it fits whole in the rest. When the
+# budget is too full for the former, the idle camps farthest from the player
+# go to sleep early to make room (_make_room, _idle_camps).
 #
 # Sleeping: an awake camp goes back to sleep once nothing that would wake it
 # has been within its wake reach plus SLEEP_SLACK of its members for
@@ -38,7 +42,9 @@ extends Node
 # camp's remains. Tick swarms don't fight on paper.
 #
 # Encounters (Camp.HUNT, Camp.DUEL) are armed by the director's tension at
-# one of the sites laid out at the start (lay_out_sites; arm_encounter).
+# one of the sites laid out at the start (lay_out_sites; arm_encounter),
+# where nothing would wake it at once and no other was in the last site_rest
+# s (encounter_spot_test).
 # Their fight runs on its own clock: while it lasts, gunfire sounds at the
 # site every GUNFIRE_INTERVAL s (NPCs and creatures hear it as they hear any
 # shot, and the player gets its sound wedge). When it wakes, the NPCs and
@@ -103,6 +109,8 @@ const HUNT_PACK_LOSS := 0.6
 const HUNT_NPC_WIN := 0.6
 ## An encounter's NPCs stand this far apart (px), its pack round them.
 const ENCOUNTER_GAP := 700.0
+## No new encounter within this many px of a site still resting (site_rest).
+const SITE_REST_RADIUS := 2000.0
 ## Roamers (placeholders): paper walking speed (px/s), the chance a loud
 ## sound in earshot draws one, the most pips of paper hits kept per mecha,
 ## and how far apart a squad's mechas stand (px).
@@ -119,10 +127,15 @@ const ENEMY_SCRIPT = preload("res://game/mecha/Enemy.gd")
 
 var arena = null
 var camps: Array[Camp] = []
-## Encounter sites: {"position": Vector2, "district": String, "used": bool}.
+## Encounter sites: {"position": Vector2, "district": String, "used": bool,
+## "rest_until": when (clock) it can be used again}.
 var sites: Array[Dictionary] = []
 ## Entities on the map at most before a camp holds members back.
 var awake_budget := 24
+## How much of awake_budget only the player's camps and encounters may use.
+var awake_reserve := 8
+## Seconds a site rests after its encounter.
+var site_rest := 300.0
 var clock := 0.0
 
 var _tick_timer := 0.0
@@ -168,7 +181,7 @@ func update() -> void:
 			Camp.State.DORMANT:
 				if camp.kind == Camp.ROAMER and not _travel(camp, TICK):
 					continue
-				if _watched(camp.site, wakers, 0.0):
+				if _watched(camp.site, wakers, 0.0) and _can_wake(camp, wakers):
 					wake(camp)
 			Camp.State.AWAKE:
 				if camp.kind == Camp.ROAMER:
@@ -273,15 +286,76 @@ func _watched(point: Vector2, wakers: Array, slack: float, own: Array = []) -> b
 ## head's sight plus WAKE_MARGIN) or one of its devices', or near its screen.
 ## Other NPCs' reach doesn't count.
 func noticed_by_player(point: Vector2) -> bool:
+	return _player_notices(point, _wakers(), 0.0)
+
+
+# noticed_by_player, given the _wakers, with `slack` px more reach.
+func _player_notices(point: Vector2, wakers: Array, slack: float) -> bool:
 	var player = arena.get("player")
 	if not is_instance_valid(player) or player.is_dead:
 		return false
-	for w in _wakers():
+	for w in wakers:
 		if w[2] == player or (w[2] is Device and w[2].owner_mecha == player):
-			var r: float = w[1]
+			var r: float = w[1] + slack
 			if point.distance_squared_to(w[0]) < r * r:
 				return true
-	return MapSenses.screen_rect(player, WAKE_MARGIN).has_point(point)
+	return MapSenses.screen_rect(player, WAKE_MARGIN + slack).has_point(point)
+
+
+# ---- The budget ----
+
+# Entities that can still go on the map: out of the whole budget for a camp
+# with `priority` (the player's and encounters), else short of awake_reserve.
+func _room(priority: bool) -> int:
+	return maxi(awake_budget - (0 if priority else awake_reserve) - _awake_count(), 0)
+
+
+# Whether dormant `camp`, noticed by something in `wakers`, can go on the map
+# now, having made room for it if it comes first. An encounter always can:
+# its NPCs have to be there.
+func _can_wake(camp: Camp, wakers: Array) -> bool:
+	if camp.pinned or camp.roster.is_empty():
+		return true
+	if camp.is_encounter() or _player_notices(camp.site, wakers, 0.0):
+		_make_room(camp.roster.size(), wakers)
+		return camp.is_encounter() or _room(true) > 0
+	return camp.roster.size() <= _room(false)
+
+
+# Puts idle camps to sleep, the farthest from the player first, until `count`
+# more Entities fit in the budget or none is left.
+func _make_room(count: int, wakers: Array) -> void:
+	var missing := count - _room(true)
+	if missing <= 0:
+		return
+	var player = arena.get("player")
+	var from: Vector2 = player.global_position if is_instance_valid(player) else Vector2.ZERO
+	var idle := _idle_camps(wakers)
+	idle.sort_custom(func(a, b): return a.living()[0].global_position.distance_squared_to(from) \
+			> b.living()[0].global_position.distance_squared_to(from))
+	for camp in idle:
+		if missing <= 0:
+			return
+		missing -= camp.living().size()
+		sleep(camp)
+
+
+# The awake camps of Entities that can be put to sleep early: none of their
+# members is hunting, frenzied, an NPC's target or near where the player
+# would notice it.
+func _idle_camps(wakers: Array) -> Array:
+	var targets := {}
+	if arena.has_method("get_mechas"):
+		for m in arena.get_mechas():
+			var target = m.get("valid_target") if is_instance_valid(m) else null
+			if is_instance_valid(target):
+				targets[target] = true
+	return camps.filter(func(camp):
+		if camp.state != Camp.State.AWAKE or camp.kind == Camp.ROAMER or camp.pinned:
+			return false
+		var living: Array = camp.living()
+		return not living.is_empty() and not living.any(func(e): return is_instance_valid(e.target) \
+				or e.get("frenzied") == true or targets.has(e) or _player_notices(e.global_position, wakers, SLEEP_SLACK)))
 
 
 # ---- Waking ----
@@ -308,7 +382,7 @@ func wake(camp: Camp) -> void:
 
 # The roster on the map, within the budget, as one pack when it is Coyotes.
 func _put_members(camp: Camp) -> Array:
-	var room := INF if camp.pinned else float(maxi(awake_budget - _awake_count(), 0))
+	var room := INF if camp.pinned else float(_room(true))
 	var placed := []
 	var held: Array[Dictionary] = []
 	for entry in camp.roster:
@@ -629,16 +703,46 @@ func lay_out_sites(points: Array) -> void:
 func add_site(point: Vector2) -> Dictionary:
 	var field := BuildingField.find(arena)
 	var districts: MapDistricts = field.districts if field != null else null
-	var site := {"position": point, "district": districts.name_at(point) if districts != null else "residential", "used": false}
+	var site := {"position": point, "district": districts.name_at(point) if districts != null else "residential", "used": false, "rest_until": -INF}
 	sites.append(site)
 	return site
 
 
-## An unused site `min_distance`..`max_distance` px from `from`, or null.
-func pick_site(from: Vector2, min_distance: float, max_distance: float):
+## An unused site `min_distance`..`max_distance` px from `from` whose
+## position `accept` (a Callable, any when empty) says yes to, or null.
+func pick_site(from: Vector2, min_distance: float, max_distance: float, accept := Callable()):
 	var options := sites.filter(func(s): return not s.used \
-			and s.position.distance_to(from) >= min_distance and s.position.distance_to(from) <= max_distance)
+			and s.position.distance_to(from) >= min_distance and s.position.distance_to(from) <= max_distance \
+			and (not accept.is_valid() or accept.call(s.position)))
 	return options.pick_random() if not options.is_empty() else null
+
+
+## A test (point -> bool) for where an encounter can be armed now: nothing
+## there would wake it at once, and no site near it is resting (site_rest).
+func encounter_spot_test() -> Callable:
+	var wakers := _wakers()
+	var resting := sites.filter(func(s): return s.rest_until > clock)
+	return func(point: Vector2) -> bool:
+		return not _watched(point, wakers, 0.0) \
+				and not resting.any(func(s): return s.position.distance_to(point) < SITE_REST_RADIUS)
+
+
+## Coyotes in a hunt's pack at `intensity` (0 to 1).
+static func hunt_size(intensity: float) -> int:
+	return 3 + roundi(clampf(intensity, 0.0, 1.0) * 3.0)
+
+
+## Whether a hunt at `intensity` would find room for its whole pack, next to
+## the packs of the encounters already armed, idle camps making way.
+func fits_hunt(intensity: float) -> bool:
+	var need := hunt_size(intensity)
+	for camp in armed_encounters():
+		need += camp.roster.size()
+	var room := _room(true)
+	if need > room:
+		for camp in _idle_camps(_wakers()):
+			room += camp.living().size()
+	return need <= room
 
 
 ## Arms an encounter of `kind` at `site` (a sites entry): its fight starts
@@ -654,7 +758,7 @@ func arm_encounter(kind: String, site: Dictionary, intensity: float, designs: Ar
 		_encounter_count += 1
 		camp.mechas.append(_paper_mecha(design, "Camp_%d" % _encounter_count, side * (1 if k == 0 else -1)))
 	if kind == Camp.HUNT:
-		var size := 3 + roundi(clampf(intensity, 0.0, 1.0) * 3.0)
+		var size := hunt_size(intensity)
 		fill_pack(camp, size, 1 if size < 5 else 2)
 		for entry in camp.roster:
 			entry.offset = Vector2.from_angle(randf() * TAU) * randf_range(ENCOUNTER_GAP * 0.6, ENCOUNTER_GAP)
@@ -717,7 +821,9 @@ func _abandon(camp: Camp) -> void:
 
 func _free_site(camp: Camp) -> void:
 	if camp.has_meta(&"site"):
-		camp.get_meta(&"site").used = false
+		var site: Dictionary = camp.get_meta(&"site")
+		site.used = false
+		site.rest_until = clock + site_rest
 		camp.remove_meta(&"site")
 
 

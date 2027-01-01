@@ -327,11 +327,8 @@ func _check_fuses():
 	
 	# Check for proximity fuse trigger
 	if fuse_waiting == true:
-		var in_range_targets = $Fuse.get_overlapping_bodies()
-		for body in in_range_targets:
-			if not is_fuse_target(body):
-				in_range_targets.erase(body)
-			else:
+		for body in $Fuse.get_overlapping_bodies():
+			if is_fuse_target(body):
 				fuse(null, body, null, null)
 
 # Initialize projectile with data from weapon
@@ -919,12 +916,8 @@ func _on_explosion_body_exited(body):
 		explosion_targets.erase(body)
 
 # Handle fuse area exit - disable proximity trigger if no targets remain
-func _on_fuse_body_shape_exited(_body_rid, body, _body_shape_index, _local_shape_index):
-	var in_range = $Fuse.get_overlapping_bodies()
-	for i in in_range:
-		if not is_fuse_target(i):
-			in_range.erase(body)
-	if in_range == []:
+func _on_fuse_body_shape_exited(_body_rid, _body, _body_shape_index, _local_shape_index):
+	if not $Fuse.get_overlapping_bodies().any(is_fuse_target):
 		fuse_waiting = false
 
 func instance_trail():

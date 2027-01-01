@@ -310,27 +310,41 @@ func save_profile():
 	_write_save(Profile.get_save_data(), profile_path, backup_path)
 
 
+# Writes the backup, then the save, then deletes the backup. Each is checked
+# once written (_write_text), and a write that fails (a full disk) ends it
+# there, so one good file is always left: the old save, or the backup.
 func _write_save(data: Dictionary, save_path: String, save_backup_path: String) -> void:
-	#First save on a separate file as to avoid corruption
-	var backup_file := FileAccess.open(save_backup_path, FileAccess.WRITE)
-	if not backup_file:
-		push_error("Error trying to open backup profile whilst saving:" + str(FileAccess.get_open_error()))
+	var text := JSON.stringify(data)
+	# A backup left by a save that failed can be the only good file: then it
+	# is the backup already, and stays as it is until the save is written.
+	var backup_is_all := not _read_save(save_backup_path).is_empty() and _read_save(save_path).is_empty()
+	if not backup_is_all and not _write_text(save_backup_path, text):
+		push_error("Error trying to write the backup profile, the profile was not saved")
+		if FileAccess.file_exists(save_backup_path):
+			DirAccess.remove_absolute(save_backup_path)
 		return
-	backup_file.store_line(JSON.stringify(data))
-	backup_file.close()
-	
-	#Now save directly on official profile.save
-	var profile_file := FileAccess.open(save_path, FileAccess.WRITE)
-	if not profile_file:
-		push_error("Error trying to open profile whilst saving:" + str(FileAccess.get_open_error()))
+	if not _write_text(save_path, text):
+		push_error("Error trying to write the profile, its backup is kept")
 		return
-	profile_file.store_line(JSON.stringify(data))
-	profile_file.close()
-	
+
 	#If reached here, everything should be okay, lets delete the backup
 	var err := DirAccess.remove_absolute(save_backup_path)
 	if err != OK:
 		push_error("Error trying to delete backup profile whilst saving:" + str(err))
+
+
+# Writes `text` as the one line of a file. False unless all of it got there.
+func _write_text(path: String, text: String) -> bool:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if not file:
+		push_error("Error trying to open %s whilst saving: %s" % [path.get_file(), FileAccess.get_open_error()])
+		return false
+	var stored := file.store_line(text)
+	file.close()
+	if not stored:
+		return false
+	file = FileAccess.open(path, FileAccess.READ)
+	return file != null and file.get_line() == text
 
 
 func _designs_dir() -> String:

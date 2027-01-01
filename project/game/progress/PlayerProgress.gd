@@ -815,16 +815,24 @@ func set_save_data(data) -> void:
 	if typeof(data) != TYPE_DICTIONARY:
 		return
 	money = float(data.get("money", 0.0))
-	current_mecha = _with_default_slots(data.get("current_mecha"))
 	current_grades = _grades_from_dict(data.get("current_grades", {}))  # older saves: all Standard
+	current_mecha = _with_default_slots(data.get("current_mecha"))
+	for slot in _replace_missing_parts(current_mecha):
+		current_grades.erase(slot)
 	in_expedition = bool(data.get("in_expedition", false))
 	# Saves from before real units: their materials are converted, and the
 	# removed salvage items in them are recycled (LegacySave). Cargo out on
 	# an expedition is still at stake, so it is left as it is.
 	var legacy := LegacySave.is_legacy(data)
 	var old_items := {}
-	stash_inventory = _inventory_from_dict(data.get("stash_inventory"), old_items, legacy)
-	mech_inventory = _inventory_from_dict(data.get("mech_inventory"), old_items, legacy and not in_expedition)
+	# Stacks their own grid has no room for any more (their size changed since
+	# the save) go to the stash.
+	var homeless: Array[item_stack] = []
+	stash_inventory = _inventory_from_dict(data.get("stash_inventory"), homeless, old_items, legacy)
+	var cargo_homeless: Array[item_stack] = []
+	mech_inventory = _inventory_from_dict(data.get("mech_inventory"), cargo_homeless, old_items, legacy and not in_expedition)
+	if not in_expedition:
+		homeless.append_array(cargo_homeless)
 	var saved_materials = data.get("materials", {})
 	if legacy and typeof(saved_materials) == TYPE_DICTIONARY:
 		saved_materials = LegacySave.convert_materials(saved_materials)
@@ -834,6 +842,7 @@ func set_save_data(data) -> void:
 	blueprints = _blueprints_from_dict(data.get("blueprints", {}))
 	facilities = _facilities_from_dict(data.get("facilities", {}))
 	fit_stash()
+	_stash_homeless(homeless)
 	var report = data.get("pending_loss_report", {})
 	pending_loss_report = report if typeof(report) == TYPE_DICTIONARY else {}
 	lessons_seen = {}
@@ -947,6 +956,48 @@ func _with_default_slots(design) -> Dictionary:
 	return design
 
 
+# The standard part (DEFAULT_MECHA) of a type, "" for one that has none.
+func _standard_part(part_type: String) -> String:
+	var part_id = DEFAULT_MECHA.get(part_type, DEFAULT_MECHA.get(part_type + "_left"))
+	return part_id if part_id is String else ""
+
+
+# What a saved part is now: itself, or the standard part of its type when it
+# was renamed or removed since the save ("" when there is none). The log
+# tells the player.
+func _current_part(part_type: String, part_id: String) -> String:
+	if part_type in PART_TYPES and PartManager.is_valid_part(part_type, part_id):
+		return part_id
+	var standard := _standard_part(part_type)
+	push_warning("PlayerProgress: part '%s' (%s) from save doesn't exist, using '%s'" % [part_id, part_type, standard])
+	MechLog.write("HGR", "%s is out of production. %s" % [part_id,
+			"Replaced with %s" % _part_display_name(part_type, standard) if standard != "" else "Written off"])
+	return standard
+
+
+# Puts _current_part in every slot of `design` whose part is gone (false, an
+# empty slot, when it has none). Returns those slots.
+func _replace_missing_parts(design: Dictionary) -> Array:
+	var replaced := []
+	for slot in DEFAULT_MECHA:
+		var part_id = design[slot]
+		if not part_id is String or part_id == "":
+			continue
+		var now := _current_part(_part_type_for_slot(slot), part_id)
+		if now != part_id:
+			design[slot] = now if now != "" else false
+			replaced.append(slot)
+	return replaced
+
+
+# Puts stacks in the stash, which grows if it has to: nothing is lost.
+func _stash_homeless(stacks: Array[item_stack]) -> void:
+	for stack in stacks:
+		var stash := get_stash_inventory()
+		while not stash.add_stack_anywhere(stack):
+			stash.grow_to(maxi(stash.grid_width, mini(stack.width_cells(), stack.height_cells())), stash.grid_height + 1)
+
+
 func _inventory_to_dict(inv: Inventory) -> Dictionary:
 	if inv == null:
 		return {}  # represent "no inventory" as empty dict
@@ -986,9 +1037,11 @@ func _inventory_to_dict(inv: Inventory) -> Dictionary:
 	}
 
 
-# With recycle_old, removed salvage items of old saves (LegacySave) are
-# recycled into salvaged (material id -> amount) instead of being dropped.
-func _inventory_from_dict(data, salvaged: Dictionary = {}, recycle_old := false) -> Inventory:
+# A stack that no longer fits where it was goes to a free spot, or in
+# `homeless` when there is none. With recycle_old, removed salvage items of
+# old saves (LegacySave) are recycled into salvaged (material id -> amount)
+# instead of being dropped.
+func _inventory_from_dict(data, homeless: Array[item_stack], salvaged: Dictionary = {}, recycle_old := false) -> Inventory:
 	# Be defensive: old saves might have wrong types here.
 	if typeof(data) != TYPE_DICTIONARY or data.is_empty():
 		return null
@@ -999,6 +1052,7 @@ func _inventory_from_dict(data, salvaged: Dictionary = {}, recycle_old := false)
 	if w <= 0 or h <= 0:
 		return inv
 	inv.initialize_grid(w, h)
+	var moved: Array[item_stack] = []
 
 	for entry in data.get("items", []):
 		if typeof(entry) != TYPE_DICTIONARY:
@@ -1019,6 +1073,12 @@ func _inventory_from_dict(data, salvaged: Dictionary = {}, recycle_old := false)
 			if stack.item_type == "" or stack.item_id == "":
 				push_warning("PlayerProgress: dropping saved part with no type/id at %s,%s" % [entry.get("x"), entry.get("y")])
 				continue
+			var part_id := _current_part(stack.item_type, stack.item_id)
+			if part_id == "":
+				continue
+			if part_id != stack.item_id:
+				stack.item_id = part_id
+				stack.grade = Grades.STANDARD
 		else:
 			# Items whose file was removed or renamed since the save would
 			# load as blank squares; drop them instead.
@@ -1035,8 +1095,13 @@ func _inventory_from_dict(data, salvaged: Dictionary = {}, recycle_old := false)
 				continue
 			stack.item = res
 
-		inv.place_item(stack, int(entry.get("x", 0)), int(entry.get("y", 0)))
+		if not inv.place_item(stack, int(entry.get("x", 0)), int(entry.get("y", 0))):
+			moved.append(stack)
 
+	# Once the others are in their places.
+	for stack in moved:
+		if not inv.add_stack_anywhere(stack):
+			homeless.append(stack)
 	return inv
 
 

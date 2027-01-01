@@ -12,6 +12,7 @@ extends TestSuite
 const MECHA := preload("res://game/mecha/Mecha.tscn")
 const CLUSTER := "TORI-ML"
 const VLS := "TORI-V4"
+const GRENADE := "res://database/parts/projectiles/GL44_projectile.tscn"
 const SLOT := "shoulder_weapon_left"
 const SUBMUNITION := "res://database/parts/projectiles/TORI-ML_subprojectile.tscn"
 
@@ -38,6 +39,7 @@ func run_tests() -> void:
 	await case("locked: a wall stops the missile, which breaks up and releases nothing", _test_locked_wall)
 	await case("locked VLS missiles fly over a building onto a moving target", _test_vls_locked)
 	await case("unlocked VLS missiles land in the circle", _test_vls_unlocked)
+	await case("a proximity fuse finds a mecha with something else in range", _test_fuse_company)
 
 
 func before_each() -> void:
@@ -97,6 +99,47 @@ func _on_create_projectile(mecha, args: Dictionary, weapon, real: bool) -> void:
 func _on_impact(projectile, _effect, clear: bool, _body) -> void:
 	if clear:
 		_impacts.append(projectile.global_position)
+
+
+# A grenade with `bodies` solid bodies and, if `with_mecha`, a mecha in range
+# of its fuse, armed and waiting. Held still: the cases step it.
+func _waiting_grenade(at: Vector2, bodies: int, with_mecha: bool) -> Node:
+	for i in bodies:
+		var body := StaticBody2D.new()
+		var shape := CollisionShape2D.new()
+		shape.shape = CircleShape2D.new()
+		shape.shape.radius = 10.0
+		body.add_child(shape)
+		body.position = at + Vector2(-20.0 * i, 60.0)
+		_arena.add_child(body)
+	var mecha := _mecha(VLS, at + Vector2(60.0 if with_mecha else 3000.0, 0.0), Vector2.UP)
+	mecha.set_pause(true)
+	var grenade = load(GRENADE).instantiate()
+	grenade.setup(mecha, {"pos": at, "dir": Vector2.RIGHT, "align_dir": Vector2.RIGHT, "seeker_target": null,
+			"inherited_velocity": Vector2.ZERO}, null)
+	grenade.fuse_detection_type = "RCS"  # a cold mecha counts too
+	_arena.add_child(grenade)
+	grenade.set_physics_process(false)
+	for _i in 4:
+		await get_tree().physics_frame
+	grenade.lifetime = grenade.fuse_arm_time + 0.1
+	grenade.fuse_waiting = true
+	return grenade
+
+
+func _test_fuse_company() -> void:
+	var grenade = await _waiting_grenade(Vector2(-3000, 0), 1, true)
+	check_eq(grenade.get_node("Fuse").get_overlapping_bodies().size(), 2, "(the mecha and a body in range)")
+	grenade._on_fuse_body_shape_exited(RID(), null, 0, 0)
+	check(grenade.fuse_waiting, "something leaving doesn't stop it waiting for the mecha")
+	grenade._check_fuses()
+	check(grenade.payload_expended, "it goes off")
+
+	grenade = await _waiting_grenade(Vector2(-3000, 6000), 2, false)
+	grenade._check_fuses()
+	check(not grenade.payload_expended, "two bodies alone don't set it off")
+	grenade._on_fuse_body_shape_exited(RID(), null, 0, 0)
+	check(not grenade.fuse_waiting, "and it stops waiting once no mecha is left")
 
 
 func _subs() -> Array[Dictionary]:

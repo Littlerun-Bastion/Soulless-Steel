@@ -12,6 +12,21 @@ extends TestSuite
 const REAL_PROFILE := "user://profile.save"
 
 
+# A FileManager on a disk that fills up while it writes `full_at`: only the
+# first half gets there.
+class FullDisk extends "res://game/file-manager/FileManager.gd":
+	var full_at := ""
+
+	func _write_text(path: String, text: String) -> bool:
+		if path != full_at:
+			return super._write_text(path, text)
+		var file := FileAccess.open(path, FileAccess.WRITE)
+		@warning_ignore("integer_division")
+		file.store_string(text.left(text.length() / 2))
+		file.close()
+		return false
+
+
 func run_tests() -> void:
 	var real_modified := FileAccess.get_modified_time(REAL_PROFILE)
 	await case("save and load round trip", _test_round_trip)
@@ -23,6 +38,9 @@ func run_tests() -> void:
 	await case("a damaged profile is replaced by its backup", _test_damaged_profile)
 	await case("a damaged backup doesn't stop the profile loading", _test_damaged_backup)
 	await case("files that can't be read are left alone, and nothing saves over them", _test_unreadable)
+	await case("a disk full while the backup is written leaves the old save", _test_full_disk_backup)
+	await case("a disk full while the save is written leaves the backup", _test_full_disk_save)
+	await case("a write that isn't all there is noticed", _test_write_checked)
 	await case("an expedition left running is lost on the next boot", _test_abandoned_on_boot)
 	await case("cleaning up test files that aren't there is no error", _test_clean_missing)
 	await case("the real profile was never touched", func():
@@ -206,6 +224,43 @@ func _test_unreadable() -> void:
 				check_eq(FileAccess.file_exists(path), path in paths, "%s there or not as before" % path.get_file())
 				if path in paths:
 					check_eq(FileAccess.get_file_as_string(path), text, "%s as it was" % path.get_file())
+
+
+func _save_on_full_disk(full_at: String, money: float) -> void:
+	var manager := FullDisk.new()
+	manager.full_at = full_at
+	manager._write_save(_profile_with(money, 2031), FileManager.profile_path, FileManager.backup_path)
+	manager.free()
+
+
+func _test_full_disk_backup() -> void:
+	_write(FileManager.profile_path, _profile_with(800, 2030))
+	expect_error("Error trying to write the backup profile")
+	_save_on_full_disk(FileManager.backup_path, 900)
+	check_eq(_read(FileManager.profile_path).get("progress", {}).get("money"), 800.0, "the old save is as it was")
+	check(not FileAccess.file_exists(FileManager.backup_path), "the half backup is gone")
+
+
+func _test_full_disk_save() -> void:
+	_write(FileManager.profile_path, _profile_with(800, 2030))
+	expect_error("Error trying to write the profile, its backup is kept")
+	_save_on_full_disk(FileManager.profile_path, 900)
+	check_eq(_read(FileManager.backup_path).get("progress", {}).get("money"), 900.0, "the backup has the new progress")
+
+	# Still full at the next save: the backup is the only good file by now.
+	expect_error("Error trying to write the profile, its backup is kept")
+	_save_on_full_disk(FileManager.profile_path, 950)
+	check_eq(_read(FileManager.backup_path).get("progress", {}).get("money"), 900.0, "and isn't written over")
+	FileManager.load_profile()
+	check_eq(PlayerProgress.get_money(), 900.0, "the backup's progress was loaded")
+
+
+func _test_write_checked() -> void:
+	DirAccess.make_dir_recursive_absolute(FileManager.profile_path.get_base_dir())
+	check(FileManager._write_text(FileManager.profile_path, "all of it"), "a good write")
+	check(not FileManager._write_text(FileManager.profile_path, "one line\nand another"), "one that doesn't read back the same")
+	expect_error("Error trying to open")
+	check(not FileManager._write_text(TEST_DIR + "never_made/profile.save", "text"), "one that can't be opened")
 
 
 func _test_abandoned_on_boot() -> void:

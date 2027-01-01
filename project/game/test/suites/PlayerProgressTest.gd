@@ -26,6 +26,9 @@ func run_tests() -> void:
 	await case("materials", _test_materials)
 	await case("material registry", _test_material_registry)
 	await case("old saves cleaned up on load", _test_old_save_cleanup)
+	await case("parts gone from the game load as the standard ones", _test_gone_parts)
+	await case("items that don't fit their place any more are moved", _test_moved_items)
+	await case("items their inventory has no room for go to the stash", _test_homeless_items)
 	await case("materials of a save from before real units", _test_legacy_materials)
 	await case("removed salvage in an old save is recycled", _test_legacy_items)
 	await case("recycling", _test_recycling)
@@ -521,6 +524,70 @@ func _test_auto_salvage() -> void:
 	var left := cargo.get_stacks()
 	check(left.size() == 1 and left[0].is_part(), "parts stay")
 	Profile.set_option("auto_salvage", false)
+
+
+func _progress_data() -> Dictionary:
+	return JSON.parse_string(JSON.stringify(PlayerProgress.get_save_data()))
+
+
+func _test_gone_parts() -> void:
+	PlayerProgress.add_part(TEST_PART_TYPE, TEST_PART_ID)
+	PlayerProgress.add_part("shoulder_weapon", "TORI-ML")
+	var data := _progress_data()
+	data["current_mecha"]["core"] = "GONE-C"
+	data["current_mecha"]["arm_weapon_left"] = "GONE-A"
+	data["current_mecha"]["shoulder_weapon_left"] = "GONE-S"
+	data["current_grades"] = {"core": Grades.REFINED, "head": Grades.REFINED}
+	for item in data["stash_inventory"]["items"]:
+		item["grade"] = Grades.REFINED
+		item["part_name"] = "GONE-" + item["part_type"]
+
+	PlayerProgress.reset()
+	PlayerProgress.set_save_data(data)
+	var design: Dictionary = PlayerProgress.get_current_mecha()
+	check_eq(design, PlayerProgress.DEFAULT_MECHA, "standard parts fitted, and an empty shoulder")
+	check_eq(PlayerProgress.get_current_grades(), {"head": Grades.REFINED}, "a replaced part is Standard, the others keep their grade")
+	check(PlayerProgress.missing_parts(design).is_empty(), "the mecha can deploy")
+	var stacks: Array = PlayerProgress.get_stash_inventory().get_stacks()
+	check_eq(stacks.size(), 1, "one item in the stash: there is no standard shoulder weapon")
+	if stacks.size() == 1:
+		check_eq([stacks[0].item_id, stacks[0].grade], [PlayerProgress.DEFAULT_MECHA["head"], Grades.STANDARD], "the head, a Standard one")
+	check(MechLog.lines.any(func(line): return "GONE-C" in line.text), "the log says so")
+
+
+# As when a part got bigger since the save: two items on the same squares.
+func _test_moved_items() -> void:
+	var stash := PlayerProgress.get_stash_inventory()
+	for i in 2:
+		stash.add_stack_anywhere(item_stack.from_generic(SALVAGE))
+	var data := _progress_data()
+	for item in data["stash_inventory"]["items"]:
+		item["x"] = 0
+		item["y"] = 0
+	PlayerProgress.reset()
+	PlayerProgress.set_save_data(data)
+	check_eq(PlayerProgress.get_stash_inventory().get_stacks().size(), 2, "both are in the stash")
+
+
+func _test_homeless_items() -> void:
+	# A cargo of one item's size, and a stash as good as full.
+	var cargo := Inventory.new()
+	cargo.initialize_grid(2, 2)
+	cargo.add_stack_anywhere(item_stack.from_generic(SALVAGE))
+	PlayerProgress.set_mech_inventory(cargo)
+	var stash := PlayerProgress.get_stash_inventory()
+	var count := 0
+	while stash.add_stack_anywhere(item_stack.from_generic(SALVAGE)):
+		count += 1
+	var data := _progress_data()
+	data["mech_inventory"]["items"].append(data["mech_inventory"]["items"][0].duplicate())
+	PlayerProgress.reset()
+	PlayerProgress.set_save_data(data)
+	check_eq(PlayerProgress.get_mech_inventory().get_stacks().size(), 1, "the cargo keeps what fits")
+	check_eq(PlayerProgress.get_stash_inventory().get_stacks().size(), count + 1, "the stash grew for the other")
+
+	PlayerProgress.set_save_data(_progress_data())
+	check_eq(PlayerProgress.get_stash_inventory().get_stacks().size(), count + 1, "and is the same after another save")
 
 
 func _test_required_parts() -> void:

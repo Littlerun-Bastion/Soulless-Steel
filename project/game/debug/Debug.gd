@@ -26,6 +26,25 @@ var debug_settings = {
 }
 
 
+# The one test action that stays in an exported game: the weapon picker of
+# the arena the main menu opens (TestArena).
+const PLAYER_KEYS := ["debug_5"]
+
+
+func _ready() -> void:
+	if not OS.is_debug_build():
+		disable_debug_keys()
+
+
+## Takes the keys off every test action (debug_1 and so on: free camera,
+## damage, self-destruct, free items...), so an exported game has none of
+## them. They work in the editor and in debug builds.
+static func disable_debug_keys() -> void:
+	for action in InputMap.get_actions():
+		if str(action).begins_with("debug_") and not str(action) in PLAYER_KEYS:
+			InputMap.action_erase_events(action)
+
+
 func get_setting(mode):
 	assert(debug_settings.has(mode),"Not a valid debug mode:" + str(mode))
 	if ACTIVE:

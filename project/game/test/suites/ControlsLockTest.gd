@@ -10,6 +10,7 @@ var _player = null
 func run_tests() -> void:
 	await case("taking control lowers a shield the player was holding up", _test_shield_dropped)
 	await case("taking control lets go of a dash the player was holding", _test_dash_dropped)
+	await case("an exported game has no test keys", _test_debug_keys_off)
 
 
 func before_each() -> void:
@@ -34,6 +35,23 @@ func _press(action: String, pressed: bool) -> void:
 	event.action = action
 	event.pressed = pressed
 	_player._input(event)
+
+
+func _test_debug_keys_off() -> void:
+	var before := {}
+	for action in InputMap.get_actions():
+		before[action] = InputMap.action_get_events(action)
+	check(not before["debug_3"].is_empty(), "(F3 destroys the mecha in a debug build)")
+	Debug.disable_debug_keys()
+	for action in before:
+		var is_test_key: bool = str(action).begins_with("debug_") and action != &"debug_5"
+		if is_test_key:
+			check(InputMap.action_get_events(action).is_empty(), "%s has no key" % action)
+		elif InputMap.action_get_events(action) != before[action]:
+			check(false, "%s keeps its keys" % action)
+		for event in before[action]:
+			if is_test_key:
+				InputMap.action_add_event(action, event)
 
 
 func _test_shield_dropped() -> void:
